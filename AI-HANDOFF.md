@@ -10,6 +10,12 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-06 — Claude — Desconto visivel no PDF da proposta combinada
+Status: CONCLUIDO (publicado via commit no GitHub; validar no ERP).
+Arquivo: proposal-bundles.html (so o documento de impressao/PDF do combo). Nenhuma tabela alterada.
+O que mudou: quando o combo tem desconto, cada ambiente mostra o preco cheio riscado, o preco com desconto embaixo e a economia ("Bundle savings"). O preco com desconto por ambiente e um rateio proporcional (total/subtotal); o ultimo ambiente absorve o arredondamento, entao a soma dos ambientes bate exatamente com o total salvo. No quadro final: "Regular price" riscado, linha "Multi-room bundle discount (X%)" e "Total Investment". Sem desconto, o PDF fica igual ao anterior. Os valores vem do que ja esta salvo (subtotal, discount_amount, total, price_snapshot); nada e recalculado no banco.
+Validacao: PDF de teste renderizado com os dados reais do combo Debbie and Sha (15%, 8 ambientes): soma dos 8 precos novos = $17,956.08 = total salvo.
+
 ### 2026-11-09 — Claude — Google dentro do ERP (FT-013)
 Status: EM ANDAMENTO — codigo pronto e testado localmente, AINDA NAO PUBLICADO nem conectado ao Google.
 Causa dos dados falsos na aba Marketing: o token do Google Ads era recusado ("Auth failed") e o codigo escondia o erro e mostrava dados simulados como "ao vivo".

@@ -157,6 +157,10 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
 .bundle-card-scope{font-size:11px;color:#334155;margin:0;padding-left:16px;}
 .bundle-card-scope li{margin-bottom:3px;}
 .bundle-card-price{text-align:right;font-size:15px;font-weight:800;color:#102A4B;margin-top:8px;}
+.bundle-card-price .old{display:block;font-size:12px;font-weight:600;color:#94a3b8;text-decoration:line-through;}
+.bundle-card-price .save{display:block;font-size:10.5px;font-weight:700;color:#A03030;margin-top:1px;}
+.doc-total-row .old{text-decoration:line-through;color:rgba(234,230,218,0.5);}
+.doc-total-row.disc{color:#E6C48C;font-weight:600;}
 .bundle-card-gallery{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
 .bundle-card-gallery img{width:100px;height:72px;object-fit:contain;background:#f4f3ef;border:1px solid #e2e8f0;border-radius:6px;}
 
@@ -366,8 +370,9 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
       <div id="doc-bundle-notes"></div>
 
       <div class="doc-total-box">
-        <div class="doc-total-row"><span>Subtotal</span><span id="doc-subtotal">$0.00</span></div>
-        
+        <div class="doc-total-row"><span id="doc-subtotal-label">Subtotal</span><span id="doc-subtotal">$0.00</span></div>
+        <div class="doc-total-row disc" id="doc-discount-row" style="display:none;"><span id="doc-discount-label">Bundle discount</span><span id="doc-discount">-$0.00</span></div>
+
         <div class="doc-total-row final"><span>Total Investment</span><span class="tv" id="doc-total">$0.00</span></div>
       </div>
 
@@ -673,11 +678,32 @@ async function openPrint(id) {
   document.getElementById('doc-bundle-title').textContent = b.title || '';
   document.getElementById('doc-room-count').textContent = currentPrintBundleItems.length + ' rooms';
   document.getElementById('doc-sig-client').textContent = b.client_name || '';
-  document.getElementById('doc-subtotal').textContent = fmt(b.subtotal);
-  
+  const __sub = Number(b.subtotal)||0, __tot = Number(b.total)||0, __disc = Number(b.discount_amount)||0;
+  const __hasDisc = __disc > 0.004 && __sub > 0;
+  const __subEl = document.getElementById('doc-subtotal');
+  __subEl.textContent = fmt(__sub);
+  __subEl.className = __hasDisc ? 'old' : '';
+  document.getElementById('doc-subtotal-label').textContent = __hasDisc ? 'Regular price (rooms separately)' : 'Subtotal';
+  document.getElementById('doc-discount-row').style.display = __hasDisc ? 'flex' : 'none';
+  document.getElementById('doc-discount-label').textContent = 'Multi-room bundle discount' + (b.discount_type === 'percent' && Number(b.discount_value) > 0 ? ' (' + Number(b.discount_value) + '%)' : '');
+  document.getElementById('doc-discount').textContent = '-' + fmt(__disc);
+  // Preco com desconto por ambiente: rateio proporcional; o ultimo absorve o arredondamento para a soma bater com o total.
+  const __ratio = __hasDisc ? __tot / __sub : 1;
+  let __acc = 0;
+  const __newPrices = currentPrintBundleItems.map((it, i, arr) => {
+    const full = Number(it.price_snapshot)||0;
+    if (!__hasDisc) return full;
+    if (i === arr.length - 1) return Math.round((__tot - __acc) * 100) / 100;
+    const v = Math.round(full * __ratio * 100) / 100; __acc += v; return v;
+  });
+
   document.getElementById('doc-total').textContent = fmt(b.total);
 
-  document.getElementById('doc-bundle-cards').innerHTML = currentPrintBundleItems.map(it => {
+  document.getElementById('doc-bundle-cards').innerHTML = currentPrintBundleItems.map((it, __i) => {
+    const __full = Number(it.price_snapshot)||0, __new = __newPrices[__i];
+    const __priceHtml = (__hasDisc && __new < __full - 0.004)
+      ? `<span class="old">${fmt(__full)}</span>${fmt(__new)}<span class="save">Bundle savings: ${fmt(__full - __new)}</span>`
+      : fmt(__full);
     const p = it.proposals || {};
     const scopeHtml = (p.scope_items||[]).filter(s => typeof s === 'string' && !s.startsWith('---'))
       .map(s => `<li>${s}</li>`).join('');
@@ -691,7 +717,7 @@ async function openPrint(id) {
         <div class="bundle-card-body">
           <ul class="bundle-card-scope">${scopeHtml}</ul>
           ${gal ? `<div class="bundle-card-gallery">${gal}</div>` : ''}
-          <div class="bundle-card-price">${fmt(it.price_snapshot)}</div>
+          <div class="bundle-card-price">${__priceHtml}</div>
         </div>
       </div>`;
   }).join('');
