@@ -37,7 +37,8 @@ begin
      set fx_rate = case when upper(coalesce(d.currency_code,'USD')) = 'USD' then 1 else (
            select f.rate from public.fx_daily f
             where f.base = 'USD' and f.quote = upper(d.currency_code) and f.date <= d.date
-            order by f.date desc limit 1) end;
+            order by f.date desc limit 1) end
+   where d.date is not null; -- Supabase exige WHERE em UPDATE
   update public.google_ads_campaign_daily
      set cost_usd = round((cost_micros / 1e6) / fx_rate, 4)
    where fx_rate is not null;
