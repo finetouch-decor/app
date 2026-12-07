@@ -60,6 +60,20 @@
   .kpi-row-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:20px; }
   .kpi-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:14px 18px; box-shadow:var(--shadow); }
   .kpi-card.highlight { border-color:var(--gold); }
+  .res-block { margin-bottom:16px; }
+  .res-block-title { font-size:12px; font-weight:800; color:var(--navy); text-transform:uppercase; letter-spacing:1px; margin:0 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .res-live { font-size:9.5px; font-weight:700; background:rgba(46,160,67,0.14); color:#2e6b3e; padding:2px 8px; border-radius:10px; letter-spacing:.5px; }
+  .res-manual { font-size:9.5px; font-weight:700; background:rgba(100,116,139,0.14); color:#64748B; padding:2px 8px; border-radius:10px; letter-spacing:.5px; }
+  .res-period { font-size:10px; font-weight:600; color:var(--muted); text-transform:none; letter-spacing:0; }
+  .ct-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .ct-table th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .ct-table td { padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .ct-chip { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .ct-st-pending { background:rgba(198,158,99,0.18); color:#8a6520; }
+  .ct-st-linked { background:rgba(46,107,62,0.14); color:#2e6b3e; }
+  .ct-st-dismissed, .ct-st-expired { background:rgba(100,116,139,0.14); color:#64748B; }
+  .ct-detail { font-size:11px; color:var(--muted); line-height:1.55; }
+  .ct-detail b { color:var(--navy); font-weight:600; }
   .kpi-label { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
   .kpi-value { font-size:22px; font-weight:800; color:var(--navy); }
   .kpi-sub { font-size:11px; color:var(--muted); margin-top:3px; }
@@ -329,12 +343,13 @@
       <h1>Marketing</h1>
       <div style="display:flex;gap:8px">
         <button class="btn btn-outline" id="btn-topbar-ads" onclick="switchTab('google-ads')" style="display:none">🔍 Google Ads</button>
-        <button class="btn btn-primary" onclick="openModal()">+ Nova Campanha</button>
+        <button class="btn btn-primary" onclick="openModal()" title="Só para campanhas fora do Google (Facebook/Instagram). O Google Ads entra sozinho.">+ Campanha manual (FB/IG)</button>
       </div>
     </div>
 
     <div class="tab-bar">
       <button class="tab-btn active" id="tab-btn-resumo" onclick="switchTab('resumo')">📊 Resumo</button>
+      <button class="tab-btn" id="tab-btn-contatos" onclick="switchTab('contatos')">📲 Contatos do site <span class="tab-badge" id="ct-pending-badge" style="display:none">0</span></button>
       <button class="tab-btn" id="tab-btn-google-ads" onclick="switchTab('google-ads')">🔍 Google Ads <span class="tab-badge">LIVE</span></button>
       <button class="tab-btn" id="tab-btn-site-seo" onclick="switchTab('site-seo')">🌐 Site &amp; SEO</button>
       <button class="tab-btn" id="tab-btn-my-business" onclick="switchTab('my-business')">📍 My Business</button>
@@ -352,11 +367,18 @@
 
       <!-- ══ TAB RESUMO ══ -->
       <div id="tab-resumo">
-        <div class="kpi-row">
-          <div class="kpi-card"><div class="kpi-label">Investido</div><div class="kpi-value" id="k-spent">—</div><div class="kpi-sub">Total campanhas</div></div>
-          <div class="kpi-card"><div class="kpi-label">Leads Gerados</div><div class="kpi-value" id="k-leads">—</div><div class="kpi-sub" id="k-cpl">custo/lead —</div></div>
-          <div class="kpi-card"><div class="kpi-label">Convertidos</div><div class="kpi-value" id="k-conv">—</div><div class="kpi-sub" id="k-rate">taxa de conversão</div></div>
-          <div class="kpi-card"><div class="kpi-label">ROI</div><div class="kpi-value" id="k-roi">—</div><div class="kpi-sub">receita / investimento</div></div>
+        <div class="res-block">
+          <div class="res-block-title">🔍 Google Ads <span class="res-live">AO VIVO · sincronizado todo dia</span> <span class="res-period">últimos 30 dias</span></div>
+          <div class="kpi-row">
+            <div class="kpi-card highlight"><div class="kpi-label">Investido</div><div class="kpi-value" id="k-g-spent">—</div><div class="kpi-sub" id="k-g-spent-local">—</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cliques no anúncio</div><div class="kpi-value" id="k-g-clicks">—</div><div class="kpi-sub" id="k-g-cpc">—</div></div>
+            <div class="kpi-card"><div class="kpi-label">Contatos vindos do anúncio</div><div class="kpi-value" id="k-g-contacts">—</div><div class="kpi-sub" id="k-g-contacts-sub">WhatsApp, ligação, formulário</div></div>
+            <div class="kpi-card"><div class="kpi-label">Leads / Fechados</div><div class="kpi-value" id="k-g-leads">—</div><div class="kpi-sub" id="k-g-cpl">—</div></div>
+          </div>
+        </div>
+        <div class="res-block">
+          <div class="res-block-title">👥 Facebook / Instagram <span class="res-manual">MANUAL · digitado no ERP</span></div>
+          <div id="k-fb"></div>
         </div>
         <div class="site-banner">
           <div class="site-icon">🌐</div>
@@ -385,6 +407,40 @@
           <div id="traffic-by-channel" style="padding:12px 20px"><div class="loading"><div class="spinner"></div></div></div>
           <div id="traffic-by-page" style="padding:0 20px 8px"></div>
           <div id="traffic-events" style="padding:0 20px 14px"></div>
+        </div>
+      </div>
+
+      <!-- ══ TAB CONTATOS DO SITE (pre-leads) ══ -->
+      <div id="tab-contatos" style="display:none">
+        <div class="leads-section" style="padding:14px 20px;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--navy);line-height:1.6">
+            <b>Como funciona:</b> cada vez que alguém clica em <b>WhatsApp, telefone ou SMS</b> no site, ou <b>liga pelo anúncio do Google</b>, o ERP cria um <b>pré-lead</b> com a origem, a página, o aparelho e (para quem veio do anúncio) a campanha, a palavra-chave e a cidade.
+            Quem só visitou e saiu <b>não</b> entra aqui. Quando a mensagem chegar, abra o pré-lead no <a href="/app" style="color:var(--gold);font-weight:700">CRM</a> e complete nome e telefone — a origem já fica certa.
+          </div>
+        </div>
+        <div class="period-bar">
+          <button class="period-btn" onclick="setCtPeriod(7,this)">7 dias</button>
+          <button class="period-btn active" onclick="setCtPeriod(30,this)">30 dias</button>
+          <button class="period-btn" onclick="setCtPeriod(90,this)">90 dias</button>
+          <span class="period-label" id="ct-range"></span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card highlight"><div class="kpi-label">Contatos (pré-leads)</div><div class="kpi-value" id="ct-k-total">—</div><div class="kpi-sub" id="ct-k-kinds">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Viraram lead</div><div class="kpi-value" id="ct-k-linked">—</div><div class="kpi-sub" id="ct-k-linked-rate">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Aguardando você</div><div class="kpi-value" id="ct-k-pending">—</div><div class="kpi-sub">completar no CRM</div></div>
+          <div class="kpi-card"><div class="kpi-label">Fechados</div><div class="kpi-value" id="ct-k-closed">—</div><div class="kpi-sub" id="ct-k-revenue">—</div></div>
+        </div>
+        <div class="leads-section" style="margin-top:16px">
+          <div class="leads-header"><span class="leads-title">📊 Por origem</span></div>
+          <div id="ct-by-channel" style="padding:4px 10px 12px;overflow-x:auto"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+        <div class="leads-section" style="margin-top:16px">
+          <div class="leads-header"><span class="leads-title">🧾 Todos os contatos</span>
+            <select id="ct-filter" onchange="renderContatos()" style="font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:8px">
+              <option value="">Todos</option><option value="pending">Aguardando</option><option value="linked">Viraram lead</option><option value="dismissed">Descartados</option><option value="expired">Expirados</option>
+            </select>
+          </div>
+          <div id="ct-list" style="padding:4px 10px 12px;overflow-x:auto"></div>
         </div>
       </div>
 
@@ -429,8 +485,9 @@
             <div class="kpi-sub">por clique</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Custo Total</div>
+            <div class="kpi-label">Custo Total (US$)</div>
             <div class="kpi-value" id="ga-cost">—</div>
+            <div class="kpi-sub" id="ga-cost-local"></div>
             <div class="kpi-trend trend-warn" id="ga-cost-trend"></div>
           </div>
           <div class="kpi-card" id="ga-cpl-card">
@@ -755,13 +812,13 @@ let currentPeriod = 7;
 let chartDaily = null, chartCost = null, chartSeason = null;
 
 const channelLabel = { google_ads:'Google Ads', fb_marketplace:'FB Marketplace', instagram:'Instagram Ads', facebook:'Facebook Ads', referral:'Indicação', organic:'Orgânico/SEO', other:'Outro' };
-const channelIcon  = { google_ads:'🔍', fb_marketplace:'🛒', instagram:'📸', facebook:'👥', referral:'🤝', organic:'🌱', other:'📣' };
+const channelIcon  = { google_ads:'🔍', gbp:'📍', organic:'🌱', ai_assistant:'🤖', website:'🌐', other_site:'🔗', fb_marketplace:'🛒', instagram:'📸', facebook:'👥', referral:'🤝', other:'📣' };
 const channelColor = { google_ads:'#4285F4', fb_marketplace:'#1877F2', instagram:'#E1306C', facebook:'#1877F2', referral:'#C69E63', organic:'#2e6b3e', other:'#7a7060' };
 const statusLabel  = { active:'Ativa', paused:'Pausada', ended:'Encerrada' };
 const statusClass  = { active:'b-active', paused:'b-paused', ended:'b-ended' };
-const sourceLabel  = { google_ads:'Google Ads', fb_marketplace:'FB Marketplace', instagram:'Instagram', facebook:'Facebook', referral:'Indicação', organic:'Orgânico', other:'Outro', '':'Não informado' };
+const sourceLabel  = { google_ads:'Google Ads', gbp:'Google Meu Negócio', organic:'Google (busca orgânica)', ai_assistant:'IA (ChatGPT, etc.)', website:'Site (acesso direto)', other_site:'Outro site', fb_marketplace:'FB Marketplace', instagram:'Instagram', facebook:'Facebook', referral:'Indicação', other:'Outro', '':'Não informado' };
 
-const ALL_TABS = ['resumo','google-ads','site-seo','my-business','portfolio','blog','instagram','reviews','competitors','aprovacoes'];
+const ALL_TABS = ['resumo','contatos','google-ads','site-seo','my-business','portfolio','blog','instagram','reviews','competitors','aprovacoes'];
 
 function switchTab(tab) {
   ALL_TABS.forEach(t => {
@@ -770,6 +827,7 @@ function switchTab(tab) {
   });
   document.getElementById('btn-topbar-ads').style.display = tab === 'resumo' ? '' : 'none';
   if (tab === 'google-ads') loadAndRenderGoogleAds(currentPeriod);
+  if (tab === 'contatos') loadContatos();
   if (['site-seo','my-business','blog','instagram','reviews'].includes(tab)) renderChecklist(tab);
   if (tab === 'blog') loadBlogDrafts();
   if (tab === 'reviews') loadReviewsManualPanel();
@@ -1888,6 +1946,7 @@ async function init() {
   await loadData();
   loadGoogleHealth();
   loadTrafficSources();
+  loadIntents().catch(() => {}); // badge de pre-leads aguardando
   loadAprovacoes(); // carrega em paralelo so pra popular o badge de pendentes
 }
 db.auth.onAuthStateChange((e,s) => { if(e==='SIGNED_OUT') window.location.href='/login.html'; });
@@ -1923,25 +1982,24 @@ async function loadData() {
 }
 
 function renderResume() {
-  const totalSpent = campaigns.reduce((s,c)=>s+Number(c.spent||0),0);
-  const totalLeads = campaigns.reduce((s,c)=>s+Number(c.leads_count||0),0);
-  const totalConv  = campaigns.reduce((s,c)=>s+Number(c.conversions_count||0),0);
-  const cpl        = totalLeads > 0 ? totalSpent/totalLeads : 0;
-  const convRate   = totalLeads > 0 ? Math.round((totalConv/totalLeads)*100) : 0;
-  const revenue    = leads.filter(l=>l.status==='fechado').reduce((s,l)=>s+Number(l.estimated_value||0),0);
-  const roi        = totalSpent > 0 ? (revenue/totalSpent).toFixed(1)+'x' : '—';
+  // Facebook / Instagram: so o que foi digitado a mao (nao ha integracao). Google Ads tem bloco proprio, ao vivo.
+  const manual = campaigns.filter(c => c.channel !== 'google_ads');
+  const activeFb = manual.filter(c => c.status === 'active');
+  const fbSpent = manual.reduce((s,c)=>s+Number(c.spent||0),0);
+  const fbLeads = manual.reduce((s,c)=>s+Number(c.leads_count||0),0);
+  const lastUpd = manual.map(c => c.updated_at || c.created_at).filter(Boolean).sort().pop();
+  document.getElementById('k-fb').innerHTML = !manual.length
+    ? '<div class="empty" style="padding:14px">Nenhuma campanha de Facebook/Instagram cadastrada.</div>'
+    : `<div class="leads-section" style="padding:12px 18px;font-size:13px;color:var(--navy);line-height:1.6">
+        ${activeFb.length ? `<b>${activeFb.length} campanha(s) marcada(s) como ativa(s)</b> — confira se ainda estão rodando no Facebook.` : '<b>Nenhuma campanha rodando agora.</b>'}
+        <span style="color:var(--muted)">Histórico digitado: ${fmtShort(fbSpent)} investidos · ${fbLeads} lead(s)${lastUpd ? ' · última atualização ' + new Date(lastUpd).toLocaleDateString('pt-BR') : ''}.</span>
+      </div>`;
+  loadResumeGoogle();
 
-  document.getElementById('k-spent').textContent = fmtShort(totalSpent);
-  document.getElementById('k-leads').textContent = totalLeads;
-  document.getElementById('k-cpl').textContent   = cpl > 0 ? `${fmt(cpl)}/lead` : 'custo/lead —';
-  document.getElementById('k-conv').textContent  = totalConv;
-  document.getElementById('k-rate').textContent  = `${convRate}% conversão`;
-  document.getElementById('k-roi').textContent   = roi;
-
-  if (!campaigns.length) {
-    document.getElementById('campaigns-wrap').innerHTML = `<div class="empty">📣 Nenhuma campanha ainda. Clique em "+ Nova Campanha" para começar.</div>`;
+  if (!manual.length) {
+    document.getElementById('campaigns-wrap').innerHTML = '';
   } else {
-    document.getElementById('campaigns-wrap').innerHTML = `<div class="campaigns-grid">${campaigns.map(c => {
+    document.getElementById('campaigns-wrap').innerHTML = `<div class="res-block-title" style="margin-top:4px">Campanhas digitadas à mão</div><div class="campaigns-grid">${manual.map(c => {
       const spent = Number(c.spent||0), budget = Number(c.budget||0);
       const pct   = budget > 0 ? Math.min(100, Math.round((spent/budget)*100)) : 0;
       const cpl2  = c.leads_count > 0 ? spent/c.leads_count : 0;
@@ -1970,7 +2028,7 @@ function renderResume() {
 
   const sources = {};
   leads.forEach(l => {
-    const src = l.source || 'other';
+    const src = l.source || '';
     if (!sources[src]) sources[src] = { total:0, fechados:0, value:0 };
     sources[src].total++;
     if (l.status === 'fechado') { sources[src].fechados++; sources[src].value += Number(l.estimated_value||0); }
@@ -1991,6 +2049,125 @@ function renderResume() {
         </tr>`;
       }).join('')}</tbody></table>`;
   }
+}
+
+// ── RESUMO: bloco Google Ads ao vivo (ultimos 30 dias) ──
+async function loadResumeGoogle() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  try {
+    const [d, ints] = await Promise.all([loadAdsData(), loadIntents()]);
+    const w = adsWindow(30);
+    const cur = d.rows.filter(r => inRange(r.date, w.cur));
+    const t = sumAds(cur);
+    const has = cur.length > 0;
+    set('k-g-spent', has ? usd(t.cost, 0) : '—');
+    set('k-g-spent-local', has ? (String(t.currency || 'USD').toUpperCase() !== 'USD' ? `pago: ${localMoney(t.costLocal, t.currency)}${t.missingFx ? ' · ⚠ cotação pendente' : ''}` : 'conta em dólar') : 'sem dados sincronizados');
+    set('k-g-clicks', has ? t.clicks.toLocaleString() : '—');
+    set('k-g-cpc', has && t.clicks ? `${usd(t.cost / t.clicks)} por clique` : '—');
+    const gl = d.gLeads.filter(l => inRange(String(l.created_at).slice(0, 10), w.cur));
+    const gi = ints.filter(i => i.channel === 'google_ads' && inRange(ymdLocal(new Date(i.created_at)), w.cur));
+    const pendingOrDismissed = gi.filter(i => i.status !== 'linked').length; // os vinculados ja contam como lead
+    set('k-g-contacts', (gl.length + pendingOrDismissed).toLocaleString());
+    const calls = gi.filter(i => i.kind === 'ads_call').length, wa = gi.filter(i => i.kind === 'whatsapp').length, ph = gi.filter(i => i.kind === 'phone' || i.kind === 'sms').length;
+    set('k-g-contacts-sub', `${wa} WhatsApp · ${ph} tel/SMS · ${calls} ligação(ões) · ${gl.length} lead(s)`);
+    const closed = gl.filter(l => l.status === 'fechado').length;
+    set('k-g-leads', `${gl.length} / ${closed}`);
+    set('k-g-cpl', gl.length && has ? `${usd(t.cost / gl.length, 0)} por lead` : 'sem leads do Google no período');
+  } catch (e) {
+    console.warn('Resumo Google:', e);
+    set('k-g-spent', '—'); set('k-g-spent-local', 'erro ao ler dados');
+  }
+}
+
+// ── CONTATOS DO SITE (pre-leads: lead_intents) ──
+let ctCache = null, ctPeriod = 30;
+async function loadIntents(force) {
+  if (!force && ctCache && Date.now() - ctCache.ts < 120000) return ctCache.rows;
+  const from = new Date(Date.now() - 120 * 86400000).toISOString();
+  const rows = await fetchAllRows(() => db.from('lead_intents').select('*').gte('created_at', from).order('created_at', { ascending: false }).order('id'));
+  ctCache = { ts: Date.now(), rows };
+  const pend = rows.filter(r => r.status === 'pending').length;
+  const b = document.getElementById('ct-pending-badge');
+  if (b) { b.textContent = pend; b.style.display = pend ? '' : 'none'; }
+  return rows;
+}
+let ctLeads = [];
+async function loadContatos() {
+  document.getElementById('ct-list').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try {
+    const [rows, lds] = await Promise.all([
+      loadIntents(true),
+      fetchAllRows(() => db.from('leads').select('id,status,estimated_value,source,created_at,clients(name)').order('created_at').order('id')),
+    ]);
+    ctLeads = lds;
+    renderContatos();
+  } catch (e) {
+    document.getElementById('ct-list').innerHTML = `<div class="empty">Erro ao ler os contatos: ${escapeHtml(e.message || String(e))}</div>`;
+  }
+}
+function setCtPeriod(days, btn) {
+  ctPeriod = days;
+  btn.parentElement.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderContatos();
+}
+const KIND_LABEL = { whatsapp: '💬 WhatsApp', phone: '📞 Telefone', sms: '✉️ SMS', ads_call: '☎️ Ligação do anúncio' };
+const CT_STATUS = { pending: 'Aguardando', linked: 'Virou lead', dismissed: 'Descartado', expired: 'Expirado' };
+const fmtDur = s => s == null ? '' : (s >= 60 ? `${Math.floor(s / 60)} min ${s % 60}s` : `${s}s`);
+function renderContatos() {
+  const rows = (ctCache && ctCache.rows) || [];
+  const w = adsWindow(ctPeriod);
+  const cur = rows.filter(r => inRange(ymdLocal(new Date(r.created_at)), w.cur));
+  const fmtD = x => { const [y, m, d] = x.split('-'); return `${d}/${m}`; };
+  document.getElementById('ct-range').textContent = `${fmtD(w.cur[0])} — ${fmtD(w.cur[1])}`;
+  const leadById = new Map(ctLeads.map(l => [l.id, l]));
+  const linked = cur.filter(r => r.status === 'linked');
+  const closedRows = linked.filter(r => (leadById.get(r.lead_id) || {}).status === 'fechado');
+  const revenue = closedRows.reduce((s, r) => s + Number((leadById.get(r.lead_id) || {}).estimated_value || 0), 0);
+  const byKind = k => cur.filter(r => r.kind === k).length;
+  document.getElementById('ct-k-total').textContent = cur.length;
+  document.getElementById('ct-k-kinds').textContent = `${byKind('whatsapp')} WhatsApp · ${byKind('phone') + byKind('sms')} tel/SMS · ${byKind('ads_call')} lig. anúncio`;
+  document.getElementById('ct-k-linked').textContent = linked.length;
+  document.getElementById('ct-k-linked-rate').textContent = cur.length ? `${Math.round(linked.length / cur.length * 100)}% dos contatos` : '—';
+  document.getElementById('ct-k-pending').textContent = cur.filter(r => r.status === 'pending').length;
+  document.getElementById('ct-k-closed').textContent = closedRows.length;
+  document.getElementById('ct-k-revenue').textContent = revenue ? `${fmtShort(revenue)} em vendas` : '—';
+
+  // Por origem: contatos do site + leads do CRM da mesma origem (formulario e digitados), no mesmo periodo
+  const ch = {};
+  const get = k => ch[k] || (ch[k] = { wa: 0, ph: 0, call: 0, linked: 0, leads: 0, closed: 0, revenue: 0 });
+  cur.forEach(r => { const o = get(r.channel || 'website'); if (r.kind === 'whatsapp') o.wa++; else if (r.kind === 'ads_call') o.call++; else o.ph++; if (r.status === 'linked') o.linked++; });
+  ctLeads.filter(l => inRange(String(l.created_at).slice(0, 10), w.cur)).forEach(l => { const o = get(l.source || ''); o.leads++; if (l.status === 'fechado') { o.closed++; o.revenue += Number(l.estimated_value || 0); } });
+  const order = Object.entries(ch).sort((a, b) => (b[1].wa + b[1].ph + b[1].call + b[1].leads) - (a[1].wa + a[1].ph + a[1].call + a[1].leads));
+  document.getElementById('ct-by-channel').innerHTML = order.length ? `<table class="ct-table"><thead><tr>
+      <th>Origem</th><th style="text-align:right">💬 WhatsApp</th><th style="text-align:right">📞 Tel/SMS</th><th style="text-align:right">☎️ Lig. anúncio</th><th style="text-align:right">Leads no CRM</th><th style="text-align:right">Fechados</th><th style="text-align:right">Vendas</th></tr></thead><tbody>
+      ${order.map(([k, o]) => `<tr><td style="font-weight:600">${channelIcon[k] || '📣'} ${escapeHtml(sourceLabel[k] || k || 'Não informado')}</td>
+        <td style="text-align:right">${o.wa || '—'}</td><td style="text-align:right">${o.ph || '—'}</td><td style="text-align:right">${o.call || '—'}</td>
+        <td style="text-align:right">${o.leads || '—'}</td><td style="text-align:right">${o.closed || '—'}</td><td style="text-align:right;font-weight:700;color:var(--green)">${o.revenue ? fmtShort(o.revenue) : '—'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="ct-detail" style="margin-top:8px">"Leads no CRM" inclui formulário do site e leads digitados no CRM com essa origem. Leads digitados sem origem aparecem como "Não informado".</div>` : '<div class="empty">Nenhum contato neste período.</div>';
+
+  const f = document.getElementById('ct-filter').value;
+  const list = cur.filter(r => !f || r.status === f);
+  document.getElementById('ct-list').innerHTML = list.length ? `<table class="ct-table"><thead><tr><th>Quando</th><th>Contato</th><th>Origem</th><th>Detalhes</th><th>Situação</th></tr></thead><tbody>
+    ${list.map(r => {
+      const when = new Date(r.created_at);
+      const lead = r.lead_id ? leadById.get(r.lead_id) : null;
+      const ads = [r.ads_campaign_name && `campanha <b>${escapeHtml(r.ads_campaign_name)}</b>`, r.ads_keyword && `palavra-chave <b>"${escapeHtml(r.ads_keyword)}"</b>${r.ads_match_type ? ' (' + escapeHtml(r.ads_match_type.toLowerCase()) + ')' : ''}`, r.ads_city && `cidade <b>${escapeHtml(r.ads_city.split(',').slice(0, 2).join(', '))}</b>`].filter(Boolean).join(' · ');
+      const site = r.kind === 'ads_call'
+        ? [r.call_duration_s != null && `duração <b>${fmtDur(r.call_duration_s)}</b>`, r.call_status && `status <b>${r.call_status === 'MISSED' ? '⚠ NÃO ATENDIDA' : escapeHtml(r.call_status.toLowerCase())}</b>`, r.caller_area_code && `DDD <b>${escapeHtml(r.caller_area_code)}</b>`].filter(Boolean).join(' · ')
+        : [r.click_page && `clicou em <b>${escapeHtml(r.click_page)}</b>${r.click_label ? ' (' + escapeHtml(r.click_label) + ')' : ''}`, r.landing_page && r.landing_page !== r.click_page && `entrou por <b>${escapeHtml(r.landing_page)}</b>`, r.pages_viewed && `<b>${r.pages_viewed}</b> página(s)`, r.seconds_on_site != null && `<b>${fmtDur(r.seconds_on_site)}</b> no site`, r.visits > 1 && `<b>${r.visits}ª</b> visita`, r.clicks > 1 && `clicou <b>${r.clicks}x</b>`, [r.device, r.os].filter(Boolean).length && `<b>${escapeHtml([r.device, r.os, r.browser].filter(Boolean).join(' · '))}</b>`].filter(Boolean).join(' · ');
+      const ref = r.referrer ? `veio de <b>${escapeHtml(r.referrer.replace(/^https?:\/\//, '').split('/')[0])}</b>` : '';
+      const utm = [r.utm_source, r.utm_medium, r.utm_campaign].filter(Boolean).length ? `utm <b>${escapeHtml([r.utm_source, r.utm_medium, r.utm_campaign].filter(Boolean).join(' / '))}</b>` : '';
+      const pendingAds = r.channel === 'google_ads' && r.kind !== 'ads_call' && !r.ads_enriched_at ? '<span style="color:var(--muted)">detalhes do anúncio chegam no próximo sync</span>' : (r.ads_enrich_error ? `<span style="color:var(--muted)">${escapeHtml(r.ads_enrich_error)}</span>` : '');
+      return `<tr>
+        <td style="white-space:nowrap"><b>${when.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</b> ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
+        <td style="white-space:nowrap">${KIND_LABEL[r.kind] || r.kind}</td>
+        <td style="white-space:nowrap">${channelIcon[r.channel] || '📣'} ${escapeHtml(sourceLabel[r.channel] || r.channel || '—')}</td>
+        <td class="ct-detail">${[ads, site, ref, utm, pendingAds].filter(Boolean).join('<br>') || '—'}</td>
+        <td style="white-space:nowrap"><span class="ct-chip ct-st-${r.status}">${CT_STATUS[r.status] || r.status}</span>${lead ? `<div class="ct-detail" style="margin-top:4px">${escapeHtml((lead.clients && lead.clients.name) || 'lead')} · ${escapeHtml(lead.status)}</div>` : ''}</td>
+      </tr>`; }).join('')}
+  </tbody></table>` : '<div class="empty">Nenhum contato neste período.</div>';
 }
 
 // ── GOOGLE ADS (dados reais sincronizados pelo servidor: google_ads_campaign_daily) ──
@@ -2058,7 +2235,7 @@ async function loadAdsData() {
   if (adsCache && Date.now() - adsCache.ts < 300000) return adsCache;
   const from = ymdLocal(new Date(Date.now() - 365 * 86400000));
   const [rows, accts, leads, attrib] = await Promise.all([
-    fetchAllRows(() => db.from('google_ads_campaign_daily').select('date,campaign_id,campaign_name,campaign_status,impressions,clicks,cost_micros,conversions,currency_code').gte('date', from).order('date').order('campaign_id').order('customer_id')),
+    fetchAllRows(() => db.from('google_ads_campaign_daily').select('date,campaign_id,campaign_name,campaign_status,impressions,clicks,cost_micros,cost_usd,fx_rate,conversions,currency_code').gte('date', from).order('date').order('campaign_id').order('customer_id')),
     db.from('google_ads_accounts').select('customer_id,descriptive_name,is_manager').then(r => r.data || []),
     fetchAllRows(() => db.from('leads').select('id,status,source,created_at').order('created_at').order('id')),
     db.from('lead_attribution').select('lead_id,gclid,gbraid,wbraid,utm_source').then(r => r.data || []),
@@ -2076,7 +2253,12 @@ function adsWindow(days) {
   return { cur: [ymdLocal(c0), ymdLocal(end)], prev: [ymdLocal(p0), ymdLocal(p1)] };
 }
 const inRange = (d, [a, b]) => d >= a && d <= b;
-const sumAds = rows => rows.reduce((a, r) => ({ clicks: a.clicks + Number(r.clicks), impr: a.impr + Number(r.impressions), cost: a.cost + Number(r.cost_micros) / 1e6, conv: a.conv + Number(r.conversions) }), { clicks: 0, impr: 0, cost: 0, conv: 0 });
+// Custo em US$: o servidor converte cada dia pela cotacao oficial daquele dia (fx_daily/apply_ads_fx).
+// costLocal = valor pago na moeda da conta (R$). Sem cotacao ainda -> costUsd nulo (nunca chuta).
+const costLocal = r => Number(r.cost_micros || 0) / 1e6;
+const costUsd = r => r.cost_usd != null ? Number(r.cost_usd) : (String(r.currency_code || 'USD').toUpperCase() === 'USD' ? costLocal(r) : null);
+const sumAds = rows => rows.reduce((a, r) => { const u = costUsd(r); return { clicks: a.clicks + Number(r.clicks), impr: a.impr + Number(r.impressions), cost: a.cost + (u || 0), costLocal: a.costLocal + costLocal(r), missingFx: a.missingFx || (u == null && costLocal(r) > 0), currency: r.currency_code || a.currency, conv: a.conv + Number(r.conversions) }; }, { clicks: 0, impr: 0, cost: 0, costLocal: 0, missingFx: false, currency: null, conv: 0 });
+const localMoney = (n, cur) => { const c = String(cur || 'USD').toUpperCase(); return c === 'USD' ? usd(n) : (c === 'BRL' ? 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : c + ' ' + Number(n || 0).toFixed(2)); };
 function trendText(cur, prev) {
   if (!prev) return 'sem dados no período anterior';
   const p = (cur - prev) / prev * 100;
@@ -2124,6 +2306,7 @@ function renderGoogleAds(days, store) {
   set('ga-ctr', has ? ctr + '%' : '—');
   set('ga-cpc', has ? usd(cpc) : '—');
   set('ga-cost', has ? usd(tot.cost, 0) : '—');
+  set('ga-cost-local', has && String(tot.currency || 'USD').toUpperCase() !== 'USD' ? `pago: ${localMoney(tot.costLocal, tot.currency)}${tot.missingFx ? ' · ⚠ cotação pendente' : ''}` : '');
   set('ga-cost-trend', has ? trendText(tot.cost, prev.cost) : '');
   set('ga-cpl', totalLeads > 0 ? usd(cplNum, 0) : '—');
   const cplCard = document.getElementById('ga-cpl-card'), cplSt = document.getElementById('ga-cpl-status');
@@ -2146,7 +2329,7 @@ function renderGoogleAds(days, store) {
 
   // Série diária contínua (dias sem linha = zero)
   const byDate = {};
-  curRows.forEach(r => { const o = byDate[r.date] || (byDate[r.date] = { clicks: 0, impr: 0, cost: 0 }); o.clicks += Number(r.clicks); o.impr += Number(r.impressions); o.cost += Number(r.cost_micros) / 1e6; });
+  curRows.forEach(r => { const o = byDate[r.date] || (byDate[r.date] = { clicks: 0, impr: 0, cost: 0 }); o.clicks += Number(r.clicks); o.impr += Number(r.impressions); o.cost += costUsd(r) || 0; });
   const leadsByDate = {};
   gl.forEach(l => { const d = String(l.created_at).slice(0, 10); leadsByDate[d] = (leadsByDate[d] || 0) + 1; });
   const series = [];
@@ -2181,7 +2364,7 @@ function renderGoogleAds(days, store) {
 
 function renderSeasonality(rows, gLeads) {
   const m = {};
-  rows.forEach(r => { const k = r.date.slice(0, 7); const o = m[k] || (m[k] = { cost: 0, leads: 0 }); o.cost += Number(r.cost_micros) / 1e6; });
+  rows.forEach(r => { const k = r.date.slice(0, 7); const o = m[k] || (m[k] = { cost: 0, leads: 0 }); o.cost += costUsd(r) || 0; });
   gLeads.forEach(l => { const k = String(l.created_at).slice(0, 7); if (m[k]) m[k].leads++; });
   const keys = Object.keys(m).sort();
   const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -2224,7 +2407,7 @@ function renderCampaignTable(curRows) {
   curRows.forEach(r => {
     const o = m[r.campaign_id] || (m[r.campaign_id] = { name: r.campaign_name, status: r.campaign_status, impr: 0, clicks: 0, cost: 0, conv: 0 });
     o.name = r.campaign_name || o.name; o.status = r.campaign_status || o.status;
-    o.impr += Number(r.impressions); o.clicks += Number(r.clicks); o.cost += Number(r.cost_micros) / 1e6; o.conv += Number(r.conversions);
+    o.impr += Number(r.impressions); o.clicks += Number(r.clicks); o.cost += costUsd(r) || 0; o.conv += Number(r.conversions);
   });
   const list = Object.values(m).sort((a, b) => b.cost - a.cost);
   document.getElementById('kw-table').innerHTML = list.length ? list.map(c => `<tr>
@@ -2276,7 +2459,7 @@ function renderAI(tot, cplNum, curRows, has) {
   else {
     if (tot.clicks >= 20 && tot.conv === 0) s.push({ icon: '🎯', text: `<strong>${tot.clicks} cliques e nenhuma conversão registrada no Google Ads.</strong> Confirme que a conversão do formulário/ligação está configurada e revise a landing page.` });
     if (cplNum > GA_MAX_CPL) s.push({ icon: '🚨', text: `<strong>Custo por lead ${usd(cplNum, 0)} acima da meta de ${usd(GA_MAX_CPL, 0)}.</strong> Adicione palavras negativas (ex.: "DIY", "how to", "cheap") e reveja os termos de busca.` });
-    const byC = {}; curRows.forEach(r => { byC[r.campaign_id] = (byC[r.campaign_id] || 0) + Number(r.cost_micros) / 1e6; });
+    const byC = {}; curRows.forEach(r => { byC[r.campaign_id] = (byC[r.campaign_id] || 0) + (costUsd(r) || 0); });
     const costs = Object.values(byC).sort((a, b) => b - a);
     if (costs.length > 1 && tot.cost > 0 && costs[0] / tot.cost > 0.8) s.push({ icon: '🔑', text: `<strong>${Math.round(costs[0] / tot.cost * 100)}% da verba está em uma única campanha.</strong> Considere separar serviços (Accent Wall, TV Wall) em campanhas próprias.` });
     if (!s.length) s.push({ icon: '✅', text: 'Nenhum ponto de atenção automático neste período.' });

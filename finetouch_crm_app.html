@@ -58,6 +58,18 @@
 
   /* STATS */
   .stats-row { display:flex; gap:12px; padding:20px 32px 0; flex-shrink:0; overflow-x:auto; }
+  .pre-wrap { margin:16px 32px 0; background:#FFFBF2; border:1px solid #E6D6AC; border-radius:12px; padding:12px 16px; }
+  .pre-head { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; }
+  .pre-title { font-size:13px; font-weight:800; color:var(--navy); }
+  .pre-title small { font-weight:500; color:var(--muted); margin-left:6px; }
+  .pre-list { margin-top:10px; display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; }
+  .pre-card { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; gap:12px; align-items:flex-start; justify-content:space-between; }
+  .pre-card .pc-top { font-size:12.5px; font-weight:700; color:var(--navy); }
+  .pre-card .pc-det { font-size:11.5px; color:var(--muted); line-height:1.55; margin-top:3px; }
+  .pre-card .pc-det b { color:var(--navy); font-weight:600; }
+  .pre-actions { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+  .pre-actions .btn { padding:6px 12px; font-size:12px; }
+  .src-required { border-color:var(--red)!important; }
   .stat-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:14px 18px; box-shadow:var(--shadow); flex:1; min-width:100px; }
   .stat-label { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
   .stat-value { font-size:24px; font-weight:800; color:var(--navy); }
@@ -292,6 +304,15 @@
     <div class="stat-card"><div class="stat-label">Follow-ups</div><div class="stat-value" id="s-followups">—</div></div>
   </div>
 
+  <!-- PRE-LEADS: cliques em WhatsApp/telefone no site e ligacoes do anuncio (lead_intents) -->
+  <div class="pre-wrap" id="pre-wrap" style="display:none">
+    <div class="pre-head" onclick="togglePre()">
+      <div class="pre-title">📲 Pré-leads aguardando você <span id="pre-count">0</span><small>alguém clicou em WhatsApp/telefone no site ou ligou pelo anúncio — quando a mensagem chegar, complete aqui</small></div>
+      <span id="pre-toggle" style="font-size:12px;color:var(--muted)">▾</span>
+    </div>
+    <div class="pre-list" id="pre-list"></div>
+  </div>
+
   <!-- TOOLBAR -->
   <div class="toolbar">
     <input type="search" id="search" placeholder="🔍 Buscar por nome ou cidade..." oninput="render()">
@@ -352,14 +373,18 @@
       <div class="field"><label>1º Contato</label><input id="f-dtcontato" type="date"></div>
       <div class="field"><label>Data de Retorno</label><input id="f-retorno" type="date"></div>
       <div class="field"><label>Origem do Lead</label>
-        <select id="f-source">
-          <option value="">Não informado</option>
-          <option value="google_ads">🔍 Google Ads</option>
-          <option value="fb_marketplace">🛒 FB Marketplace</option>
+        <select id="f-source" onchange="this.classList.remove('src-required')">
+          <option value="">— Como nos achou? (obrigatório) —</option>
+          <option value="google_ads">🔍 Google Ads (anúncio)</option>
+          <option value="gbp">📍 Google Meu Negócio (Maps)</option>
+          <option value="organic">🌱 Google (busca, sem anúncio)</option>
+          <option value="website">🌐 Site (acesso direto)</option>
+          <option value="ai_assistant">🤖 IA (ChatGPT etc.)</option>
           <option value="instagram">📸 Instagram</option>
           <option value="facebook">👥 Facebook</option>
+          <option value="fb_marketplace">🛒 FB Marketplace</option>
           <option value="referral">🤝 Indicação</option>
-          <option value="organic">🌱 Orgânico / Site</option>
+          <option value="other_site">🔗 Outro site</option>
           <option value="other">Outro</option>
         </select>
       </div>
@@ -678,7 +703,7 @@ function openModal(id) {
   document.getElementById('btn-delete').style.display=c?'flex':'none';
   document.getElementById('overlay').classList.add('open');
 }
-function closeModal(){document.getElementById('overlay').classList.remove('open');editId=null;editClientId=null;}
+function closeModal(){document.getElementById('overlay').classList.remove('open');editId=null;editClientId=null;fromIntent=null;}
 function closeIfOutside(e){if(e.target.id==='overlay')closeModal();}
 
 // ── HISTÓRICO DO CLIENTE ──────────────────────────────────────
@@ -773,6 +798,8 @@ function editFromDrawer() { closeDrawerDirect(); if (drawerLeadId) openModal(dra
 async function saveClient() {
   const nome=document.getElementById('f-nome').value.trim();
   if(!nome){showToast('Informe o nome do cliente.','error');return;}
+  const srcEl=document.getElementById('f-source');
+  if(!editId && !srcEl.value){srcEl.classList.add('src-required');srcEl.focus();showToast('Escolha "Como nos achou?" — é o que mostra de onde vêm os clientes.','error');return;}
 
   const clientData={name:nome,phone:document.getElementById('f-tel').value.trim(),city:document.getElementById('f-local').value.trim(),type:'person'};
   const leadData={
@@ -797,9 +824,10 @@ async function saveClient() {
       const{data:newClient,error:ce}=await db.from('clients').insert(clientData).select().single();
       if(ce)throw ce;
       leadData.client_id=newClient.id;
-      const{error:le}=await db.from('leads').insert(leadData);
+      const{data:newLead,error:le}=await db.from('leads').insert(leadData).select('id').single();
       if(le)throw le;
-      showToast('Lead criado!','success');
+      if(fromIntent){ await linkIntent(fromIntent, newLead.id); }
+      showToast(fromIntent?'Lead criado a partir do pré-lead!':'Lead criado!','success');
     }
     updateSyncUI('ok');
     closeModal();
@@ -838,6 +866,91 @@ function exportCSV() {
 
 async function logout(){await db.auth.signOut();}
 
+// ── PRÉ-LEADS (lead_intents) ───────────────────────────────────
+let intents = [], fromIntent = null, preOpen = true;
+const KIND_TXT = { whatsapp:'💬 WhatsApp', phone:'📞 Telefone', sms:'✉️ SMS', ads_call:'☎️ Ligação do anúncio' };
+const SRC_TXT = { google_ads:'🔍 Google Ads', gbp:'📍 Google Meu Negócio', organic:'🌱 Google busca', ai_assistant:'🤖 IA (ChatGPT etc.)', website:'🌐 Site direto', other_site:'🔗 Outro site', instagram:'📸 Instagram', facebook:'👥 Facebook' };
+const escH = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const durTxt = s => s==null ? '' : (s>=60 ? `${Math.floor(s/60)} min ${s%60}s` : `${s}s`);
+function intentDetails(r) {
+  const parts = [];
+  if (r.ads_campaign_name) parts.push(`campanha <b>${escH(r.ads_campaign_name)}</b>`);
+  if (r.ads_keyword) parts.push(`palavra-chave <b>"${escH(r.ads_keyword)}"</b>`);
+  if (r.ads_city) parts.push(`cidade <b>${escH(r.ads_city.split(',').slice(0,2).join(', '))}</b>`);
+  if (r.kind === 'ads_call') {
+    if (r.call_duration_s != null) parts.push(`duração <b>${durTxt(r.call_duration_s)}</b>`);
+    if (r.call_status) parts.push(r.call_status === 'MISSED' ? '<b style="color:var(--red)">⚠ NÃO ATENDIDA — ligar de volta</b>' : `status <b>${escH(r.call_status.toLowerCase())}</b>`);
+    if (r.caller_area_code) parts.push(`DDD <b>${escH(r.caller_area_code)}</b>`);
+  } else {
+    if (r.click_page) parts.push(`clicou em <b>${escH(r.click_page)}</b>${r.click_label ? ' ('+escH(r.click_label)+')' : ''}`);
+    if (r.pages_viewed) parts.push(`<b>${r.pages_viewed}</b> página(s)`);
+    if (r.seconds_on_site != null) parts.push(`<b>${durTxt(r.seconds_on_site)}</b> no site`);
+    if (r.visits > 1) parts.push(`<b>${r.visits}ª</b> visita`);
+    if (r.clicks > 1) parts.push(`clicou <b>${r.clicks}x</b>`);
+    const dev = [r.device, r.os].filter(Boolean).join(' · ');
+    if (dev) parts.push(`<b>${escH(dev)}</b>`);
+  }
+  if (r.referrer && !/ftdecordesign\.com/i.test(r.referrer)) parts.push(`veio de <b>${escH(r.referrer.replace(/^https?:\/\//,'').split('/')[0])}</b>`);
+  return parts.join(' · ');
+}
+function intentNote(r) {
+  const when = new Date(r.created_at).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+  return `Origem automática: ${(KIND_TXT[r.kind]||r.kind).replace(/^\S+ /,'')} em ${when} via ${(SRC_TXT[r.channel]||r.channel||'site').replace(/^\S+ /,'')}. ` + intentDetails(r).replace(/<[^>]+>/g,'').replace(/&(amp|lt|gt|quot|#39);/g, (m,k) => ({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k]));
+}
+async function loadIntents() {
+  const { data, error } = await db.from('lead_intents').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(100);
+  if (error) { console.warn('pré-leads:', error.message); return; }
+  intents = data || [];
+  renderIntents();
+}
+function togglePre() { preOpen = !preOpen; renderIntents(); }
+function renderIntents() {
+  const wrap = document.getElementById('pre-wrap');
+  wrap.style.display = intents.length ? '' : 'none';
+  document.getElementById('pre-count').textContent = `(${intents.length})`;
+  document.getElementById('pre-toggle').textContent = preOpen ? '▾ recolher' : '▸ abrir';
+  const list = document.getElementById('pre-list');
+  list.style.display = preOpen ? '' : 'none';
+  list.innerHTML = intents.map(r => {
+    const when = new Date(r.created_at);
+    return `<div class="pre-card">
+      <div>
+        <div class="pc-top">${KIND_TXT[r.kind]||r.kind} · ${SRC_TXT[r.channel]||escH(r.channel||'—')} · ${when.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${when.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+        <div class="pc-det">${intentDetails(r) || 'sem detalhes'}</div>
+      </div>
+      <div class="pre-actions">
+        <button class="btn btn-primary" onclick="completeIntent('${r.id}')">✓ Completar</button>
+        <button class="btn btn-outline" onclick="dismissIntent('${r.id}')">Descartar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function completeIntent(id) {
+  const r = intents.find(x => x.id === id); if (!r) return;
+  openModal();
+  fromIntent = r;
+  document.getElementById('modal-title').innerHTML = 'Completar <span>Pré-lead</span>';
+  const when = new Date(r.created_at);
+  document.getElementById('f-dtcontato').value = `${when.getFullYear()}-${String(when.getMonth()+1).padStart(2,'0')}-${String(when.getDate()).padStart(2,'0')}`;
+  const src = ['google_ads','gbp','organic','website','ai_assistant','instagram','facebook','other_site'].includes(r.channel) ? r.channel : 'website';
+  document.getElementById('f-source').value = src;
+  if (r.ads_city) document.getElementById('f-local').value = r.ads_city.split(',')[0];
+  document.getElementById('f-obs').value = intentNote(r);
+}
+async function linkIntent(r, leadId) {
+  // Servidor vincula o pre-lead, grava a atribuicao (gclid/utm/campanha) e preenche origem/campanha do lead.
+  const { error } = await db.rpc('link_lead_intent', { p_intent: r.id, p_lead: leadId });
+  if (error) showToast('Lead criado, mas não consegui vincular o pré-lead: ' + error.message, 'error');
+  intents = intents.filter(x => x.id !== r.id); renderIntents();
+}
+async function dismissIntent(id) {
+  const reason = prompt('Por que descartar? (ex.: spam, cliente antigo, engano)') ;
+  if (reason === null) return;
+  const { error } = await db.from('lead_intents').update({ status:'dismissed', dismissed_reason: reason.slice(0,200) || null }).eq('id', id);
+  if (error) { showToast('Erro: '+error.message,'error'); return; }
+  intents = intents.filter(x => x.id !== id); renderIntents(); showToast('Pré-lead descartado.');
+}
+
 // INIT
 async function init() {
   const{data:{session}}=await db.auth.getSession();
@@ -853,6 +966,7 @@ async function init() {
   if(profile.role==='admin') document.getElementById('nav-users').style.display='flex';
 
   await loadData();
+  loadIntents();
 }
 
 db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT')window.location.href='/';});

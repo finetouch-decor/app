@@ -10,6 +10,14 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-07 — Claude — FT-014: origem precisa dos contatos (pre-leads) + Ads em US$
+Status: CONCLUIDO no ERP e no banco (publicado); site com rastreamento em commit 37d234f no Lovable, AGUARDANDO o Fabinho publicar.
+Banco (Supabase, db/ft014-lead-intents.sql, aplicado): fx_daily (cotacao USD->BRL do BCE via api.frankfurter.dev); google_ads_campaign_daily.cost_usd/fx_rate + apply_ads_fx(); lead_intents (pre-leads) com RLS (leitura/edicao so equipe aprovada); site_channel() = regra unica de canal (google_ads, gbp, organic, ai_assistant, instagram, facebook, other_site, website); submit_site_intent(p) (anon, dedupe por visitante 3 h, limite 60/10 min); expire_lead_intents() (pendente > 7 dias vira expired); link_lead_intent() (CRM vincula pre-lead ao lead e grava lead_attribution); submit_site_lead agora usa site_channel e vincula pre-leads do mesmo visitante.
+Servidor (lib/google-sync.js, dentro do sync do Ads, sem funcao nova na Vercel): cotacao diaria + conversao; ligacoes do anuncio (call_view) viram pre-lead kind=ads_call; detalhes do clique por gclid (click_view: campanha, grupo, palavra-chave, tipo de correspondencia, aparelho, cidade) preenchidos no pre-lead; falha nesses extras nao derruba o sync do Ads (vai para o detalhe da execucao). Testes com Google/Supabase simulados em /home/claude/test (fora do repo).
+ERP: marketing.html — custo do Ads em US$ com o valor pago em R$ ao lado (antes mostrava R$ como "US$"); Resumo separado em Google Ads (ao vivo, 30 dias) e Facebook/Instagram (manual); nova aba "Contatos do site" (pre-leads por origem, funil ate venda, lista detalhada). finetouch_crm_app.html — painel "Pre-leads aguardando voce" (Completar abre o formulario ja com origem/data/observacoes; Descartar pede motivo); "Como nos achou?" obrigatorio em lead novo, com origens novas (Meu Negocio, Google busca, site direto, IA, outro site).
+Dados: campanha manual do Facebook marcada como encerrada (o Fabinho confirmou que nao ha FB rodando).
+Pendente: (1) Fabinho publicar o site no Lovable; (2) Perfil da Empresa (avaliacoes) continua bloqueado: projeto Google Cloud 116867789052 sem acesso aprovado a Business Profile API (cota 0) — precisa do formulario "Application for Basic API Access"; (3) link do site no Perfil da Empresa com utm_medium=gbp.
+
 ### 2026-12-06 — Claude — Desconto visivel no PDF da proposta combinada
 Status: CONCLUIDO (publicado via commit no GitHub; validar no ERP).
 Arquivo: proposal-bundles.html (so o documento de impressao/PDF do combo). Nenhuma tabela alterada.
