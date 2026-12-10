@@ -10,6 +10,11 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-10 — Claude — Pintura: valor por ft² editavel no formulario do orcamento
+Status: CONCLUIDO (publicado). Arquivo: quotes.html (so o modal guiado de Pintura). Banco nao mudou.
+Campos novos "Valor considerado por ft²": Paredes (ou Parede externa) e Teto, ja preenchidos com o padrao da tabela PAINT (2.25 / 1.75 / 2.10 externa) e editaveis por ambiente; campo alterado fica destacado em dourado. O calculo da mao de obra usa esses valores; preparo, 3a demao, pe-direito alto e textura continuam somando por cima. A linha do orcamento registra o valor usado ("valor considerado $X/ft² parede e $Y/ft² teto"), sem atrapalhar a leitura da metragem pelo escopo da proposta.
+Teste: 320 ft² parede a $3.00 + 225 ft² teto a $1.75 = $1,353.75 de mao de obra (conferido no navegador).
+
 ### 2026-12-07 — Claude — FT-014: origem precisa dos contatos (pre-leads) + Ads em US$
 Status: CONCLUIDO no ERP e no banco (publicado); site com rastreamento em commit 37d234f no Lovable, AGUARDANDO o Fabinho publicar.
 Banco (Supabase, db/ft014-lead-intents.sql, aplicado): fx_daily (cotacao USD->BRL do BCE via api.frankfurter.dev); google_ads_campaign_daily.cost_usd/fx_rate + apply_ads_fx(); lead_intents (pre-leads) com RLS (leitura/edicao so equipe aprovada); site_channel() = regra unica de canal (google_ads, gbp, organic, ai_assistant, instagram, facebook, other_site, website); submit_site_intent(p) (anon, dedupe por visitante 3 h, limite 60/10 min); expire_lead_intents() (pendente > 7 dias vira expired); link_lead_intent() (CRM vincula pre-lead ao lead e grava lead_attribution); submit_site_lead agora usa site_channel e vincula pre-leads do mesmo visitante.

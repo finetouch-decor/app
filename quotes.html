@@ -176,6 +176,12 @@ textarea{resize:vertical;min-height:64px;}
 .pf-unit-btn{padding:4px 10px;border-radius:6px;border:1.5px solid var(--border);background:#fff;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;}
 .pf-unit-btn.active{background:var(--navy);color:var(--gold);border-color:var(--navy);}
 .pf-add{margin-top:8px;width:100%;padding:8px;border:1.5px dashed var(--border);border-radius:8px;background:transparent;color:var(--navy);font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+  .pf-rate { border:1.5px solid var(--border); border-radius:10px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); font-weight:600; }
+  .pf-rate div { display:flex; align-items:center; gap:4px; }
+  .pf-rate b { color:var(--navy); font-weight:700; }
+  .pf-rate input { width:72px; padding:6px 8px; border:1.5px solid var(--border); border-radius:7px; font-family:'Inter',sans-serif; font-size:14px; font-weight:700; color:var(--navy); text-align:right; outline:none; }
+  .pf-rate input:focus { border-color:var(--gold); }
+  .pf-rate.edited { border-color:var(--gold); background:#FFFBF2; }
 .pf-extra{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:500;}
 .pf-extra label{display:flex;align-items:center;gap:8px;cursor:pointer;}
 .pf-extra input[type=number]{width:70px;padding:6px 8px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;margin-right:4px;}
@@ -589,6 +595,21 @@ textarea{resize:vertical;min-height:64px;}
           <span style="color:var(--muted);">Total: <b id="pf-sqft" style="color:var(--navy);">—</b></span>
         </div>
         <div style="font-size:11px;color:var(--muted);margin-top:4px;">Medida bruta (sem descontar portas e janelas). Parede acima de 9 ft recebe +30% de mão de obra automaticamente.</div>
+      </div>
+
+      <div>
+        <label class="pf-lbl">Valor considerado por ft² <span style="text-transform:none;font-weight:500;">(mão de obra, preço de venda — edite se quiser outro valor)</span></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="pf-rate">
+            <span id="pf-rate-wall-lbl">Paredes</span>
+            <div><b>$</b><input type="number" id="pf-rate-wall" min="0" step="0.05" oninput="recalcPForm()"><b>/ft²</b></div>
+          </div>
+          <div class="pf-rate" id="pf-rate-ceil-box">
+            <span>Teto</span>
+            <div><b>$</b><input type="number" id="pf-rate-ceil" min="0" step="0.05" oninput="recalcPForm()"><b>/ft²</b></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="pf-rate-hint"></div>
       </div>
 
       <div>
@@ -1506,12 +1527,18 @@ function resetPForm(item) {
   pfEl('pf-paint').value = 'std';
   pfLoc = 'int';
   pfSurf = [{ kind: 'wall', w: '', h: '8', q: '1' }];
+  pfEl('pf-rate-wall').value = PAINT.labor.wallInt.toFixed(2);
+  pfEl('pf-rate-ceil').value = PAINT.labor.ceilInt.toFixed(2);
   applyPFLoc();
   renderPFSurf();
   recalcPForm();
 }
 
 function setPFLoc(loc) {
+  // troca o valor padrao da parede (interna x externa) so se o valor atual ainda for o padrao do outro tipo
+  const wallIn = pfEl('pf-rate-wall'), cur = parseFloat(wallIn.value);
+  const fromDef = pfLoc === 'ext' ? PAINT.labor.wallExt : PAINT.labor.wallInt;
+  if (loc !== pfLoc && (!(cur >= 0) || Math.abs(cur - fromDef) < 0.001)) wallIn.value = (loc === 'ext' ? PAINT.labor.wallExt : PAINT.labor.wallInt).toFixed(2);
   pfLoc = loc;
   if (loc === 'ext') pfSurf = pfSurf.map(s => ({ ...s, kind: 'wall' }));
   applyPFLoc();
@@ -1525,6 +1552,8 @@ function applyPFLoc() {
   pfEl('pf-ext-extras').style.display = ext ? 'flex' : 'none';
   pfEl('pf-cab-row').style.display = ext ? 'none' : 'flex';
   pfEl('pf-tex-row').style.display = ext ? 'none' : 'flex';
+  pfEl('pf-rate-ceil-box').style.display = ext ? 'none' : 'flex';
+  pfEl('pf-rate-wall-lbl').textContent = ext ? 'Parede externa' : 'Paredes';
   if (ext) { pfEl('pf-cab-on').checked = false; pfEl('pf-tex').checked = false; }
 }
 
@@ -1562,17 +1591,21 @@ function pfCalc() {
   const P = PAINT, ext = pfLoc === 'ext', f = pfToFt[pfUnit] || 1;
   let wallSqft = 0, ceilSqft = 0, labor = 0, tall = false;
   const tex = !ext && pfEl('pf-tex').checked;
+  // valor por ft² considerado (editavel no formulario; vazio = padrao da tabela PAINT)
+  const rv = (id, def) => { const v = parseFloat(pfEl(id).value); return v >= 0 ? v : def; };
+  const rateWall = rv('pf-rate-wall', ext ? P.labor.wallExt : P.labor.wallInt);
+  const rateCeil = rv('pf-rate-ceil', P.labor.ceilInt);
   pfSurf.forEach(s => {
     const w = (parseFloat(s.w) || 0) * f, h = (parseFloat(s.h) || 0) * f, q = parseFloat(s.q) || 1;
     const a = w * h * q;
     if (a <= 0) return;
-    if (s.kind === 'ceil' && !ext) { ceilSqft += a; labor += a * P.labor.ceilInt; }
+    if (s.kind === 'ceil' && !ext) { ceilSqft += a; labor += a * rateCeil; }
     else {
       wallSqft += a;
       let m = 1;
       if (h > 9.01) { m *= P.tallMult; tall = true; }
       if (tex) m *= P.texMult;
-      labor += a * (ext ? P.labor.wallExt : P.labor.wallInt) * m;
+      labor += a * rateWall * m;
     }
   });
   const paintable = wallSqft + ceilSqft;
@@ -1605,7 +1638,7 @@ function pfCalc() {
   const mk = pfMarkup();
   const matSale = mat * (1 + mk);
   const sale = labor + matSale;
-  return { wallSqft, ceilSqft, paintable, labor, mat, matSale, sale, paintGal, primerGal, price, coats, coat3, tall, tex,
+  return { rateWall, rateCeil, wallSqft, ceilSqft, paintable, labor, mat, matSale, sale, paintGal, primerGal, price, coats, coat3, tall, tex,
            trimLf, doors, cabs, soffit, repair, wash, minApplied, prepSel, mk,
            laborCost: mk >= 0 ? labor / (1 + mk) : labor };
 }
@@ -1624,6 +1657,11 @@ function recalcPForm() {
   pfEl('pf-mk').textContent = Math.round(r.mk * 100) + '%';
   pfEl('pf-total').textContent = money(r.sale);
   const psf = r.paintable > 0 ? r.sale / r.paintable : 0;
+  const ext = pfLoc === 'ext';
+  const defWall = ext ? PAINT.labor.wallExt : PAINT.labor.wallInt;
+  pfEl('pf-rate-wall').closest('.pf-rate').classList.toggle('edited', Math.abs(r.rateWall - defWall) > 0.001);
+  pfEl('pf-rate-ceil').closest('.pf-rate').classList.toggle('edited', Math.abs(r.rateCeil - PAINT.labor.ceilInt) > 0.001);
+  pfEl('pf-rate-hint').textContent = `Padrão: $${defWall.toFixed(2)} ${ext ? 'parede externa' : 'parede'}${ext ? '' : ` · $${PAINT.labor.ceilInt.toFixed(2)} teto`}. Preparo, 3ª demão, pé-direito alto e textura somam por cima deste valor.`;
   pfEl('pf-psf').textContent = psf > 0 ? `≈ $${psf.toFixed(2)}/ft² com material · mercado Orlando: ~$2–$4 parede, ~$1–$2.50 teto` : '';
 }
 
@@ -1656,6 +1694,10 @@ function confirmPForm(another) {
   if (r.tex) opts.push('texturizada');
   if (r.tall) opts.push('pé-direito alto (+30%)');
   if (r.minApplied) opts.push('mínimo por ambiente');
+  const rates = [];
+  if (r.wallSqft > 0) rates.push(`$${r.rateWall.toFixed(2)}/ft² ${pfLoc === 'ext' ? 'parede ext.' : 'parede'}`);
+  if (r.ceilSqft > 0) rates.push(`$${r.rateCeil.toFixed(2)}/ft² teto`);
+  if (rates.length) opts.push('valor considerado ' + rates.join(' e '));
   const total = r.paintable > 0 ? ` | ${r.paintable.toFixed(0)} ft²` : '';
   // IMPORTANTE: a linha de mão de obra começa com o nome do serviço do catálogo (a proposta usa isso
   // para montar o escopo) e traz a metragem total logo no começo ("N ft²"), usada no texto do escopo.
