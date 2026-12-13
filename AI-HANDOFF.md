@@ -10,6 +10,11 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-13 — Claude — Proposta: reordenar linhas do escopo
+Status: CONCLUIDO (publicado). Arquivo: proposals.html (so o editor de "Scope of Work"). Banco nao mudou: a ordem salva continua sendo a ordem na tela.
+Cada linha (inclusive o separador IMPORTANT NOTES) ganhou: ▲/▼ para subir/descer, alca ⠿ para arrastar, ＋ para criar linha nova logo abaixo. No campo: Alt+↑/↓ move a linha, Enter cria linha nova abaixo (antes o Enter nao fazia nada). Setas ficam desativadas no topo/fim.
+Teste (navegador simulado): subir, inserir abaixo + Alt+↑ e arrastar funcionaram e getScopeItems() saiu na ordem nova.
+
 ### 2026-12-10 — Claude — Pintura: valor por ft² editavel no formulario do orcamento
 Status: CONCLUIDO (publicado). Arquivo: quotes.html (so o modal guiado de Pintura). Banco nao mudou.
 Campos novos "Valor considerado por ft²": Paredes (ou Parede externa) e Teto, ja preenchidos com o padrao da tabela PAINT (2.25 / 1.75 / 2.10 externa) e editaveis por ambiente; campo alterado fica destacado em dourado. O calculo da mao de obra usa esses valores; preparo, 3a demao, pe-direito alto e textura continuam somando por cima. A linha do orcamento registra o valor usado ("valor considerado $X/ft² parede e $Y/ft² teto"), sem atrapalhar a leitura da metragem pelo escopo da proposta.

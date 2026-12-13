@@ -115,6 +115,15 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
 .scope-item-row input{flex:1;}
 .scope-item-row button{padding:6px 10px;border-radius:7px;border:1.5px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);font-size:14px;}
 .scope-item-row button:hover{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+.scope-item-row .si-handle{cursor:grab;color:#b8c0cc;font-size:16px;padding:0 2px;user-select:none;flex-shrink:0;line-height:1;}
+.scope-item-row .si-handle:active{cursor:grabbing;}
+.scope-item-row .si-mv{padding:4px 7px;font-size:12px;}
+.scope-item-row .si-mv:hover,.scope-item-row .si-ins:hover{background:rgba(198,158,99,0.12);border-color:var(--gold);color:var(--navy);}
+.scope-item-row .si-mv:disabled{opacity:.3;cursor:default;background:transparent;border-color:var(--border);color:var(--muted);}
+.scope-item-row .si-ins{padding:4px 8px;font-size:13px;font-weight:700;}
+.scope-item-row.si-dragging{opacity:.4;}
+.scope-item-row.si-over-top{box-shadow:0 -3px 0 var(--gold);}
+.scope-item-row.si-over-bottom{box-shadow:0 3px 0 var(--gold);}
 .btn-add-item{padding:8px 14px;border-radius:8px;border:1.5px dashed var(--gold2);background:transparent;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;width:100%;margin-top:4px;}
 .ai-box{border:1.5px solid rgba(198,158,99,0.45);border-radius:10px;background:#fffdf7;margin-bottom:14px;}
 .ai-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;font-size:12.5px;font-weight:800;color:var(--navy);}
@@ -1086,22 +1095,86 @@ function toggleRejectionDetail() {
   document.getElementById('f-rejection-detail').style.display = isOutro ? 'block' : 'none';
 }
 
-function addScopeItem(data='') {
+// Linhas do escopo: a ordem na tela e a ordem salva. Cada linha pode subir/descer (setas ou arrastando
+// pela alca ⠿) e ganhar uma linha nova logo abaixo (＋). Atalhos no campo: Alt+↑/↓ move, Enter cria linha abaixo.
+function addScopeItem(data='', afterRow=null) {
   const text = (typeof data === 'object' && data !== null) ? (data.item || '') : String(data);
   const id = 'si-'+itemCount++;
   const row = document.createElement('div');
   const isSep = text.startsWith('---');
   row.className='scope-item-row'; row.id=id;
+  const tools = `<button type="button" class="si-mv" onclick="moveScopeItem('${id}',-1)" title="Subir">▲</button>
+      <button type="button" class="si-mv" onclick="moveScopeItem('${id}',1)" title="Descer">▼</button>
+      <button type="button" class="si-ins" onclick="insertScopeAfter('${id}')" title="Nova linha logo abaixo">＋</button>`;
+  const handle = `<span class="si-handle" title="Arraste para mudar a ordem">⠿</span>`;
   if (isSep) {
     row.dataset.sep = text; // preserva o titulo da secao ao salvar
     const sepLabel = text.replace(/---/g,'').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;') || 'Important Notes';
-    row.innerHTML=`<div style="flex:1;font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:2px;padding:6px 0 2px;border-bottom:1px solid rgba(198,158,99,0.3);">${sepLabel}</div>
-      <button onclick="document.getElementById('${id}').remove()" title="Remover seção">✕</button>`;
+    row.innerHTML=`${handle}<div style="flex:1;font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:2px;padding:6px 0 2px;border-bottom:1px solid rgba(198,158,99,0.3);">${sepLabel}</div>
+      ${tools}<button type="button" onclick="removeScopeItem('${id}')" title="Remover seção">✕</button>`;
   } else {
-    row.innerHTML=`<input type="text" placeholder="e.g. Supply and installation of trim boards" value="${text.replace(/"/g,'&quot;')}">
-      <button onclick="document.getElementById('${id}').remove()">✕</button>`;
+    row.innerHTML=`${handle}<input type="text" placeholder="e.g. Supply and installation of trim boards" value="${text.replace(/"/g,'&quot;')}">
+      ${tools}<button type="button" onclick="removeScopeItem('${id}')" title="Remover">✕</button>`;
+    const inp = row.querySelector('input');
+    inp.addEventListener('keydown', e => {
+      if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveScopeItem(id, e.key === 'ArrowUp' ? -1 : 1); inp.focus(); }
+      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); insertScopeAfter(id); }
+    });
   }
-  document.getElementById('scope-items').appendChild(row);
+  wireScopeDrag(row);
+  const list = document.getElementById('scope-items');
+  if (afterRow && afterRow.parentNode === list) afterRow.after(row); else list.appendChild(row);
+  refreshScopeArrows();
+  return row;
+}
+function moveScopeItem(id, dir) {
+  const row = document.getElementById(id); if (!row) return;
+  const sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+  if (!sib) return;
+  if (dir < 0) sib.before(row); else sib.after(row);
+  refreshScopeArrows();
+  row.scrollIntoView({ block: 'nearest' });
+}
+function insertScopeAfter(id) {
+  const row = addScopeItem('', document.getElementById(id));
+  const inp = row.querySelector('input'); if (inp) inp.focus();
+}
+function removeScopeItem(id) { const r = document.getElementById(id); if (r) r.remove(); refreshScopeArrows(); }
+function refreshScopeArrows() {
+  const rows = [...document.getElementById('scope-items').children];
+  rows.forEach((r, i) => {
+    const b = r.querySelectorAll('.si-mv');
+    if (b[0]) b[0].disabled = i === 0;
+    if (b[1]) b[1].disabled = i === rows.length - 1;
+  });
+}
+let siDragRow = null;
+function wireScopeDrag(row) {
+  const handle = row.querySelector('.si-handle');
+  // so arrasta pela alca, para nao atrapalhar selecionar texto dentro do campo
+  handle.addEventListener('mousedown', () => { row.draggable = true; });
+  handle.addEventListener('touchstart', () => { row.draggable = true; }, { passive: true });
+  row.addEventListener('dragstart', e => { siDragRow = row; row.classList.add('si-dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', row.id); } catch {} });
+  row.addEventListener('dragend', () => {
+    row.draggable = false; row.classList.remove('si-dragging'); siDragRow = null;
+    document.querySelectorAll('.si-over-top,.si-over-bottom').forEach(x => x.classList.remove('si-over-top','si-over-bottom'));
+    refreshScopeArrows();
+  });
+  row.addEventListener('dragover', e => {
+    if (!siDragRow || siDragRow === row) return;
+    e.preventDefault();
+    const top = e.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2;
+    row.classList.toggle('si-over-top', top); row.classList.toggle('si-over-bottom', !top);
+  });
+  row.addEventListener('dragleave', () => row.classList.remove('si-over-top','si-over-bottom'));
+  row.addEventListener('drop', e => {
+    if (!siDragRow || siDragRow === row) return;
+    e.preventDefault();
+    const top = row.classList.contains('si-over-top');
+    row.classList.remove('si-over-top','si-over-bottom');
+    if (top) row.before(siDragRow); else row.after(siDragRow);
+    refreshScopeArrows();
+  });
 }
 
 function getScopeItems() {
