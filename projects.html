@@ -931,7 +931,7 @@ async function saveFechamento() {
   const closedAt = document.getElementById('f-closed-at').value||new Date().toISOString().slice(0,10);
 
   // congela o resumo de materiais nesse momento -- vira o registro histórico da obra,
-  // pra consultar meses depois (relatório, ou o bot do Telegram) sem depender de
+  // pra consultar meses depois (relatório) sem depender de
   // recalcular em cima das compras cruas.
   const { data: closingPurchases } = await db.from('purchases')
     .select('purchase_items(description,quantity,unit,unit_price)').eq('project_id', fechId);
