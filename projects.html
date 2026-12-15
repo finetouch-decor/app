@@ -150,9 +150,66 @@ textarea{resize:vertical;min-height:60px;}
 .appt{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;}
 .appt:hover{border-color:rgba(198,158,99,.6);}
 .appt-time{font-size:12px;font-weight:700;color:var(--navy);min-width:128px;}
-@media(max-width:800px){
-  .appt{flex-direction:column;gap:4px;}
-  .appt-time{min-width:0;}
+.menu-btn{display:none;border:1px solid var(--border);background:var(--white);border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer;color:var(--navy);align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar{transition:transform .2s ease;}
+.cal-legend{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 12px;}
+.cal-legend span,.cal-key{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;}
+.cal-k-visit{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;}
+.cal-k-measure{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+.cal-k-install{background:#dcfce7;color:#166534;border-color:#86efac;}
+.cal-k-other{background:#f1f5f9;color:#334155;border-color:#cbd5e1;}
+.cal-month{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-dows,.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+.cal-dow{padding:8px 4px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);background:#f8fafc;border-bottom:1px solid var(--border);}
+.cal-week{position:relative;border-bottom:1px solid var(--border);min-height:104px;}
+.cal-week:last-child{border-bottom:none;}
+.cal-day{appearance:none;border:none;border-right:1px solid var(--border);background:transparent;min-height:104px;text-align:left;padding:4px 4px 28px;font-family:inherit;cursor:pointer;color:var(--navy);}
+.cal-day:nth-child(7n){border-right:none;}
+.cal-day:hover{background:#f8fafc;}
+.cal-out{color:#94a3b8;}
+.cal-out .cal-num{color:#94a3b8;}
+.cal-today .cal-num{background:var(--navy);color:#fff;border-radius:999px;}
+.cal-num{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.cal-lanes{grid-column:1 / -1;grid-row:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start;gap:2px;padding:28px 2px 4px;z-index:1;pointer-events:none;}
+.cal-bar{pointer-events:auto;border:1px solid;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;line-height:1.3;}
+.cal-bar.cont-l{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-2px;}
+.cal-bar.cont-r{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-2px;}
+.cal-weekview{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-wheadrow,.cal-spanrow,.cal-timegrid{display:grid;grid-template-columns:52px repeat(7,minmax(72px,1fr));}
+.cal-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.cal-whead{appearance:none;border:none;border-left:1px solid var(--border);background:#f8fafc;padding:8px 4px;font-family:inherit;cursor:pointer;color:var(--navy);}
+.cal-whead span{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.cal-whead strong{font-size:16px;}
+.cal-whead.cal-today strong{background:var(--navy);color:#fff;border-radius:999px;padding:2px 8px;}
+.cal-spanrow{border-top:1px solid var(--border);background:#fff;}
+.cal-spanbars{grid-column:2 / -1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:4px 0;min-height:8px;}
+.cal-gutter{background:#fff;position:sticky;left:0;z-index:2;}
+.cal-hour{height:46px;font-size:10px;color:var(--muted);text-align:right;padding:2px 6px 0 0;border-top:1px solid var(--border);box-sizing:border-box;}
+.cal-col{position:relative;border-left:1px solid var(--border);}
+.cal-slot{display:block;width:100%;height:46px;border:none;border-top:1px solid var(--border);background:transparent;padding:0;cursor:pointer;}
+.cal-slot:hover{background:rgba(198,158,99,.12);}
+.cal-blocks{position:absolute;inset:0;pointer-events:none;}
+.cal-block{position:absolute;left:2px;right:2px;border-radius:6px;border:1px solid;padding:2px 4px;font-size:11px;font-weight:700;overflow:hidden;cursor:pointer;pointer-events:auto;text-align:left;font-family:inherit;line-height:1.25;}
+.cal-none{margin-top:18px;}
+.cal-none h3{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.cal-none p{font-size:12px;color:var(--muted);margin-bottom:8px;}
+.cal-none-list{display:flex;flex-wrap:wrap;gap:8px;}
+.cal-none-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:8px 12px;cursor:pointer;font-family:inherit;text-align:left;}
+.cal-none-item strong{font-size:13px;color:var(--navy);}
+.cal-none-item span{font-size:11px;color:var(--muted);}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-105%);}
+  .sidebar.open{transform:none;box-shadow:8px 0 24px rgba(0,0,0,.25);}
+  .main{margin-left:0;}
+  .menu-btn{display:inline-flex;}
+  .topbar{padding:12px 14px;}
+  .content{padding:14px;}
+  .kpi-strip{grid-template-columns:1fr 1fr;}
+  .cal-week{min-height:86px;}
+  .cal-day{min-height:86px;padding-bottom:22px;}
+  .cal-bar{font-size:10px;padding:1px 3px;}
+  .cal-num{min-width:18px;height:18px;font-size:11px;}
+  .cards-grid{grid-template-columns:1fr;}
 }
 </style>
 </head>
@@ -171,6 +228,7 @@ textarea{resize:vertical;min-height:60px;}
     <a class="nav-item" href="/invoices"><span class="icon">🧾</span>Invoices</a>
     <div class="nav-section">Execução</div>
     <a class="nav-item active" href="/projects"><span class="icon">🏗️</span>Obras</a>
+    <a class="nav-item" href="/agenda"><span class="icon">📅</span>Agenda</a>
     <a class="nav-item" href="/purchases"><span class="icon">🛒</span>Compras</a>
       <a class="nav-item" href="/capture"><span class="icon">📥</span>Envio de notas</a>
     <div class="nav-section">Gestão</div>
@@ -200,9 +258,12 @@ textarea{resize:vertical;min-height:60px;}
 
 <div class="main">
   <div class="topbar">
-    <div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button type="button" class="menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
+      <div>
       <h1>Obras</h1>
       <p>Acompanhamento e fechamento de projetos executados</p>
+      </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <div class="view-tabs">
@@ -251,7 +312,48 @@ textarea{resize:vertical;min-height:60px;}
           <button type="button" id="agenda-month" onclick="setAgendaMode('month')">Mês</button>
         </div>
       </div>
-      <div id="agenda-list"></div>
+      <div class="cal-legend" aria-hidden="true">
+        <span class="cal-k-visit">Visita</span>
+        <span class="cal-k-measure">Medição</span>
+        <span class="cal-k-install">Instalação</span>
+        <span class="cal-k-other">Outro</span>
+      </div>
+      <div id="agenda-grid"></div>
+      <div id="agenda-unscheduled"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOVO HORÁRIO A PARTIR DO CALENDÁRIO -->
+<div class="modal-overlay" id="modal-cal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <div><h2>Novo horário</h2><p>Horário de Nova York. A obra escolhida recebe o compromisso.</p></div>
+      <button class="modal-close" onclick="closeModal('cal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>Obra</label>
+      <select id="cal-project" onchange="onCalProject()"></select>
+      <div class="form-grid col-2" style="margin-top:10px">
+        <div><label>Tipo</label>
+          <select id="cal-kind" onchange="onCalKind()">
+            <option value="visit">Visita</option>
+            <option value="measure">Medição</option>
+            <option value="install" selected>Instalação</option>
+            <option value="other">Outro</option>
+          </select>
+        </div>
+        <div><label>Local</label><input id="cal-location" type="text" placeholder="Endereço da obra" oninput="this.dataset.touched='1'"></div>
+      </div>
+      <div class="form-grid col-2" style="margin-top:10px">
+        <div><label>Início</label><input id="cal-start" type="datetime-local" step="900"></div>
+        <div><label>Fim</label><input id="cal-end" type="datetime-local" step="900"></div>
+      </div>
+      <p class="agenda-hint" style="margin-top:8px">Instalação de vários dias: ajuste o fim para o último dia. Salvar grava na obra e na agenda do Google.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('cal')">Cancelar</button>
+      <button type="button" class="btn btn-gold" id="cal-save" onclick="saveCalAppt()">Salvar na agenda</button>
     </div>
   </div>
 </div>
@@ -399,8 +501,18 @@ async function init() {
   await loadClients();
   await loadProjects();
   await loadGoogleHint();
+  if (isAgendaRoute()) showAgendaView({ keepUrl: true });
+  else markAgendaNav();
   const obra = new URLSearchParams(location.search).get('obra');
   if (obra && /^[0-9a-f-]{36}$/i.test(obra) && allProjects.some(p => p.id === obra)) openDetalhe(obra);
+}
+window.addEventListener('popstate', () => {
+  if (isAgendaRoute()) showAgendaView({ keepUrl: true });
+  else showObrasView({ keepUrl: true });
+});
+function toggleSidebar() {
+  const bar = document.querySelector('.sidebar');
+  if (bar) bar.classList.toggle('open');
 }
 db.auth.onAuthStateChange((e,s) => { if (e === 'SIGNED_OUT') window.location.href = '/'; });
 async function logout() { await db.auth.signOut(); }
@@ -1404,66 +1516,257 @@ async function adoptRemote(id, projectId) {
   renderCards();
   await openDetalhe(projectId);
 }
+const CAL_DOW = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+function ymdDow(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+function sundayOf(ymd) { return addDaysYmd(ymd, -ymdDow(ymd)); }
+function hmToMin(hhmm) {
+  const [h, m] = String(hhmm || '0:0').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+function apptSpan(a) {
+  const s = utcToNyWall(a.starts_at).slice(0, 10);
+  let e = utcToNyWall(a.ends_at).slice(0, 10);
+  const et = utcToNyWall(a.ends_at).slice(11, 16);
+  if (et === '00:00' && e > s) e = addDaysYmd(e, -1);
+  if (e < s) e = s;
+  return { start: s, end: e };
+}
+function apptLabel(a) {
+  const p = allProjects.find(x => x.id === a.project_id);
+  const client = (p && p.clients && p.clients.name) || '';
+  const name = (p && p.name) || 'Obra';
+  return kindLbl(a.kind) + (client ? ' · ' + client : '') + ' · ' + name;
+}
+function calKindClass(kind) { return 'cal-k-' + (KIND[kind] ? kind : 'other'); }
+function monthCells(firstOfMonth) {
+  const bounds = monthBounds(firstOfMonth);
+  const start = sundayOf(bounds.from);
+  const end = addDaysYmd(bounds.to, 6 - ymdDow(bounds.to));
+  const days = [];
+  for (let d = start; d <= end; d = addDaysYmd(d, 1)) days.push(d);
+  return days;
+}
+function placeLanes(week, events) {
+  const lanes = [];
+  return events.map(e => {
+    const segStart = e.start < week[0] ? week[0] : e.start;
+    const segEnd = e.end > week[6] ? week[6] : e.end;
+    let lane = lanes.findIndex(end => end < segStart);
+    if (lane < 0) { lane = lanes.length; lanes.push(segEnd); }
+    else lanes[lane] = segEnd;
+    return {
+      e, lane,
+      col: week.indexOf(segStart) + 1,
+      span: week.indexOf(segEnd) - week.indexOf(segStart) + 1,
+      contL: e.start < week[0],
+      contR: e.end > week[6],
+    };
+  });
+}
+function barHtml(placed, extraClass) {
+  const a = placed.e.a;
+  const id = safeId(a.id);
+  const pid = safeId(a.project_id);
+  const cls = 'cal-bar ' + calKindClass(a.kind) + (placed.contL ? ' cont-l' : '') + (placed.contR ? ' cont-r' : '') + (extraClass ? ' ' + extraClass : '');
+  return '<button type="button" class="' + cls + '" style="grid-column:' + placed.col + ' / span ' + placed.span + ';grid-row:' + (placed.lane + 1) + '" onclick="event.stopPropagation();openAppt(\'' + pid + '\',\'' + id + '\')">' + esc(apptLabel(a)) + '</button>';
+}
+function renderMonthGrid(range) {
+  const days = monthCells(range.from);
+  const weeks = [];
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+  const today = todayNy();
+  const monthKey = range.from.slice(0, 7);
+  const dow = CAL_DOW.map(d => '<div class="cal-dow">' + d + '</div>').join('');
+  const body = weeks.map(week => {
+    const cells = week.map(ymd => {
+      const out = ymd.slice(0, 7) !== monthKey ? ' cal-out' : '';
+      const isToday = ymd === today ? ' cal-today' : '';
+      return '<button type="button" class="cal-day' + out + isToday + '" onclick="startApptOnDay(\'' + ymd + '\')"><span class="cal-num">' + Number(ymd.slice(8)) + '</span></button>';
+    }).join('');
+    const overlapping = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start <= week[6] && e.end >= week[0])
+      .sort((x, y) => x.start < y.start ? -1 : x.start > y.start ? 1 : (x.end < y.end ? 1 : -1));
+    const placed = placeLanes(week, overlapping);
+    const lanes = placed.reduce((n, p) => Math.max(n, p.lane + 1), 0);
+    const minH = Math.max(104, 32 + lanes * 22);
+    return '<div class="cal-week" style="min-height:' + minH + 'px">' + cells + '<div class="cal-lanes">' + placed.map(p => barHtml(p)).join('') + '</div></div>';
+  }).join('');
+  return '<div class="cal-month"><div class="cal-dows">' + dow + '</div>' + body + '</div>';
+}
+function daySlice(a, day) {
+  const span = apptSpan(a);
+  if (day < span.start || day > span.end) return null;
+  const s = utcToNyWall(a.starts_at);
+  const e = utcToNyWall(a.ends_at);
+  const sd = s.slice(0, 10);
+  const ed = e.slice(0, 10);
+  if (day > sd && day < ed) return { start: 7 * 60, end: 19 * 60 };
+  if (day === sd && day === ed) {
+    const start = hmToMin(s.slice(11, 16));
+    return { start, end: Math.max(hmToMin(e.slice(11, 16)), start + 30) };
+  }
+  if (day === sd) return { start: hmToMin(s.slice(11, 16)), end: 19 * 60 };
+  const end = Math.max(hmToMin(e.slice(11, 16)), 7 * 60 + 30);
+  return { start: 7 * 60, end };
+}
+function renderWeekGrid(range) {
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(addDaysYmd(range.from, i));
+  let startH = 7;
+  let endH = 19;
+  allAppts.forEach(a => {
+    const span = apptSpan(a);
+    if (span.end < days[0] || span.start > days[6]) return;
+    days.forEach(day => {
+      const slice = daySlice(a, day);
+      if (!slice) return;
+      startH = Math.min(startH, Math.floor(slice.start / 60));
+      endH = Math.max(endH, Math.ceil(slice.end / 60));
+    });
+  });
+  startH = Math.max(0, Math.min(7, startH));
+  endH = Math.min(24, Math.max(19, endH));
+  if (endH <= startH) endH = startH + 1;
+  const px = 46;
+  const today = todayNy();
+  const heads = days.map(d => '<button type="button" class="cal-whead' + (d === today ? ' cal-today' : '') + '" onclick="startApptOnDay(\'' + d + '\')"><span>' + CAL_DOW[ymdDow(d)] + '</span><strong>' + Number(d.slice(8)) + '</strong></button>').join('');
+  const multi = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start !== e.end && e.start <= days[6] && e.end >= days[0]);
+  const spanBars = placeLanes(days, multi).map(p => barHtml(p)).join('');
+  const gutter = [];
+  for (let h = startH; h < endH; h++) gutter.push('<div class="cal-hour">' + String(h).padStart(2, '0') + ':00</div>');
+  const cols = days.map(day => {
+    let slots = '';
+    for (let h = startH; h < endH; h++) slots += '<button type="button" class="cal-slot" style="height:' + px + 'px" onclick="startApptOnDay(\'' + day + '\',' + h + ')"></button>';
+    const blocks = allAppts.map(a => {
+      const slice = daySlice(a, day);
+      if (!slice) return '';
+      const top = ((Math.max(slice.start, startH * 60) - startH * 60) / 60) * px;
+      const height = Math.max(22, ((Math.min(slice.end, endH * 60) - Math.max(slice.start, startH * 60)) / 60) * px);
+      const id = safeId(a.id);
+      const pid = safeId(a.project_id);
+      return '<button type="button" class="cal-block ' + calKindClass(a.kind) + '" style="top:' + top + 'px;height:' + height + 'px" onclick="event.stopPropagation();openAppt(\'' + pid + '\',\'' + id + '\')">' + esc(apptLabel(a)) + '</button>';
+    }).join('');
+    return '<div class="cal-col">' + slots + '<div class="cal-blocks">' + blocks + '</div></div>';
+  }).join('');
+  return '<div class="cal-weekview"><div class="cal-scroll"><div class="cal-wheadrow"><div class="cal-gutter"></div>' + heads + '</div><div class="cal-spanrow"><div class="cal-gutter"></div><div class="cal-spanbars">' + spanBars + '</div></div><div class="cal-timegrid"><div class="cal-gutter">' + gutter.join('') + '</div>' + cols + '</div></div></div>';
+}
+function renderUnscheduled() {
+  if (agendaUnavailable) return '';
+  const withAppt = {};
+  allAppts.forEach(a => { withAppt[a.project_id] = true; });
+  const rows = allProjects.filter(p => p.status !== 'completed' && !withAppt[p.id]);
+  if (!rows.length) return '<div class="cal-none"><h3>Sem data</h3><p>Todas as obras em andamento têm horário.</p></div>';
+  return '<div class="cal-none"><h3>Sem data</h3><p>Obras em andamento sem horário na agenda.</p><div class="cal-none-list">' +
+    rows.map(p => '<button type="button" class="cal-none-item" onclick="openDetalhe(\'' + safeId(p.id) + '\')"><strong>' + esc(p.name || 'Obra') + '</strong><span>' + esc((p.clients && p.clients.name) || '') + '</span></button>').join('') +
+    '</div></div>';
+}
 function agendaRange() {
-  if (!agendaCursor) agendaCursor = agendaMode === 'week' ? mondayOf(todayNy()) : todayNy().slice(0, 8) + '01';
+  if (!agendaCursor) agendaCursor = agendaMode === 'week' ? sundayOf(todayNy()) : todayNy().slice(0, 8) + '01';
   if (agendaMode === 'week') return { from: agendaCursor, to: addDaysYmd(agendaCursor, 6) };
   return monthBounds(agendaCursor);
 }
 function renderAgenda() {
   const label = document.getElementById('agenda-label');
-  const list = document.getElementById('agenda-list');
-  if (!list) return;
+  const grid = document.getElementById('agenda-grid');
+  const uns = document.getElementById('agenda-unscheduled');
+  if (!grid) return;
   const weekBtn = document.getElementById('agenda-week');
   const monthBtn = document.getElementById('agenda-month');
   if (weekBtn) weekBtn.classList.toggle('on', agendaMode === 'week');
   if (monthBtn) monthBtn.classList.toggle('on', agendaMode === 'month');
   const range = agendaRange();
-  if (agendaMode === 'week') {
-    label.textContent = range.from.slice(8, 10) + '/' + range.from.slice(5, 7) + ' – ' + range.to.slice(8, 10) + '/' + range.to.slice(5, 7) + '/' + range.to.slice(0, 4);
-  } else {
-    const [y, m] = range.from.split('-').map(Number);
-    label.textContent = new Date(Date.UTC(y, m - 1, 1, 16, 0, 0)).toLocaleDateString('pt-BR', { timeZone: TZ, month: 'long', year: 'numeric' });
+  if (label) {
+    if (agendaMode === 'week') label.textContent = range.from.slice(8, 10) + '/' + range.from.slice(5, 7) + ' – ' + range.to.slice(8, 10) + '/' + range.to.slice(5, 7) + '/' + range.to.slice(0, 4);
+    else {
+      const [y, m] = range.from.split('-').map(Number);
+      label.textContent = new Date(Date.UTC(y, m - 1, 1, 16, 0, 0)).toLocaleDateString('pt-BR', { timeZone: TZ, month: 'long', year: 'numeric' });
+    }
   }
-  if (agendaUnavailable) { list.innerHTML = ''; return; }
-  const rows = allAppts.filter(a => {
-    const s = utcToNyWall(a.starts_at).slice(0, 10);
-    const e = utcToNyWall(a.ends_at).slice(0, 10);
-    return s <= range.to && e >= range.from;
-  }).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-  if (!rows.length) {
-    list.innerHTML = '<div class="empty"><div class="ico">📅</div><p>Nenhum compromisso neste período.</p></div>';
-    return;
-  }
-  const groups = [];
-  rows.forEach(a => {
-    let key = utcToNyWall(a.starts_at).slice(0, 10);
-    if (key < range.from) key = range.from;
-    let g = groups.find(x => x.key === key);
-    if (!g) { g = { key: key, items: [] }; groups.push(g); }
-    g.items.push(a);
-  });
-  list.innerHTML = groups.map(g => '<div class="agenda-day"><h3>' + esc(fmtNyDay(g.key)) + '</h3><div class="appt-list">' + g.items.map(agendaRowHtml).join('') + '</div></div>').join('');
+  grid.innerHTML = agendaMode === 'week' ? renderWeekGrid(range) : renderMonthGrid(range);
+  if (uns) uns.innerHTML = renderUnscheduled();
 }
-function agendaRowHtml(a) {
-  const p = allProjects.find(x => x.id === a.project_id);
-  const client = (p && p.clients && p.clients.name) || 'Cliente';
-  const name = (p && p.name) || 'Obra';
-  const link = safeGoogleLink(a.google_html_link);
-  const pid = safeId(a.project_id);
-  const id = safeId(a.id);
-  return '<div class="appt" onclick="openAppt(\'' + pid + '\',\'' + id + '\')">' +
-    '<div class="appt-time">' + esc(apptRangeLabel(a)) + '</div>' +
-    '<div style="flex:1;min-width:0">' +
-      '<div style="font-size:13px;font-weight:700;color:var(--navy)">' + esc(kindLbl(a.kind)) + ' · ' + esc(client) + '</div>' +
-      '<div style="font-size:12px;color:var(--muted)">' + esc(name) + (a.location ? ' · ' + esc(a.location) : '') + '</div>' +
-      apptSyncLine(a) +
-    '</div>' +
-    (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:11px;font-weight:700;color:var(--gold)">Google</a>' : '') +
-  '</div>';
+function isAgendaRoute() {
+  const path = String(location.pathname || '/').replace(/\/+$/, '') || '/';
+  if (path === '/agenda' || path.endsWith('/agenda.html')) return true;
+  return new URLSearchParams(location.search).get('view') === 'agenda';
+}
+function markAgendaNav() {
+  const on = isAgendaRoute();
+  const path = String(location.pathname || '');
+  const onObras = !on && (path === '/projects' || path.endsWith('/projects.html'));
+  document.querySelectorAll('a.nav-item[href="/projects"]').forEach(a => a.classList.toggle('active', onObras));
+  document.querySelectorAll('a.nav-item[href="/agenda"]').forEach(a => a.classList.toggle('active', on));
 }
 function openAppt(projectId, apptId) {
   focusApptId = apptId;
+  const bar = document.querySelector('.sidebar');
+  if (bar) bar.classList.remove('open');
   openDetalhe(projectId);
+}
+function startApptOnDay(ymd, hour) {
+  if (agendaUnavailable) { showToast(agendaUnavailable, 'error'); return; }
+  const obras = allProjects.filter(p => p.status !== 'cancelled');
+  if (!obras.length) { showToast('Cadastre uma obra antes de marcar um horário.', 'error'); return; }
+  const sel = document.getElementById('cal-project');
+  sel.innerHTML = obras.map(p => '<option value="' + safeId(p.id) + '">' + esc((p.clients && p.clients.name) || 'Cliente') + ' — ' + esc(p.name || 'Obra') + '</option>').join('');
+  const loc = document.getElementById('cal-location');
+  loc.dataset.touched = '';
+  const h = typeof hour === 'number' ? hour : 8;
+  document.getElementById('cal-kind').value = 'install';
+  document.getElementById('cal-start').value = ymd + 'T' + String(h).padStart(2, '0') + ':00';
+  onCalKind();
+  onCalProject();
+  document.getElementById('modal-cal').classList.add('open');
+}
+function onCalProject() {
+  const p = allProjects.find(x => x.id === document.getElementById('cal-project').value);
+  const loc = document.getElementById('cal-location');
+  if (p && loc && !loc.dataset.touched) loc.value = projectLocation(p);
+}
+function onCalKind() {
+  const start = document.getElementById('cal-start').value;
+  if (!start) return;
+  const kind = document.getElementById('cal-kind').value;
+  const hours = kind === 'install' ? 8 : 2;
+  try { document.getElementById('cal-end').value = utcToNyWall(new Date(new Date(nyWallToUtc(start)).getTime() + hours * 3600000).toISOString()); } catch (e) {}
+}
+async function saveCalAppt() {
+  const btn = document.getElementById('cal-save');
+  const projectId = document.getElementById('cal-project').value;
+  const kind = document.getElementById('cal-kind').value;
+  const startLocal = document.getElementById('cal-start').value;
+  const endLocal = document.getElementById('cal-end').value;
+  const location = document.getElementById('cal-location').value.trim().slice(0, 500);
+  if (!safeId(projectId)) { showToast('Escolha a obra', 'error'); return; }
+  if (!KIND[kind]) { showToast('Tipo de compromisso inválido', 'error'); return; }
+  if (!startLocal || !endLocal) { showToast('Informe o início e o fim', 'error'); return; }
+  let starts_at, ends_at;
+  try { starts_at = nyWallToUtc(startLocal); ends_at = nyWallToUtc(endLocal); }
+  catch (e) { showToast('Data ou hora inválida', 'error'); return; }
+  if (!(new Date(ends_at) > new Date(starts_at))) { showToast('O fim precisa ser depois do início', 'error'); return; }
+  if (btn) btn.disabled = true;
+  const payload = { kind, starts_at, ends_at, location: location || null, notes: null, sync_status: 'pending', sync_error: null, project_id: projectId };
+  const ins = await db.from('project_appointments').insert(payload).select('id').single();
+  if (ins.error || !ins.data) {
+    if (btn) btn.disabled = false;
+    if (isAgendaSchemaError(ins.error)) {
+      agendaUnavailable = 'A agenda ainda não está no banco. Aplique db/ft015-job-calendar.sql no Supabase. O restante das obras continua funcionando.';
+      renderAgendaBanner();
+      showToast(agendaUnavailable, 'error');
+    } else showToast('Erro: ' + ((ins.error && ins.error.message) || 'não foi possível salvar'), 'error');
+    return;
+  }
+  const sync = await pushAppt(ins.data.id);
+  if (btn) btn.disabled = false;
+  if (!sync.ok) showToast('Salvo na obra, mas o Google não atualizou: ' + sync.error, 'error');
+  else if (sync.warning) showToast(sync.warning, 'error');
+  else showToast('Compromisso criado na agenda do Google.', 'success');
+  closeModal('cal');
+  await loadAppointments();
+  renderCards();
+  renderAgenda();
 }
 function shiftAgenda(dir) {
   const range = agendaRange();
@@ -1475,32 +1778,39 @@ function shiftAgenda(dir) {
   renderAgenda();
 }
 function agendaToday() {
-  agendaCursor = agendaMode === 'week' ? mondayOf(todayNy()) : todayNy().slice(0, 8) + '01';
+  agendaCursor = agendaMode === 'week' ? sundayOf(todayNy()) : todayNy().slice(0, 8) + '01';
   renderAgenda();
 }
 function setAgendaMode(mode) {
   const current = agendaRange().from;
   agendaMode = mode === 'month' ? 'month' : 'week';
-  agendaCursor = agendaMode === 'week' ? mondayOf(current) : current.slice(0, 8) + '01';
+  agendaCursor = agendaMode === 'week' ? sundayOf(current) : current.slice(0, 8) + '01';
   renderAgenda();
 }
-function showAgendaView() {
+function showAgendaView(opts) {
   document.getElementById('view-obras').style.display = 'none';
   document.getElementById('view-agenda').style.display = '';
   document.getElementById('tab-obras').classList.remove('on');
   document.getElementById('tab-agenda').classList.add('on');
   document.querySelector('.topbar h1').textContent = 'Agenda';
   document.querySelector('.topbar p').textContent = 'Visitas, medições e instalações · horário de Nova York';
+  if (!(opts && opts.keepUrl) && !isAgendaRoute()) history.pushState({ agenda: true }, '', '/agenda');
+  markAgendaNav();
+  const bar = document.querySelector('.sidebar');
+  if (bar && window.innerWidth <= 860) bar.classList.remove('open');
   renderAgenda();
   reconcileAgenda();
 }
-function showObrasView() {
+function showObrasView(opts) {
   document.getElementById('view-obras').style.display = '';
   document.getElementById('view-agenda').style.display = 'none';
   document.getElementById('tab-obras').classList.add('on');
   document.getElementById('tab-agenda').classList.remove('on');
   document.querySelector('.topbar h1').textContent = 'Obras';
   document.querySelector('.topbar p').textContent = 'Acompanhamento e fechamento de projetos executados';
+  const path = String(location.pathname || '').replace(/\/+$/, '');
+  if (!(opts && opts.keepUrl) && (path === '/agenda' || path.endsWith('/agenda.html'))) history.pushState({ agenda: false }, '', '/projects');
+  markAgendaNav();
 }
 async function reconcileAgenda() {
   if (reconcileStarted || agendaUnavailable) return;
@@ -1522,6 +1832,7 @@ async function reconcileAgenda() {
   } catch (e) { /* a lista local continua visivel */ }
 }
 
+markAgendaNav();
 init();
 </script>
 
