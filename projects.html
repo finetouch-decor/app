@@ -1324,12 +1324,11 @@ function agendaCardRow(p) {
 }
 function googleAgendaNote() {
   if (agendaUnavailable) return '<div class="banner warn">' + esc(agendaUnavailable) + '</div>';
-  if (!googleHint) return '<p class="agenda-hint">Ao salvar, o ERP grava na agenda Google de contact@ftdecordesign.com (horário de Nova York).</p>';
-  if (!googleHint.connected) return '<div class="banner warn">O horário fica salvo nesta obra. Para copiar para o Google, um administrador conecta contact@ftdecordesign.com em Usuários &gt; Integrações e marca o Google Calendar.</div>';
-  if (googleHint.calendar_scope !== true) return '<div class="banner warn">O Google está conectado sem permissão de Agenda. Em Usuários &gt; Integrações, clique em <b>Reconectar Google</b> e marque o Google Calendar. Ative também a Google Calendar API no projeto do Google Cloud.</div>';
-  const email = String(googleHint.email || '');
-  if (email && email.toLowerCase() !== 'contact@ftdecordesign.com') return '<div class="banner warn">A conta conectada é ' + esc(email) + '. Os eventos vão para a agenda dessa conta. Para usar contact@ftdecordesign.com, reconecte.</div>';
-  return '<p class="agenda-hint">Horário de Nova York. Salvar cria ou atualiza o evento na agenda de contact@ftdecordesign.com.</p>';
+  const share = 'A agenda de contact@ftdecordesign.com precisa estar compartilhada com a conta que já alimenta os relatórios, com a permissão Fazer alterações nos eventos.';
+  if (!googleHint) return '<p class="agenda-hint">Ao salvar, o ERP grava na agenda Google de contact@ftdecordesign.com (horário de Nova York). ' + share + '</p>';
+  if (!googleHint.connected) return '<div class="banner warn">O horário fica salvo nesta obra. Para copiar para o Google, em Usuários &gt; Integrações conecte a mesma conta que já alimenta os relatórios e marque o Google Calendar. ' + share + '</div>';
+  if (googleHint.calendar_scope !== true) return '<div class="banner warn">O Google está conectado sem permissão de Agenda. Em Usuários &gt; Integrações, clique em <b>Reconectar Google</b> e marque o Google Calendar. ' + share + ' Ative também a Google Calendar API no projeto do Google Cloud.</div>';
+  return '<p class="agenda-hint">Horário de Nova York. Salvar cria ou atualiza o evento na agenda de contact@ftdecordesign.com, compartilhada com a conta dos relatórios.</p>';
 }
 function renderAgendaBanner() {
   const el = document.getElementById('agenda-banner');

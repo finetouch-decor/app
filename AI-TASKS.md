@@ -39,14 +39,14 @@ Objetivo: Mostrar na Agenda os posts do blog que ja tem data, sem mandar isso ao
 Resultado: Feito no codigo (ver AI-HANDOFF.md de 2026-12-15). Nao ha migration nova: a data ja e scheduled_date. FT-013 segue EM ANDAMENTO em marketing.html; o clique abre painel na Agenda em vez de editar essa pagina. Nao mexe em invite-user, send-sms, numeracao nem no sync das obras.
 
 ### FT-015 — Agenda das obras na Google Calendar de contact@
-Status: AGUARDANDO FABINHO (PR #1 e #3 na main; SQL db/ft015-job-calendar.sql aplicado em 2026-12-15; falta ativar a Google Calendar API e reconectar o Google em Usuarios > Integracoes)
+Status: AGUARDANDO FABINHO (compartilhar a agenda da contact@ com a conta Google ja conectada, permissao Fazer alteracoes nos eventos, e clicar em Reconectar Google marcando o Calendar)
 Prioridade: ALTA
 Responsável: Grok
 Solicitado por: Fabinho
 Criado em: 2026-12-15
 Arquivos/sistemas: projects.html, users.html (texto), lib/calendar-sync.js, lib/google-sync.js (so escopo e status), api/marketing-sync.js (?task=calendar-*), db/ft015-job-calendar.sql, test/calendar-sync.test.js
-Objetivo: Marcar visita, medicao e instalacao na obra e gravar o mesmo horario na agenda Google da conta da empresa, sem duplicar ao salvar de novo.
-Resultado: Implementado e testado com Google/Supabase simulados (ver AI-HANDOFF.md de 2026-12-15). Nao aplicado no banco de producao. Convive com a FT-013: nao altera o sync de anuncios. Nao mexe em invite-user, send-sms nem numeracao de proposta/invoice.
+Objetivo: Marcar visita, medicao e instalacao na obra e gravar o mesmo horario na agenda Google da contact@, usando a conta que ja alimenta os relatorios, sem duplicar ao salvar de novo.
+Resultado: A conexao unica do Google nao muda de conta. Eventos novos vao para contact@ftdecordesign.com (ou GOOGLE_JOBS_CALENDAR_ID). SQL da tabela ja aplicado em 2026-12-15, com 0 linhas; nao houve migracao de evento. Testes simulados passaram (ver AI-HANDOFF.md de 2026-12-15). Falta o Fabinho: (1) no Google, compartilhar a agenda da contact@ com a conta conectada, permissao Fazer alteracoes nos eventos; (2) no ERP, Usuarios > Integracoes, Reconectar Google e marcar o Google Calendar; (3) ativar a Google Calendar API no projeto do Google Cloud, se ainda nao estiver. Nao mexe em invite-user, send-sms nem numeracao.
 
 ### FT-013 — Tudo do Google dentro do ERP (Ads, Analytics, Search Console, avaliacoes, atribuicao de leads)
 Status: EM ANDAMENTO (em producao e conectado; Ads/GA4/GSC validados com paineis; falta Business Profile API, atribuicao de leads no site e novo push de canais GA4)

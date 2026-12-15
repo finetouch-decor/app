@@ -203,7 +203,7 @@
         </div>
       </div>
       <div id="gg-sources" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6;"></div>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Ads, Analytics, Search Console e avaliações são somente leitura. A agenda das obras grava eventos na agenda da conta conectada — entre como contact@ftdecordesign.com. Ao conectar, marque TODAS as caixas, inclusive o Google Calendar. Se a agenda avisar que falta permissão, clique em Reconectar Google. No Google Cloud, a API “Google Calendar API” precisa estar ativada. A sincronização de anúncios roda sozinha todo dia; se falhar, o ERP avisa aqui, na aba Marketing e no Telegram.</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Ads, Analytics, Search Console e avaliações são somente leitura. Conecte o Google com a mesma conta que já alimenta esses relatórios. A agenda das obras grava os horários na agenda de contact@ftdecordesign.com, que precisa estar compartilhada com essa conta (permissão Fazer alterações nos eventos). Ao conectar, marque TODAS as caixas, inclusive o Google Calendar. Se a agenda avisar que falta permissão, clique em Reconectar Google. No Google Cloud, a API “Google Calendar API” precisa estar ativada. A sincronização de anúncios roda sozinha todo dia; se falhar, o ERP avisa aqui, na aba Marketing e no Telegram.</div>
     </div>
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
       <div style="font-weight:700;color:var(--navy);font-size:13px;margin-bottom:6px;">🔍 Identificar chat_id</div>
@@ -357,15 +357,15 @@ async function loadGoogleStatus() {
     if (!info.oauth_client_configured) { el.textContent = '⚠️ Credenciais Google (GOOGLE_CLIENT_ID/SECRET) ausentes no servidor.'; return; }
     const btn = document.getElementById('gg-connect-btn');
     if (!info.connected) {
-      el.textContent = '⚠️ Não conectado — clique em Conectar Google e autorize com contact@ftdecordesign.com (marque também o Google Calendar, para a agenda das obras).';
+      el.textContent = '⚠️ Não conectado — clique em Conectar Google e autorize com a conta que já alimenta os relatórios. Marque o Google Calendar: os horários das obras vão para a agenda de contact@ftdecordesign.com, compartilhada com essa conta.';
       list.innerHTML = '';
       btn.textContent = 'Conectar Google';
       return;
     }
     const miss = (info.missing_scopes || []).length;
     const calOk = info.calendar_scope === true;
-    const calWarn = calOk ? '' : ' · ⚠️ Agenda sem permissão: clique em Reconectar Google e marque o Google Calendar';
-    el.textContent = `✅ Conectado${info.email ? ' como ' + info.email : ''}${miss ? ' · ⚠️ faltam ' + miss + ' permissão(ões): reconecte e marque todas' : ''}${calWarn}`;
+    const calNote = calOk ? ' · Agenda: permissão concedida' : ' · ⚠️ Agenda sem permissão: clique em Reconectar Google e marque o Google Calendar';
+    el.textContent = `✅ Conectado${info.email ? ' como ' + info.email : ''}${miss ? ' · ⚠️ faltam ' + miss + ' permissão(ões): reconecte e marque todas' : ''}${calNote}`;
     btn.textContent = calOk ? 'Reconectar Google' : 'Reconectar Google (Agenda)';
     list.innerHTML = Object.values(info.sources).map(s => {
       const lr = s.last_run;
