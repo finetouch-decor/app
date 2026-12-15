@@ -160,6 +160,12 @@ textarea{resize:vertical;min-height:60px;}
 .cal-k-measure{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
 .cal-k-install{background:#dcfce7;color:#166534;border-color:#86efac;}
 .cal-k-other{background:#f1f5f9;color:#334155;border-color:#cbd5e1;}
+.cal-k-blog{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;}
+.cal-bar.cal-k-blog{white-space:normal;display:flex;flex-direction:column;align-items:stretch;justify-content:center;line-height:1.15;gap:0;}
+.cal-blog-ti,.cal-blog-st{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cal-blog-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;}
+.cal-blog-toggle input{width:16px;height:16px;accent-color:#6b21a8;}
+.blog-read{white-space:pre-wrap;font-size:13px;line-height:1.45;color:var(--text);background:var(--bg);border-radius:8px;padding:10px 12px;max-height:240px;overflow:auto;margin:0;}
 .cal-month{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
 .cal-dows,.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
 .cal-dow{padding:8px 4px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);background:#f8fafc;border-bottom:1px solid var(--border);}
@@ -173,7 +179,7 @@ textarea{resize:vertical;min-height:60px;}
 .cal-today .cal-num{background:var(--navy);color:#fff;border-radius:999px;}
 .cal-num{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
 .cal-lanes{grid-column:1 / -1;grid-row:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start;gap:2px;padding:28px 2px 4px;z-index:1;pointer-events:none;}
-.cal-bar{pointer-events:auto;border:1px solid;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;line-height:1.3;}
+.cal-bar{pointer-events:auto;border:1px solid;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;line-height:1.3;min-width:0;max-width:100%;}
 .cal-bar.cont-l{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-2px;}
 .cal-bar.cont-r{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-2px;}
 .cal-weekview{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
@@ -316,12 +322,16 @@ textarea{resize:vertical;min-height:60px;}
           <button type="button" id="agenda-month" onclick="setAgendaMode('month')">Mês</button>
         </div>
       </div>
-      <div class="cal-legend" aria-hidden="true">
+      <div class="cal-legend">
         <span class="cal-k-visit">Visita</span>
         <span class="cal-k-measure">Medição</span>
         <span class="cal-k-install">Instalação</span>
         <span class="cal-k-other">Outro</span>
+        <span class="cal-k-blog">Blog</span>
+        <label class="cal-blog-toggle"><input type="checkbox" id="agenda-show-blog" checked onchange="setShowBlog(this.checked)"> Mostrar blog</label>
       </div>
+      <p class="agenda-hint">Posts do blog ficam só nesta agenda. Visita, medição e instalação continuam indo para o Google.</p>
+      <div id="agenda-blog-note"></div>
       <div id="agenda-grid"></div>
       <div id="agenda-unscheduled"></div>
     </div>
@@ -358,6 +368,28 @@ textarea{resize:vertical;min-height:60px;}
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeModal('cal')">Cancelar</button>
       <button type="button" class="btn btn-gold" id="cal-save" onclick="saveCalAppt()">Salvar na agenda</button>
+    </div>
+  </div>
+</div>
+
+<!-- POST DO BLOG (somente leitura; nao vai para o Google) -->
+<div class="modal-overlay" id="modal-blog">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <div>
+        <h2 id="blog-modal-title">Post do blog</h2>
+        <p id="blog-modal-status"></p>
+      </div>
+      <button class="modal-close" type="button" onclick="closeModal('blog')" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="blog-modal-slug" style="font-size:12px;color:var(--muted);margin:0 0 8px;"></p>
+      <p id="blog-modal-body" class="blog-read"></p>
+      <p class="agenda-hint" style="margin-top:10px;">Este texto está em Marketing, na aba Aprovações. A agenda não publica o post e não envia o blog ao Google Calendar.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('blog')">Fechar</button>
+      <a class="btn btn-gold" href="/marketing.html">Abrir no Marketing</a>
     </div>
   </div>
 </div>
@@ -485,6 +517,9 @@ const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let allProjects = [], clients = [], editingId = null, fechId = null, editingOrigStatus = null;
 let allAppts = [];
+let allBlog = [];
+let blogUnavailable = null;
+let showBlog = true;
 let agendaUnavailable = null;
 let googleHint = null;
 let agendaMode = 'week';
@@ -556,6 +591,7 @@ async function loadProjects() {
   });
 
   await loadAppointments();
+  await loadBlogSchedule();
   renderKPIs();
   renderCards();
   renderAgendaBanner();
@@ -1570,7 +1606,123 @@ function placeLanes(week, events) {
     };
   });
 }
+function isMissingColumn(error, column) {
+  if (!error) return false;
+  const m = String(error.message || '').toLowerCase();
+  const code = String(error.code || '');
+  return (code === 'PGRST204' || /schema cache|does not exist|could not find/.test(m)) && m.indexOf(String(column).toLowerCase()) >= 0;
+}
+function blogStatusLabel(status) {
+  const s = String(status || '').toLowerCase();
+  if (s === 'published' || s === 'publicado') return 'publicado';
+  if (s === 'approved' || s === 'scheduled' || s === 'agendado') return 'agendado';
+  return 'rascunho';
+}
+function blogYmd(row) {
+  if (!row) return '';
+  const raws = [row.scheduled_date, row.published_at, row.planned_date];
+  for (let i = 0; i < raws.length; i++) {
+    const m = String(raws[i] == null ? '' : raws[i]).match(/^(\d{4}-\d{2}-\d{2})/);
+    if (m) return m[1];
+  }
+  return '';
+}
+function blogSlug(row) {
+  const meta = row && row.meta && typeof row.meta === 'object' ? row.meta : {};
+  const slug = String(meta.slug || '').trim();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) || slug.length > 120) return '';
+  return slug;
+}
+function safeBlogId(id) {
+  const s = String(id || '');
+  return /^[0-9a-f-]{36}$/i.test(s) ? s : '';
+}
+function blogSelect(cols) {
+  return db.from('content_queue').select(cols).eq('channel', 'blog').order('scheduled_date', { ascending: true, nullsFirst: false });
+}
+async function loadBlogSchedule() {
+  blogUnavailable = null;
+  try {
+    let res = await blogSelect('id,title,status,scheduled_date,published_at,channel,body,meta');
+    if (res && res.error && isMissingColumn(res.error, 'published_at')) {
+      res = await blogSelect('id,title,status,scheduled_date,channel,body,meta');
+    }
+    const error = res && res.error;
+    if (error) {
+      allBlog = [];
+      blogUnavailable = isAgendaSchemaError(error)
+        ? 'A programação do blog não entrou na agenda: falta a tabela content_queue ou a coluna scheduled_date. Os horários das obras continuam aqui.'
+        : ('Não foi possível carregar o blog: ' + String(error.message || 'erro desconhecido'));
+      return;
+    }
+    allBlog = (res.data || []).filter(row => row && (!row.channel || row.channel === 'blog') && blogYmd(row));
+  } catch (e) {
+    allBlog = [];
+    blogUnavailable = 'Não foi possível carregar o blog. Os horários das obras continuam na agenda.';
+  }
+}
+function blogEvents() {
+  if (!showBlog) return [];
+  const out = [];
+  (allBlog || []).forEach(row => {
+    if (row.channel && row.channel !== 'blog') return;
+    const day = blogYmd(row);
+    if (!day) return;
+    out.push({
+      id: row.id,
+      day: day,
+      title: String(row.title || 'Post do blog').slice(0, 180),
+      statusLabel: blogStatusLabel(row.status),
+    });
+  });
+  return out;
+}
+function renderBlogNote() {
+  const el = document.getElementById('agenda-blog-note');
+  if (!el) return;
+  el.innerHTML = blogUnavailable ? '<div class="banner warn">' + esc(blogUnavailable) + '</div>' : '';
+}
+function openBlog(id) {
+  const row = (allBlog || []).find(x => String(x.id) === String(id));
+  if (!row) return;
+  const title = document.getElementById('blog-modal-title');
+  const status = document.getElementById('blog-modal-status');
+  const body = document.getElementById('blog-modal-body');
+  const slug = document.getElementById('blog-modal-slug');
+  if (title) title.textContent = row.title || 'Post do blog';
+  if (status) status.textContent = blogStatusLabel(row.status) + ' · ' + (blogYmd(row) ? blogYmd(row).slice(8, 10) + '/' + blogYmd(row).slice(5, 7) + '/' + blogYmd(row).slice(0, 4) : 'sem data');
+  if (body) body.textContent = String(row.body || '').trim().slice(0, 2000) || 'Sem texto guardado neste post.';
+  if (slug) {
+    const s = blogSlug(row);
+    slug.textContent = s ? '/blog/' + s : '';
+    slug.style.display = s ? '' : 'none';
+  }
+  const modal = document.getElementById('modal-blog');
+  if (modal) modal.classList.add('open');
+  const bar = document.querySelector('.sidebar');
+  if (bar) bar.classList.remove('open');
+}
+function setShowBlog(on) {
+  showBlog = !!on;
+  try { localStorage.setItem('ft-agenda-blog', showBlog ? '1' : '0'); } catch (e) {}
+  renderAgenda();
+}
+function loadShowBlogPref() {
+  try {
+    if (localStorage.getItem('ft-agenda-blog') === '0') showBlog = false;
+  } catch (e) {}
+}
+function compareSpan(x, y) {
+  return x.start < y.start ? -1 : x.start > y.start ? 1 : (x.end < y.end ? 1 : -1);
+}
 function barHtml(placed, extraClass) {
+  if (placed.e.blog) {
+    const b = placed.e.blog;
+    const id = safeBlogId(b.id);
+    const cls = 'cal-bar cal-k-blog' + (placed.contL ? ' cont-l' : '') + (placed.contR ? ' cont-r' : '') + (extraClass ? ' ' + extraClass : '');
+    const label = b.title + ' · ' + b.statusLabel;
+    return '<button type="button" class="' + cls + '" title="' + esc(label) + '" style="grid-column:' + placed.col + ' / span ' + placed.span + ';grid-row:' + (placed.lane + 1) + '" onclick="event.stopPropagation();openBlog(\'' + id + '\')"><span class="cal-blog-ti">' + esc(b.title) + '</span><span class="cal-blog-st">' + esc(b.statusLabel) + '</span></button>';
+  }
   const a = placed.e.a;
   const id = safeId(a.id);
   const pid = safeId(a.project_id);
@@ -1590,8 +1742,9 @@ function renderMonthGrid(range) {
       const isToday = ymd === today ? ' cal-today' : '';
       return '<button type="button" class="cal-day' + out + isToday + '" onclick="startApptOnDay(\'' + ymd + '\')"><span class="cal-num">' + Number(ymd.slice(8)) + '</span></button>';
     }).join('');
-    const overlapping = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start <= week[6] && e.end >= week[0])
-      .sort((x, y) => x.start < y.start ? -1 : x.start > y.start ? 1 : (x.end < y.end ? 1 : -1));
+    const obras = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start <= week[6] && e.end >= week[0]);
+    const blogs = blogEvents().filter(b => b.day >= week[0] && b.day <= week[6]).map(b => ({ blog: b, start: b.day, end: b.day }));
+    const overlapping = obras.concat(blogs).sort(compareSpan);
     const placed = placeLanes(week, overlapping);
     const lanes = placed.reduce((n, p) => Math.max(n, p.lane + 1), 0);
     const minH = Math.max(104, 32 + lanes * 22);
@@ -1637,7 +1790,8 @@ function renderWeekGrid(range) {
   const today = todayNy();
   const heads = days.map(d => '<button type="button" class="cal-whead' + (d === today ? ' cal-today' : '') + '" onclick="startApptOnDay(\'' + d + '\')"><span>' + CAL_DOW[ymdDow(d)] + '</span><strong>' + Number(d.slice(8)) + '</strong></button>').join('');
   const multi = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start !== e.end && e.start <= days[6] && e.end >= days[0]);
-  const spanBars = placeLanes(days, multi).map(p => barHtml(p)).join('');
+  const blogs = blogEvents().filter(b => b.day >= days[0] && b.day <= days[6]).map(b => ({ blog: b, start: b.day, end: b.day }));
+  const spanBars = placeLanes(days, multi.concat(blogs).sort(compareSpan)).map(p => barHtml(p)).join('');
   const gutter = [];
   for (let h = startH; h < endH; h++) gutter.push('<div class="cal-hour">' + String(h).padStart(2, '0') + ':00</div>');
   const cols = days.map(day => {
@@ -1681,6 +1835,9 @@ function renderAgenda() {
   if (weekBtn) weekBtn.classList.toggle('on', agendaMode === 'week');
   if (monthBtn) monthBtn.classList.toggle('on', agendaMode === 'month');
   const range = agendaRange();
+  const tog = document.getElementById('agenda-show-blog');
+  if (tog) tog.checked = !!showBlog;
+  renderBlogNote();
   if (label) {
     if (agendaMode === 'week') label.textContent = range.from.slice(8, 10) + '/' + range.from.slice(5, 7) + ' – ' + range.to.slice(8, 10) + '/' + range.to.slice(5, 7) + '/' + range.to.slice(0, 4);
     else {
@@ -1797,7 +1954,7 @@ function showAgendaView(opts) {
   document.getElementById('tab-obras').classList.remove('on');
   document.getElementById('tab-agenda').classList.add('on');
   document.querySelector('.topbar h1').textContent = 'Agenda';
-  document.querySelector('.topbar p').textContent = 'Visitas, medições e instalações · horário de Nova York';
+  document.querySelector('.topbar p').textContent = 'Visitas, medições, instalações e blog · horário de Nova York';
   if (!(opts && opts.keepUrl) && !isAgendaRoute()) history.pushState({ agenda: true }, '', '/agenda');
   markAgendaNav();
   const bar = document.querySelector('.sidebar');
@@ -1836,6 +1993,7 @@ async function reconcileAgenda() {
   } catch (e) { /* a lista local continua visivel */ }
 }
 
+loadShowBlogPref();
 markAgendaNav();
 init();
 </script>

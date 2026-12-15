@@ -55,6 +55,16 @@ allAppts = [
   { id: '11111111-1111-4111-8111-111111111111', project_id: '22222222-2222-4222-8222-222222222222', kind: 'install', starts_at: '2026-01-06T13:00:00.000Z', ends_at: '2026-01-08T22:00:00.000Z', location: '10 Example St', sync_status: 'synced', remote_status: 'ok' },
   { id: '55555555-5555-4555-8555-555555555555', project_id: '22222222-2222-4222-8222-222222222222', kind: 'visit', starts_at: '2026-01-06T15:00:00.000Z', ends_at: '2026-01-06T17:00:00.000Z', sync_status: 'synced', remote_status: 'ok' }
 ];
+allBlog = [
+  { id: '66666666-6666-4666-8666-666666666666', channel: 'blog', title: 'Guia de painel', status: 'pending_approval', scheduled_date: '2026-01-06', body: 'Rascunho de exemplo', meta: { slug: 'guia-de-painel' } },
+  { id: '77777777-7777-4777-8777-777777777777', channel: 'blog', title: 'Ja no ar', status: 'published', published_at: '2026-01-09T15:00:00.000Z', body: 'Publicado' },
+  { id: '88888888-8888-4888-8888-888888888888', channel: 'blog', title: 'Aprovado', status: 'approved', scheduled_date: '2026-01-12' },
+  { id: '99999999-9999-4999-8999-999999999999', channel: 'blog', title: 'Sem data', status: 'draft', scheduled_date: null },
+  { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', channel: 'instagram', title: 'Story da obra', status: 'approved', scheduled_date: '2026-01-06' },
+  { id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', channel: 'blog', title: 'A & B <tag>', status: 'changes_requested', scheduled_date: '2026-01-07', body: '<script>alert(1)</script>' }
+];
+showBlog = true;
+blogUnavailable = null;
 agendaUnavailable = null;
 agendaMode = 'month';
 agendaCursor = '2026-01-01';
@@ -66,6 +76,15 @@ agendaMode = 'week';
 agendaCursor = '2026-01-04';
 renderAgenda();
 globalThis.__week = document.getElementById('agenda-grid').innerHTML;
+setShowBlog(false);
+globalThis.__hidden = document.getElementById('agenda-grid').innerHTML;
+setShowBlog(true);
+openBlog('66666666-6666-4666-8666-666666666666');
+globalThis.__blogTitle = document.getElementById('blog-modal-title').textContent;
+globalThis.__blogStatus = document.getElementById('blog-modal-status').textContent;
+globalThis.__blogBody = document.getElementById('blog-modal-body').textContent;
+globalThis.__blogSlug = document.getElementById('blog-modal-slug').textContent;
+globalThis.__blogOpen = document.getElementById('modal-blog').classList.contains('open');
 `);
   const els = {};
   function makeEl(id) {
@@ -155,4 +174,163 @@ globalThis.__week = document.getElementById('agenda-grid').innerHTML;
   assert.match(html, /id="tab-agenda"/);
   assert.match(html, /id="agenda-week"/);
   assert.match(html, /id="agenda-month"/);
+  assert.match(html, /id="agenda-show-blog"/);
+  assert.match(html, /id="modal-blog"/);
+  assert.match(html, /cal-k-blog/);
+  assert.match(month, /cal-k-blog/);
+  assert.match(month, /Guia de painel · rascunho/);
+  assert.match(month, /Ja no ar · publicado/);
+  assert.match(month, /Aprovado · agendado/);
+  assert.match(month, /A &amp; B &lt;tag&gt; · rascunho/);
+  assert.match(month, /openBlog\('66666666-6666-4666-8666-666666666666'\)/);
+  assert.doesNotMatch(month, /Sem data/);
+  assert.doesNotMatch(month, /Story da obra/);
+  assert.doesNotMatch(month, /<script>alert/);
+  assert.doesNotMatch(month, /calendar-push/);
+  assert.match(week, /cal-spanbars[\s\S]*cal-k-blog/);
+  assert.doesNotMatch(week, /cal-block cal-k-blog/);
+  assert.match(week, /Guia de painel · rascunho/);
+  assert.match(context.__hidden, /cal-k-install/);
+  assert.doesNotMatch(context.__hidden, /cal-k-blog/);
+  assert.equal(context.__blogOpen, true);
+  assert.equal(context.__blogTitle, 'Guia de painel');
+  assert.match(context.__blogStatus, /rascunho · 06\/01\/2026/);
+  assert.equal(context.__blogBody, 'Rascunho de exemplo');
+  assert.equal(context.__blogSlug, '/blog/guia-de-painel');
+  const blogSrc = html.slice(html.indexOf('async function loadBlogSchedule'), html.indexOf('function barHtml'));
+  assert.doesNotMatch(blogSrc, /calendar-push|pushAppt|project_appointments/);
+  assert.match(html, /task=calendar-push/);
+});
+
+async function bootAgenda(extra, onQuery) {
+  const html = fs.readFileSync(path.join(root, 'projects.html'), 'utf8');
+  let script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('function init'));
+  script = script.replace(/\nmarkAgendaNav\(\);\s*\ninit\(\);\s*$/, '\n' + extra + '\n');
+  const queries = [];
+  const urls = [];
+  function makeEl(id) {
+    const classes = new Set();
+    return {
+      id,
+      style: {},
+      dataset: {},
+      value: '',
+      innerHTML: '',
+      textContent: '',
+      classList: {
+        add(n) { classes.add(n); },
+        remove(n) { classes.delete(n); },
+        toggle(n, force) {
+          const on = force === undefined ? !classes.has(n) : !!force;
+          if (on) classes.add(n); else classes.delete(n);
+        },
+        contains(n) { return classes.has(n); },
+      },
+    };
+  }
+  const els = {};
+  const document = {
+    getElementById(id) { return els[id] || (els[id] = makeEl(id)); },
+    querySelector() { return makeEl(); },
+    querySelectorAll() { return []; },
+  };
+  const db = {
+    auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {} },
+    from(table) {
+      const q = { table, cols: '', filters: [] };
+      const api = {
+        select(cols) { q.cols = cols || ''; return api; },
+        order() { return api; },
+        eq(col, val) { q.filters.push(col + '=' + val); return api; },
+        then(resolve) {
+          queries.push({ table: q.table, cols: q.cols, filters: q.filters.slice() });
+          resolve(onQuery ? onQuery(q) : { data: [], error: null });
+        },
+      };
+      return api;
+    },
+  };
+  const context = {
+    window: { supabase: { createClient: () => db }, innerWidth: 390, location: {}, addEventListener() {} },
+    document,
+    location: { pathname: '/agenda', search: '' },
+    history: { pushState() {} },
+    console,
+    URL,
+    URLSearchParams,
+    Intl,
+    Date,
+    fetch: async (url) => { urls.push(String(url)); throw new Error('sem rede'); },
+    setTimeout,
+    clearTimeout,
+    globalThis: null,
+  };
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(script, context);
+  if (context.__ready) await context.__ready;
+  return { context, queries, urls };
+}
+
+test('blog some se a coluna ou a tabela nao existir e a obra continua', async () => {
+  const missingPublished = await bootAgenda(`
+allAppts = [
+  { id: '11111111-1111-4111-8111-111111111111', project_id: '22222222-2222-4222-8222-222222222222', kind: 'install', starts_at: '2026-01-06T13:00:00.000Z', ends_at: '2026-01-08T22:00:00.000Z', sync_status: 'synced' }
+];
+allProjects = [
+  { id: '22222222-2222-4222-8222-222222222222', name: 'Fireplace', status: 'active', clients: { name: 'Cliente Exemplo' } }
+];
+agendaUnavailable = null;
+showBlog = true;
+agendaMode = 'month';
+agendaCursor = '2026-01-01';
+globalThis.__ready = (async () => {
+  await loadBlogSchedule();
+  renderAgenda();
+  globalThis.__note = document.getElementById('agenda-blog-note').innerHTML;
+  globalThis.__grid = document.getElementById('agenda-grid').innerHTML;
+})();
+`, (q) => {
+    if (q.table !== 'content_queue') return { data: [], error: null };
+    if (String(q.cols).includes('published_at')) {
+      return { data: null, error: { code: 'PGRST204', message: "Could not find the 'published_at' column of 'content_queue' in the schema cache" } };
+    }
+    return {
+      data: [
+        { id: '66666666-6666-4666-8666-666666666666', channel: 'blog', title: 'Guia de painel', status: 'approved', scheduled_date: '2026-01-06', body: 'Texto' },
+        { id: '77777777-7777-4777-8777-777777777777', channel: 'instagram', title: 'Story', status: 'approved', scheduled_date: '2026-01-06' },
+        { id: '88888888-8888-4888-8888-888888888888', channel: 'blog', title: 'Sem data', status: 'draft', scheduled_date: null },
+      ],
+      error: null,
+    };
+  });
+  assert.equal(missingPublished.queries.filter(q => q.table === 'content_queue').length, 2);
+  assert.ok(missingPublished.queries.every(q => q.table !== 'content_queue' || q.filters.indexOf('channel=blog') >= 0));
+  assert.equal(missingPublished.context.__note, '');
+  assert.match(missingPublished.context.__grid, /Guia de painel · agendado/);
+  assert.match(missingPublished.context.__grid, /cal-k-install/);
+  assert.doesNotMatch(missingPublished.context.__grid, /Story/);
+  assert.doesNotMatch(missingPublished.context.__grid, /Sem data/);
+  assert.deepEqual(missingPublished.urls, []);
+
+  const missingTable = await bootAgenda(`
+allAppts = [
+  { id: '11111111-1111-4111-8111-111111111111', project_id: '22222222-2222-4222-8222-222222222222', kind: 'install', starts_at: '2026-01-06T13:00:00.000Z', ends_at: '2026-01-08T22:00:00.000Z', sync_status: 'synced' }
+];
+agendaUnavailable = null;
+showBlog = true;
+agendaMode = 'month';
+agendaCursor = '2026-01-01';
+globalThis.__ready = (async () => {
+  await loadBlogSchedule();
+  renderAgenda();
+  globalThis.__note = document.getElementById('agenda-blog-note').innerHTML;
+  globalThis.__grid = document.getElementById('agenda-grid').innerHTML;
+})();
+`, () => ({ data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.content_queue' in the schema cache" } }));
+  assert.match(missingTable.context.__note, /content_queue/);
+  assert.match(missingTable.context.__note, /scheduled_date/);
+  assert.match(missingTable.context.__grid, /cal-k-install/);
+  assert.doesNotMatch(missingTable.context.__grid, /cal-k-blog/);
+  assert.deepEqual(missingTable.urls, []);
 });
