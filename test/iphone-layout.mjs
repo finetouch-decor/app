@@ -167,6 +167,11 @@ const fixtures = {
     ends_at: '2026-12-16T15:00:00.000Z', notes: '', sync_status: 'pending',
     projects: { id: 'p1', name: 'Obra Exemplo', status: 'active', clients: { name: 'Cliente Exemplo' } },
   },
+  content_queue: {
+    id: '66666666-6666-4666-8666-666666666666', channel: 'blog', title: 'Guia de painel',
+    status: 'pending_approval', scheduled_date: '2026-12-16', body: 'Texto de exemplo do blog.',
+    meta: { slug: 'guia-de-painel' },
+  },
 };
 
 const MIME = {
@@ -358,6 +363,56 @@ async function main() {
     record('manifest', ok, JSON.stringify({ name: manifest.name, short_name: manifest.short_name, display: manifest.display, start_url: manifest.start_url, icons: icons.map((i) => i.sizes + ':' + i.purpose) }));
     await page.close();
   }
+
+  const agenda = await context.newPage();
+  const pushed = [];
+  const agendaErrors = [];
+  agenda.on('pageerror', (err) => agendaErrors.push(String(err).split('\n')[0]));
+  agenda.on('request', (req) => {
+    if (String(req.url()).includes('calendar-push')) pushed.push(req.url());
+  });
+  await agenda.goto(`http://127.0.0.1:${PORT}/agenda`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await agenda.waitForTimeout(900);
+  const blogBars = await agenda.locator('.cal-bar.cal-k-blog').count();
+  record('agenda-blog', blogBars > 0 && agendaErrors.length === 0, `bars ${blogBars} js ${agendaErrors.join(' | ') || '-'}`);
+  await agenda.locator('#agenda-show-blog').uncheck();
+  const hidden = await agenda.locator('.cal-bar.cal-k-blog').count();
+  const visitLeft = await agenda.locator('.cal-block.cal-k-visit, .cal-bar.cal-k-visit').count();
+  record('agenda-blog-hide', hidden === 0 && visitLeft > 0, `blog ${hidden} obra ${visitLeft}`);
+  await agenda.locator('#agenda-show-blog').check();
+  await agenda.locator('.cal-bar.cal-k-blog').first().click();
+  const panelTitle = await agenda.locator('#blog-modal-title').textContent();
+  const panelOpen = await agenda.locator('#modal-blog.open').count();
+  const panelFit = await agenda.evaluate(() => document.documentElement.scrollWidth <= 391 && document.body.scrollWidth <= 391);
+  record('agenda-blog-panel', panelOpen === 1 && /Guia de painel/.test(panelTitle || '') && panelFit && pushed.length === 0, `open ${panelOpen} title ${panelTitle} push ${pushed.length}`);
+  await agenda.screenshot({ path: path.join(outDir, 'agenda-blog-panel.png'), fullPage: false });
+  await agenda.locator('#modal-blog .modal-close').click();
+  await agenda.locator('#agenda-month').click();
+  await agenda.waitForTimeout(200);
+  const monthFit = await agenda.evaluate(() => {
+    const vw = window.innerWidth;
+    const offenders = [];
+    for (const el of document.querySelectorAll('#view-agenda *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 && r.height < 2) continue;
+      if (r.right <= vw + 1.5 && r.left >= -1.5) continue;
+      let p = el.parentElement;
+      let inside = false;
+      while (p && p !== document.body) {
+        const s = getComputedStyle(p);
+        const pr = p.getBoundingClientRect();
+        if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && pr.left >= -1 && pr.right <= vw + 1) { inside = true; break; }
+        p = p.parentElement;
+      }
+      if (inside) continue;
+      offenders.push((el.className && el.className.toString ? el.className.toString().slice(0, 40) : el.tagName));
+      if (offenders.length > 4) break;
+    }
+    return { scroll: document.documentElement.scrollWidth, offenders };
+  });
+  record('agenda-blog-month', monthFit.scroll <= 391 && monthFit.offenders.length === 0 && await agenda.locator('.cal-bar.cal-k-blog').count() > 0, `scroll ${monthFit.scroll} off ${monthFit.offenders.join(' | ') || '-'}`);
+  await agenda.screenshot({ path: path.join(outDir, 'agenda-blog-month.png'), fullPage: false });
+  await agenda.close();
 
   await browser.close();
   server.close();
