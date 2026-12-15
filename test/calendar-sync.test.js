@@ -3,8 +3,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('node:child_process');
 const cal = require('../lib/calendar-sync');
 const googleSync = require('../lib/google-sync');
+
+delete process.env.GOOGLE_JOBS_CALENDAR_ID;
+const JOBS_CAL = 'contact@ftdecordesign.com';
+const JOBS_CAL_PATH = '/calendars/' + encodeURIComponent(JOBS_CAL) + '/events';
 
 const APPT = '11111111-1111-4111-8111-111111111111';
 const PROJECT = '22222222-2222-4222-8222-222222222222';
@@ -107,6 +112,12 @@ function makeWorld(extra) {
           status: 'PERMISSION_DENIED',
         },
       });
+    }
+    if (state.calendarStatus && u.includes('/calendar/v3/calendars/')) {
+      const status = state.calendarStatus;
+      const reason = status === 403 ? 'requiredAccessLevel' : 'notFound';
+      const message = status === 403 ? 'You need to have writer access to this calendar.' : 'Not Found';
+      return httpRes(status, { error: { code: status, message, errors: [{ reason, message }] } });
     }
     if (u.includes('privateExtendedProperty')) {
       const items = state.searchItems || [];
@@ -227,11 +238,16 @@ test('escopo de agenda entra na conexao existente e nao vira fonte do sync diari
 
 test('criar, salvar de novo nao duplica, e achar pelo id da obra', async () => {
   const { state, svc } = makeWorld();
+  state.appts[0].google_calendar_id = 'primary';
   const first = await call(svc, 'calendar-push', { id: APPT });
   assert.equal(first.statusCode, 200);
   assert.equal(first.body.action, 'created');
   assert.equal(posts(state).length, 1);
+  assert.match(posts(state)[0].url, new RegExp(JOBS_CAL_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
+  assert.equal(posts(state)[0].url.includes('/calendars/primary/'), false);
   assert.equal(state.appts[0].google_event_id, first.body.google_event_id);
+  assert.equal(state.appts[0].google_calendar_id, JOBS_CAL);
+  assert.equal(first.body.google_calendar_id, JOBS_CAL);
   assert.equal(state.appts[0].sync_status, 'synced');
   assert.equal(JSON.stringify(first.body).includes('refresh-SECRET-VALUE'), false);
   assert.equal(JSON.stringify(first.body).includes('ya29'), false);
@@ -321,7 +337,9 @@ test('token ausente, revogado ou sem escopo explica o que fazer', async () => {
   const a = await call(missing.svc, 'calendar-push', { id: APPT });
   assert.equal(a.statusCode, 409);
   assert.match(a.body.error, /Conectar Google/);
+  assert.match(a.body.error, /relatórios/);
   assert.match(a.body.error, /contact@ftdecordesign.com/);
+  assert.doesNotMatch(a.body.error, /entre com contact@/);
   assert.equal(missing.state.appts[0].sync_status, 'error');
   assert.equal(JSON.stringify(a.body).includes('SECRET'), false);
 
@@ -423,11 +441,174 @@ test('excluir a obra tira o evento do Google e deixa a linha para o cascade', as
   assert.equal(state.appts.length, 1);
 });
 
-test('conta Google diferente da empresa avisa, mas grava na agenda dela', async () => {
+test('a conta dos relatorios grava na agenda da contact@, sem aviso para reconectar', async () => {
   const { state, svc } = makeWorld();
-  state.secret.meta.email = 'outra-conta@gmail.com';
+  state.secret.meta.email = 'conta-relatorios@example.com';
   const res = await call(svc, 'calendar-push', { id: APPT });
   assert.equal(res.statusCode, 200);
-  assert.match(res.body.warning, /outra-conta@gmail.com/);
-  assert.match(res.body.warning, /contact@ftdecordesign.com/);
+  assert.equal(res.body.warning, null);
+  assert.match(posts(state)[0].url, /\/calendars\/contact%40ftdecordesign\.com\/events$/);
+  assert.equal(state.appts[0].google_calendar_id, JOBS_CAL);
+  assert.equal(JSON.stringify(res.body).includes('conta-relatorios@example.com'), false);
+});
+
+test('atualizar, apagar e ler de volta usam a agenda gravada na linha', async () => {
+  const { state, svc } = makeWorld();
+  state.appts[0].google_event_id = 'evt_old';
+  state.appts[0].google_calendar_id = 'agenda-antiga';
+  state.appts[0].sync_status = 'synced';
+  state.events.evt_old = {
+    id: 'evt_old',
+    status: 'confirmed',
+    htmlLink: 'https://www.google.com/calendar/event?eid=evt_old',
+    extendedProperties: { private: { erpAppointmentId: APPT } },
+    summary: 'antigo',
+    start: { dateTime: '2026-01-06T08:00:00-05:00' },
+    end: { dateTime: '2026-01-08T17:00:00-05:00' },
+  };
+  const res = await call(svc, 'calendar-push', { id: APPT });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.action, 'updated');
+  assert.match(patches(state)[0].url, /\/calendars\/agenda-antiga\/events\/evt_old$/);
+  assert.equal(state.calls.some(c => c.url.includes('/calendars/primary/')), false);
+  assert.equal(state.calls.some(c => c.url.includes('contact%40')), false);
+  assert.equal(state.appts[0].google_calendar_id, 'agenda-antiga');
+
+  const read = makeWorld();
+  read.state.appts[0].google_event_id = 'evt_old';
+  read.state.appts[0].google_calendar_id = 'agenda-antiga';
+  read.state.appts[0].sync_status = 'synced';
+  read.state.events.evt_old = {
+    id: 'evt_old',
+    status: 'confirmed',
+    extendedProperties: { private: { erpAppointmentId: APPT } },
+    start: { dateTime: '2026-01-06T08:00:00-05:00' },
+    end: { dateTime: '2026-01-08T17:00:00-05:00' },
+  };
+  const back = await call(read.svc, 'calendar-reconcile', {});
+  assert.equal(back.statusCode, 200);
+  assert.equal(back.body.unchanged, 1);
+  const got = read.state.calls.find(c => c.method === 'GET' && c.url.includes('/events/'));
+  assert.match(got.url, /\/calendars\/agenda-antiga\/events\/evt_old$/);
+
+  const gone = await call(svc, 'calendar-remove', { id: APPT });
+  assert.equal(gone.statusCode, 200);
+  assert.match(deletes(state)[0].url, /\/calendars\/agenda-antiga\/events\/evt_old$/);
+});
+
+test('403 ou 404 da agenda nao compartilhada nao altera o horario da obra', async () => {
+  for (const status of [403, 404]) {
+    const world = makeWorld({ calendarStatus: status });
+    const before = Object.assign({}, world.state.appts[0]);
+    const res = await call(world.svc, 'calendar-push', { id: APPT });
+    assert.equal(res.statusCode, 409, 'status ' + status);
+    assert.equal(res.body.code, 'calendar_not_shared');
+    assert.match(res.body.error, /não tem acesso de edição à agenda contact@ftdecordesign.com/);
+    assert.match(res.body.error, /Compartilhe a agenda da contact@ com a conta conectada com a permissão Fazer alterações nos eventos/);
+    assert.equal(world.state.appts[0].starts_at, before.starts_at);
+    assert.equal(world.state.appts[0].ends_at, before.ends_at);
+    assert.equal(world.state.appts[0].kind, before.kind);
+    assert.equal(world.state.appts[0].notes, before.notes);
+    assert.equal(world.state.appts[0].location, before.location);
+    assert.equal(world.state.appts[0].google_event_id, null);
+    assert.equal(posts(world.state).length, 0);
+    assert.equal(Object.keys(world.state.events).length, 0);
+
+    const synced = makeWorld({ calendarStatus: status });
+    synced.state.appts[0].google_event_id = 'evt_x';
+    synced.state.appts[0].google_calendar_id = JOBS_CAL;
+    synced.state.appts[0].sync_status = 'synced';
+    const back = await call(synced.svc, 'calendar-reconcile', {});
+    assert.equal(back.statusCode, 409);
+    assert.equal(back.body.code, 'calendar_not_shared');
+    assert.equal(synced.state.appts[0].remote_status, null);
+    assert.equal(synced.state.appts[0].starts_at, before.starts_at);
+    assert.equal(synced.state.appts.length, 1);
+
+    const removed = await call(synced.svc, 'calendar-remove', { id: APPT });
+    assert.equal(removed.statusCode, 409);
+    assert.equal(removed.body.code, 'calendar_not_shared');
+    assert.equal(synced.state.appts.length, 1);
+    assert.equal(synced.state.appts[0].starts_at, before.starts_at);
+  }
+});
+
+test('403 de escopo OAuth continua pedindo reconectar, nao o compartilhamento', () => {
+  const info = cal.interpretGoogle(403, {
+    error: {
+      message: 'Request had insufficient authentication scopes.',
+      errors: [{ reason: 'insufficientPermissions' }],
+    },
+  });
+  assert.equal(info.code, 'missing_scope');
+  assert.match(info.message, /Reconectar Google/);
+});
+
+test('GOOGLE_JOBS_CALENDAR_ID substitui a agenda e entra na URL codificada', () => {
+  const code = `
+    'use strict';
+    const assert = require('node:assert/strict');
+    delete process.env.GOOGLE_JOBS_CALENDAR_ID;
+    const cal = require(${JSON.stringify(path.join(__dirname, '..', 'lib', 'calendar-sync.js'))});
+    assert.equal(cal.jobsCalendarId(), 'contact@ftdecordesign.com');
+    process.env.GOOGLE_JOBS_CALENDAR_ID = '   ';
+    assert.equal(cal.jobsCalendarId(), 'contact@ftdecordesign.com');
+    process.env.GOOGLE_JOBS_CALENDAR_ID = 'other@example.com';
+    assert.equal(cal.jobsCalendarId(), 'other@example.com');
+    const calls = [];
+    const appt = {
+      id: ${JSON.stringify(APPT)},
+      project_id: ${JSON.stringify(PROJECT)},
+      kind: 'visit',
+      starts_at: '2026-01-06T13:00:00.000Z',
+      ends_at: '2026-01-06T14:00:00.000Z',
+      notes: '',
+      location: '',
+      google_event_id: null,
+      google_calendar_id: 'primary',
+      sync_status: 'pending',
+    };
+    const svc = cal.createService({
+      profileOf: async () => ({ status: 'approved', role: 'admin' }),
+      sb: async (p, opts) => {
+        const method = (opts && opts.method) || 'GET';
+        if (String(p).startsWith('api_secrets')) {
+          return [{ secret_value: 'refresh-SECRET-VALUE', meta: { email: 'conta-relatorios@example.com', scope: ${JSON.stringify(SCOPE)} } }];
+        }
+        if (method === 'PATCH') {
+          Object.assign(appt, JSON.parse(opts.body));
+          return [appt];
+        }
+        return [Object.assign({}, appt, { projects: { name: 'Obra', clients: { name: 'Cliente' } } })];
+      },
+      fetch: async (url, opts) => {
+        const method = (opts && opts.method) || 'GET';
+        calls.push({ url: String(url), method });
+        if (String(url).includes('oauth2.googleapis.com')) {
+          return { ok: true, status: 200, text: async () => '{"access_token":"ya29.test"}', json: async () => ({ access_token: 'ya29.test' }) };
+        }
+        if (method === 'POST') {
+          const ev = Object.assign({ id: 'evt_env', status: 'confirmed', htmlLink: 'https://calendar.google.com/event?eid=evt_env' }, JSON.parse(opts.body));
+          return { ok: true, status: 200, text: async () => JSON.stringify(ev), json: async () => ev };
+        }
+        return { ok: true, status: 200, text: async () => '{"items":[]}', json: async () => ({ items: [] }) };
+      },
+    });
+    const res = { statusCode: 0, body: null, status(n) { this.statusCode = n; return this; }, json(o) { this.body = o; return this; } };
+    svc.handleTask({
+      method: 'POST',
+      query: { task: 'calendar-push' },
+      headers: { authorization: 'Bearer session' },
+      body: { id: appt.id },
+    }, res).then(() => {
+      assert.equal(res.statusCode, 200);
+      const post = calls.find(c => c.method === 'POST' && c.url.includes('/events'));
+      assert.ok(post, 'sem POST');
+      assert.ok(post.url.includes('/calendars/' + encodeURIComponent('other@example.com') + '/events'), post.url);
+      assert.equal(post.url.includes('/calendars/primary/'), false);
+      assert.equal(appt.google_calendar_id, 'other@example.com');
+    }).then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });
+  `;
+  const r = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + '\n' + r.stderr);
 });

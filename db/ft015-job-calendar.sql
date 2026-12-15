@@ -3,6 +3,9 @@
 -- Horario gravado em timestamptz; a tela e o Google usam America/New_York.
 -- O ERP e a fonte da verdade. google_event_id evita duplicar o evento na agenda
 -- de contact@ (a escrita no Google e so no servidor, lib/calendar-sync.js).
+-- A conta OAuth e a que ja alimenta os relatorios. contact@ compartilha a agenda
+-- com ela (permissao de alterar eventos). google_calendar_id guarda esse id;
+-- o servidor usa GOOGLE_JOBS_CALENDAR_ID se existir, senao contact@ftdecordesign.com.
 -- O token do Google NAO fica nesta tabela.
 --
 -- Idempotente. NAO aplicar sozinho em producao: o Fabinho roda este arquivo no Supabase.
@@ -20,7 +23,7 @@ create table if not exists public.project_appointments (
   notes text,
   location text,
   google_event_id text,
-  google_calendar_id text not null default 'primary',
+  google_calendar_id text not null default 'contact@ftdecordesign.com',
   google_html_link text,
   sync_status text not null default 'pending'
     check (sync_status in ('pending', 'synced', 'error')),
@@ -34,6 +37,11 @@ create table if not exists public.project_appointments (
   updated_at timestamptz not null default now(),
   constraint project_appointments_time_ok check (ends_at > starts_at)
 );
+
+-- Tabela ja criada fica com o default antigo ('primary'). Trocar o default nao
+-- mexe em nenhuma linha. O servidor ignora 'primary' enquanto nao houver evento.
+alter table public.project_appointments
+  alter column google_calendar_id set default 'contact@ftdecordesign.com';
 
 create index if not exists project_appointments_project_starts_idx
   on public.project_appointments (project_id, starts_at);
