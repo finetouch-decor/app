@@ -516,9 +516,11 @@ async function sendInvite() {
   const btn = document.getElementById('inv-btn');
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
+    const auth = await tgAuthHeader();
+    if (!auth) { showToast('Sessão expirada — recarregue a página.', 'error'); return; }
     const res = await fetch('/api/invite-user', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: auth },
       body: JSON.stringify({ email, full_name: name }),
     });
     const json = await res.json();
