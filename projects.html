@@ -136,6 +136,24 @@ textarea{resize:vertical;min-height:60px;}
 .toast.show{transform:translateY(0);opacity:1;}
 .toast.success{background:#1a3d6e;color:var(--white);}
 .toast.error{background:var(--red);color:var(--white);}
+.view-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.view-tabs button{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--white);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer;}
+.view-tabs button.on{background:var(--navy);color:var(--white);border-color:var(--navy);}
+.agenda-hint{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45;}
+.banner{padding:12px 14px;border-radius:10px;font-size:12.5px;margin-bottom:14px;line-height:1.45;}
+.banner.warn{background:var(--amber-bg);color:#92400e;border:1px solid rgba(217,119,6,.25);}
+.sync-ok{font-size:11px;font-weight:700;color:var(--green);margin-top:4px;}
+.sync-bad{font-size:11px;font-weight:600;color:var(--red);margin-top:4px;line-height:1.4;}
+.agenda-day{margin-bottom:16px;}
+.agenda-day h3{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;text-transform:capitalize;}
+.appt-list{display:flex;flex-direction:column;gap:6px;}
+.appt{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;}
+.appt:hover{border-color:rgba(198,158,99,.6);}
+.appt-time{font-size:12px;font-weight:700;color:var(--navy);min-width:128px;}
+@media(max-width:800px){
+  .appt{flex-direction:column;gap:4px;}
+  .appt-time{min-width:0;}
+}
 </style>
 </head>
 <body>
@@ -186,10 +204,18 @@ textarea{resize:vertical;min-height:60px;}
       <h1>Obras</h1>
       <p>Acompanhamento e fechamento de projetos executados</p>
     </div>
-    <button class="btn btn-primary" onclick="openModalObra()">+ Nova Obra</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="view-tabs">
+        <button type="button" id="tab-obras" class="on" onclick="showObrasView()">Obras</button>
+        <button type="button" id="tab-agenda" onclick="showAgendaView()">Agenda</button>
+      </div>
+      <button class="btn btn-primary" onclick="openModalObra()">+ Nova Obra</button>
+    </div>
   </div>
   <div class="content">
     <a class="btn btn-primary" style="margin-bottom:20px" href="/purchase-inbox.html">Compras aguardando destinação</a>
+    <div id="agenda-banner"></div>
+    <div id="view-obras">
     <div class="kpi-strip" id="kpi-strip">
       <div class="kpi t-navy"><div class="kpi-label">Total Obras</div><div class="spinner"></div></div>
       <div class="kpi t-amber"><div class="kpi-label">Em Andamento</div><div class="spinner"></div></div>
@@ -210,6 +236,22 @@ textarea{resize:vertical;min-height:60px;}
     </div>
     <div class="cards-grid" id="cards-grid">
       <div style="grid-column:1/-1"><div class="spinner"></div></div>
+    </div>
+    </div>
+    <div id="view-agenda" style="display:none">
+      <div class="toolbar">
+        <div class="toolbar-left" style="align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="shiftAgenda(-1)">◀</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="agendaToday()">Hoje</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="shiftAgenda(1)">▶</button>
+          <strong id="agenda-label" style="font-size:14px;color:var(--navy);margin-left:6px;"></strong>
+        </div>
+        <div class="view-tabs">
+          <button type="button" id="agenda-week" class="on" onclick="setAgendaMode('week')">Semana</button>
+          <button type="button" id="agenda-month" onclick="setAgendaMode('month')">Mês</button>
+        </div>
+      </div>
+      <div id="agenda-list"></div>
     </div>
   </div>
 </div>
@@ -336,6 +378,13 @@ const SUPABASE_URL = 'https://jpbpzlpvhdwgbmljqfyd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let allProjects = [], clients = [], editingId = null, fechId = null, editingOrigStatus = null;
+let allAppts = [];
+let agendaUnavailable = null;
+let googleHint = null;
+let agendaMode = 'week';
+let agendaCursor = null;
+let reconcileStarted = false;
+let focusApptId = null;
 
 async function init() {
   const { data: { session } } = await db.auth.getSession();
@@ -349,6 +398,9 @@ async function init() {
   document.getElementById('user-role').textContent = prof.role === 'admin' ? 'Administrador' : 'Usuário';
   await loadClients();
   await loadProjects();
+  await loadGoogleHint();
+  const obra = new URLSearchParams(location.search).get('obra');
+  if (obra && /^[0-9a-f-]{36}$/i.test(obra) && allProjects.some(p => p.id === obra)) openDetalhe(obra);
 }
 db.auth.onAuthStateChange((e,s) => { if (e === 'SIGNED_OUT') window.location.href = '/'; });
 async function logout() { await db.auth.signOut(); }
@@ -387,8 +439,11 @@ async function loadProjects() {
     p._profit  = p._revenue - p._cost;
   });
 
+  await loadAppointments();
   renderKPIs();
   renderCards();
+  renderAgendaBanner();
+  if (document.getElementById('view-agenda') && document.getElementById('view-agenda').style.display !== 'none') renderAgenda();
 }
 
 function renderKPIs() {
@@ -448,9 +503,10 @@ function renderCards() {
         '<div class="pc-row"><span class="label">Início</span><span class="val">'+fmtDate(p.start_date)+'</span></div>' +
         '<div class="pc-row"><span class="label">'+(isClosed?'Conclusão':'Previsão fim')+'</span><span class="val">'+fmtDate(isClosed?(p.closed_at||p.end_date):p.end_date)+'</span></div>' +
         '<div class="pc-row"><span class="label">Tipo</span><span class="val">'+typeLbl(p.project_type)+'</span></div>' +
+        agendaCardRow(p) +
       '</div>' +
       rbox +
-      '<div class="pc-footer">'+footer+'</div>' +
+      '<div class="pc-footer" onclick="event.stopPropagation()">'+footer+'</div>' +
     '</div>';
   }
 
@@ -783,6 +839,7 @@ async function openDetalhe(id) {
 
   // monta HTML
   let html = '';
+  html += agendaDetailHtml(p);
 
   // ── RESUMO FINANCEIRO ──
   html += `<div style="background:var(--navy);border-radius:14px;padding:20px;margin-bottom:20px;">
@@ -930,6 +987,11 @@ async function openDetalhe(id) {
   }
 
   document.getElementById('det-body').innerHTML = html;
+  if (focusApptId) {
+    const fid = focusApptId;
+    focusApptId = null;
+    editAppt(fid);
+  }
 }
 
 async function addTask(projectId) {
@@ -953,7 +1015,23 @@ async function deleteTask(taskId, projectId) {
 }
 
 async function deleteObra(id) {
-  if (!confirm('Excluir esta obra? Compras e tarefas vinculadas também serão removidas.')) return;
+  if (!confirm('Excluir esta obra? Compras e tarefas vinculadas também serão removidas. Os compromissos saem da obra e da agenda do Google.')) return;
+  const auth = await authHeader();
+  if (auth) {
+    try {
+      const res = await fetch('/api/marketing-sync?task=calendar-purge', {
+        method: 'POST',
+        headers: { Authorization: auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ project_id: id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if ((!res.ok || data.ok === false) && data.code !== 'migration_required') {
+        if (!confirm((data.error || 'Não foi possível limpar a agenda do Google.') + '\n\nExcluir a obra mesmo assim?')) return;
+      }
+    } catch (e) {
+      if (!confirm('Não consegui falar com o servidor para limpar a agenda do Google.\n\nExcluir a obra mesmo assim?')) return;
+    }
+  }
   await db.from('tasks').delete().eq('project_id', id);
   await db.from('purchases').delete().eq('project_id', id);
   await db.from('catalog_portfolio').delete().eq('project_id', id);
@@ -962,6 +1040,486 @@ async function deleteObra(id) {
   if (error) { showToast('Erro: ' + error.message, 'error'); return; }
   showToast('Obra excluída.', 'success');
   await loadProjects();
+}
+
+// NY-TIME-START
+const TZ = 'America/New_York';
+function nyWallParts(date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(date);
+  const g = k => (parts.find(p => p.type === k) || {}).value || '';
+  let hour = g('hour');
+  if (hour === '24') hour = '00';
+  return { Y: Number(g('year')), M: Number(g('month')), D: Number(g('day')), h: Number(hour), mi: Number(g('minute')), s: Number(g('second')) };
+}
+function nyWallToUtc(local) {
+  const m = String(local == null ? '' : local).trim().match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) throw new Error('Data/hora inválida.');
+  const Y = Number(m[1]);
+  const Mo = Number(m[2]);
+  const D = Number(m[3]);
+  const h = Number(m[4]);
+  const mi = Number(m[5]);
+  const s = Number(m[6] || 0);
+  if (Mo < 1 || Mo > 12 || D < 1 || D > 31 || h > 23 || mi > 59 || s > 59) throw new Error('Data/hora inválida.');
+  let utc = Date.UTC(Y, Mo - 1, D, h, mi, s);
+  for (let i = 0; i < 4; i++) {
+    const wall = nyWallParts(new Date(utc));
+    if ([wall.Y, wall.M, wall.D, wall.h, wall.mi, wall.s].some(n => Number.isNaN(n))) break;
+    const asIf = Date.UTC(wall.Y, wall.M - 1, wall.D, wall.h, wall.mi, wall.s);
+    const want = Date.UTC(Y, Mo - 1, D, h, mi, s);
+    const diff = want - asIf;
+    if (diff === 0) return new Date(utc).toISOString();
+    utc += diff;
+  }
+  return new Date(utc).toISOString();
+}
+function utcToNyLocal(iso) {
+  const w = nyWallParts(new Date(iso));
+  if ([w.Y, w.M, w.D, w.h, w.mi, w.s].some(n => Number.isNaN(n))) throw new Error('Data/hora inválida.');
+  const p = n => String(n).padStart(2, '0');
+  return `${w.Y}-${p(w.M)}-${p(w.D)}T${p(w.h)}:${p(w.mi)}:${p(w.s)}`;
+}
+function utcToNyWall(iso) {
+  return utcToNyLocal(iso).slice(0, 16);
+}
+// NY-TIME-END
+
+const KIND = { visit: 'Visita', measure: 'Medição', install: 'Instalação', other: 'Outro' };
+function kindLbl(k) { return KIND[k] || 'Outro'; }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeId(id) { return /^[0-9a-f-]{36}$/i.test(id || '') ? id : ''; }
+function safeGoogleLink(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:') return '';
+    const h = u.hostname;
+    if (h === 'www.google.com' || h === 'calendar.google.com' || h.endsWith('.google.com')) return u.href;
+  } catch (e) {}
+  return '';
+}
+function isAgendaSchemaError(error) {
+  if (!error) return false;
+  const c = String(error.code || '');
+  const m = String(error.message || '');
+  return c === 'PGRST204' || c === 'PGRST205' || c === '42P01' || /schema cache|does not exist/i.test(m);
+}
+async function authHeader() {
+  const { data: { session } } = await db.auth.getSession();
+  return session ? 'Bearer ' + session.access_token : null;
+}
+function projectLocation(p) {
+  return [p.address, p.city, p.state].map(x => String(x || '').trim()).filter(Boolean).join(', ');
+}
+function fmtNy(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtNyShort(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function fmtNyDay(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 16, 0, 0));
+  return dt.toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long' });
+}
+function todayNy() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function addDaysYmd(ymd, n) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+function mondayOf(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return addDaysYmd(ymd, wd === 0 ? -6 : 1 - wd);
+}
+function monthBounds(ymd) {
+  const [y, m] = ymd.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const p = n => String(n).padStart(2, '0');
+  return { from: y + '-' + p(m) + '-01', to: y + '-' + p(m) + '-' + p(last) };
+}
+function apptRangeLabel(a) {
+  const s = utcToNyWall(a.starts_at);
+  const e = utcToNyWall(a.ends_at);
+  if (s.slice(0, 10) === e.slice(0, 10)) return s.slice(11, 16) + '–' + e.slice(11, 16);
+  return s.slice(11, 16) + ' → ' + e.slice(8, 10) + '/' + e.slice(5, 7) + ' ' + e.slice(11, 16);
+}
+function nextAppt(projectId) {
+  const now = Date.now() - 3600000;
+  return allAppts.filter(a => a.project_id === projectId && new Date(a.ends_at).getTime() >= now)
+    .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))[0] || null;
+}
+function agendaCardRow(p) {
+  if (agendaUnavailable) return '';
+  const nxt = nextAppt(p.id);
+  if (nxt) return '<div class="pc-row"><span class="label">Agenda</span><span class="val">' + esc(kindLbl(nxt.kind)) + ' · ' + esc(fmtNyShort(nxt.starts_at)) + '</span></div>';
+  if (p.status === 'completed') return '';
+  return '<div class="pc-row"><span class="label">Agenda</span><span class="val" style="font-weight:600;color:var(--amber)">Sem data</span></div>';
+}
+function googleAgendaNote() {
+  if (agendaUnavailable) return '<div class="banner warn">' + esc(agendaUnavailable) + '</div>';
+  if (!googleHint) return '<p class="agenda-hint">Ao salvar, o ERP grava na agenda Google de contact@ftdecordesign.com (horário de Nova York).</p>';
+  if (!googleHint.connected) return '<div class="banner warn">O horário fica salvo nesta obra. Para copiar para o Google, um administrador conecta contact@ftdecordesign.com em Usuários &gt; Integrações e marca o Google Calendar.</div>';
+  if (googleHint.calendar_scope !== true) return '<div class="banner warn">O Google está conectado sem permissão de Agenda. Em Usuários &gt; Integrações, clique em <b>Reconectar Google</b> e marque o Google Calendar. Ative também a Google Calendar API no projeto do Google Cloud.</div>';
+  const email = String(googleHint.email || '');
+  if (email && email.toLowerCase() !== 'contact@ftdecordesign.com') return '<div class="banner warn">A conta conectada é ' + esc(email) + '. Os eventos vão para a agenda dessa conta. Para usar contact@ftdecordesign.com, reconecte.</div>';
+  return '<p class="agenda-hint">Horário de Nova York. Salvar cria ou atualiza o evento na agenda de contact@ftdecordesign.com.</p>';
+}
+function renderAgendaBanner() {
+  const el = document.getElementById('agenda-banner');
+  if (el) el.innerHTML = googleAgendaNote();
+}
+function apptSyncLine(a) {
+  if (a.remote_status === 'deleted') return '<div class="sync-bad">Apagado na agenda do Google. Continua nesta obra — recriar envia de novo.</div>';
+  if (a.remote_status === 'moved') return '<div class="sync-bad">No Google o horário está diferente (' + esc(fmtNy(a.remote_starts_at)) + ' – ' + esc(fmtNy(a.remote_ends_at)) + '). Esta obra mantém o horário acima.</div>';
+  if (a.sync_status === 'error') return '<div class="sync-bad">' + esc(a.sync_error || 'Não foi para o Google.') + '</div>';
+  if (a.sync_status === 'synced') return '<div class="sync-ok">Na agenda do Google</div>';
+  return '<div class="sync-bad">Salvo na obra; ainda não confirmado no Google.</div>';
+}
+async function loadAppointments() {
+  const { data, error } = await db.from('project_appointments').select('*').order('starts_at', { ascending: true });
+  if (error) {
+    agendaUnavailable = isAgendaSchemaError(error)
+      ? 'A agenda ainda não está no banco. Aplique db/ft015-job-calendar.sql no Supabase. O restante das obras continua funcionando.'
+      : ('Não foi possível carregar a agenda: ' + error.message);
+    allAppts = [];
+    return;
+  }
+  agendaUnavailable = null;
+  allAppts = data || [];
+}
+async function loadGoogleHint() {
+  try {
+    const auth = await authHeader();
+    if (!auth) return;
+    const res = await fetch('/api/marketing-sync?task=google-status', { headers: { Authorization: auth } });
+    if (!res.ok) return;
+    googleHint = await res.json();
+  } catch (e) { googleHint = null; }
+  renderAgendaBanner();
+}
+async function pushAppt(id) {
+  const auth = await authHeader();
+  if (!auth) return { ok: false, error: 'Sessão expirada — entre de novo.' };
+  try {
+    const res = await fetch('/api/marketing-sync?task=calendar-push', {
+      method: 'POST',
+      headers: { Authorization: auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) return { ok: false, error: data.error || 'Falha ao atualizar o Google.' };
+    return data;
+  } catch (e) {
+    return { ok: false, error: 'Sem conexão com o servidor para atualizar o Google. O horário ficou salvo na obra.' };
+  }
+}
+function agendaDetailHtml(p) {
+  const pid = safeId(p.id);
+  const mine = allAppts.filter(a => a.project_id === p.id).slice().sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  let html = '<div style="margin-bottom:20px;" id="det-agenda">';
+  html += '<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">📅 Agenda <span style="font-size:10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:1px 8px;">' + mine.length + '</span></div>';
+  html += googleAgendaNote();
+  if (agendaUnavailable) return html + '</div>';
+  if (!mine.length) {
+    html += '<div style="color:var(--muted);font-size:12px;padding:12px;background:var(--bg);border-radius:8px;margin-bottom:10px;">Nenhum horário. Visita, medição ou instalação — de um dia ou de vários.</div>';
+  } else {
+    html += mine.map(a => {
+      const id = safeId(a.id);
+      const link = safeGoogleLink(a.google_html_link);
+      let actions = '<button type="button" class="btn btn-sm btn-ghost" onclick="editAppt(\'' + id + '\')">Editar</button>';
+      actions += '<button type="button" class="btn btn-sm btn-ghost" onclick="removeAppt(\'' + id + '\',\'' + pid + '\')">Remover</button>';
+      if (a.remote_status === 'moved' && a.remote_starts_at && a.remote_ends_at) {
+        actions += '<button type="button" class="btn btn-sm btn-ghost" onclick="adoptRemote(\'' + id + '\',\'' + pid + '\')">Usar horário do Google</button>';
+      }
+      if (a.sync_status !== 'synced' || a.remote_status === 'deleted') {
+        actions += '<button type="button" class="btn btn-sm btn-ghost" onclick="retryAppt(\'' + id + '\',\'' + pid + '\')">' + (a.remote_status === 'deleted' ? 'Recriar no Google' : 'Enviar ao Google') + '</button>';
+      }
+      if (link) actions += '<a class="btn btn-sm btn-ghost" href="' + esc(link) + '" target="_blank" rel="noopener">Abrir no Google</a>';
+      return '<div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;">' +
+          '<div style="font-size:13px;font-weight:700;color:var(--navy)">' + esc(kindLbl(a.kind)) + '</div>' +
+          '<div style="font-size:12px;font-weight:700;color:var(--navy)">' + esc(fmtNy(a.starts_at)) + ' – ' + esc(fmtNy(a.ends_at)) + '</div>' +
+        '</div>' +
+        (a.location ? '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + esc(a.location) + '</div>' : '') +
+        (a.notes ? '<div style="font-size:12px;color:var(--text);margin-top:4px;">' + esc(a.notes) + '</div>' : '') +
+        apptSyncLine(a) +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + actions + '</div></div>';
+    }).join('');
+  }
+  html += '<div id="agenda-form" style="margin-top:8px;">' +
+    '<input type="hidden" id="appt-id" value="">' +
+    '<div class="form-grid col-2">' +
+      '<div><label>Tipo</label><select id="appt-kind"><option value="visit">Visita</option><option value="measure">Medição</option><option value="install" selected>Instalação</option><option value="other">Outro</option></select></div>' +
+      '<div><label>Local</label><input id="appt-location" type="text" value="' + esc(projectLocation(p)) + '" placeholder="Endereço da obra"></div>' +
+    '</div>' +
+    '<div class="form-grid col-2" style="margin-top:8px">' +
+      '<div><label>Início (Nova York)</label><input id="appt-start" type="datetime-local" step="900" onchange="onApptStart()"></div>' +
+      '<div><label>Fim (Nova York)</label><input id="appt-end" type="datetime-local" step="900"></div>' +
+    '</div>' +
+    '<div style="margin-top:8px"><label>Observação</label><input id="appt-notes" type="text" maxlength="1500" placeholder="Entra na descrição do evento da agenda"></div>' +
+    '<p class="agenda-hint" style="margin-top:8px">Instalação de vários dias: começo no primeiro dia e fim no último. Salvar de novo atualiza o mesmo evento, sem duplicar.</p>' +
+    '<button type="button" class="btn btn-gold btn-sm" id="appt-save" onclick="saveAppt(\'' + pid + '\')">Salvar na agenda</button>' +
+  '</div></div>';
+  return html;
+}
+function onApptStart() {
+  const s = document.getElementById('appt-start').value;
+  const e = document.getElementById('appt-end');
+  const id = document.getElementById('appt-id').value;
+  if (!s || !e || e.value || id) return;
+  const kind = document.getElementById('appt-kind').value;
+  const hours = kind === 'install' ? 8 : 2;
+  try { e.value = utcToNyWall(new Date(new Date(nyWallToUtc(s)).getTime() + hours * 3600000).toISOString()); } catch (err) {}
+}
+function editAppt(id) {
+  const a = allAppts.find(x => x.id === id);
+  const hid = document.getElementById('appt-id');
+  if (!a || !hid) return;
+  hid.value = a.id;
+  document.getElementById('appt-kind').value = KIND[a.kind] ? a.kind : 'other';
+  document.getElementById('appt-start').value = utcToNyWall(a.starts_at);
+  document.getElementById('appt-end').value = utcToNyWall(a.ends_at);
+  document.getElementById('appt-location').value = a.location || '';
+  document.getElementById('appt-notes').value = a.notes || '';
+  const btn = document.getElementById('appt-save');
+  if (btn) btn.textContent = 'Atualizar compromisso';
+  const form = document.getElementById('agenda-form');
+  if (form) form.scrollIntoView({ block: 'nearest' });
+}
+async function saveAppt(projectId) {
+  const btn = document.getElementById('appt-save');
+  const kind = document.getElementById('appt-kind').value;
+  const startLocal = document.getElementById('appt-start').value;
+  const endLocal = document.getElementById('appt-end').value;
+  const location = document.getElementById('appt-location').value.trim().slice(0, 500);
+  const notes = document.getElementById('appt-notes').value.trim().slice(0, 1500);
+  const id = (document.getElementById('appt-id').value || '').trim();
+  if (!KIND[kind]) { showToast('Tipo de compromisso inválido', 'error'); return; }
+  if (!startLocal || !endLocal) { showToast('Informe o início e o fim', 'error'); return; }
+  let starts_at, ends_at;
+  try {
+    starts_at = nyWallToUtc(startLocal);
+    ends_at = nyWallToUtc(endLocal);
+  } catch (e) { showToast('Data ou hora inválida', 'error'); return; }
+  if (!(new Date(ends_at) > new Date(starts_at))) { showToast('O fim precisa ser depois do início', 'error'); return; }
+  if (btn) btn.disabled = true;
+  const payload = { kind, starts_at, ends_at, location: location || null, notes: notes || null, sync_status: 'pending', sync_error: null };
+  let savedId = id;
+  let error;
+  if (id) {
+    ({ error } = await db.from('project_appointments').update(payload).eq('id', id));
+  } else {
+    const ins = await db.from('project_appointments').insert(Object.assign({ project_id: projectId }, payload)).select('id').single();
+    error = ins.error;
+    savedId = ins.data && ins.data.id;
+  }
+  if (error || !savedId) {
+    if (btn) btn.disabled = false;
+    if (isAgendaSchemaError(error)) {
+      agendaUnavailable = 'A agenda ainda não está no banco. Aplique db/ft015-job-calendar.sql no Supabase. O restante das obras continua funcionando.';
+      renderAgendaBanner();
+      showToast(agendaUnavailable, 'error');
+    } else showToast('Erro: ' + ((error && error.message) || 'não foi possível salvar'), 'error');
+    return;
+  }
+  const sync = await pushAppt(savedId);
+  if (btn) btn.disabled = false;
+  if (!sync.ok) showToast('Salvo na obra, mas o Google não atualizou: ' + sync.error, 'error');
+  else if (sync.warning) showToast(sync.warning, 'error');
+  else showToast(sync.action === 'updated' ? 'Compromisso atualizado na agenda do Google.' : 'Compromisso criado na agenda do Google.', 'success');
+  await loadAppointments();
+  renderCards();
+  if (document.getElementById('view-agenda').style.display !== 'none') renderAgenda();
+  await openDetalhe(projectId);
+}
+async function removeAppt(id, projectId) {
+  if (!confirm('Remover este compromisso da obra e da agenda do Google?')) return;
+  const auth = await authHeader();
+  if (!auth) { showToast('Sessão expirada — entre de novo.', 'error'); return; }
+  try {
+    const res = await fetch('/api/marketing-sync?task=calendar-remove', {
+      method: 'POST',
+      headers: { Authorization: auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      showToast(data.error || 'Não foi possível remover da agenda do Google.', 'error');
+      await loadAppointments();
+      await openDetalhe(projectId);
+      return;
+    }
+  } catch (e) {
+    showToast('Sem conexão com o servidor. O compromisso continua na obra.', 'error');
+    return;
+  }
+  showToast('Compromisso removido.', 'success');
+  await loadAppointments();
+  renderCards();
+  if (document.getElementById('view-agenda').style.display !== 'none') renderAgenda();
+  await openDetalhe(projectId);
+}
+async function retryAppt(id, projectId) {
+  const sync = await pushAppt(id);
+  if (!sync.ok) showToast(sync.error, 'error');
+  else if (sync.warning) showToast(sync.warning, 'error');
+  else showToast('Agenda do Google atualizada.', 'success');
+  await loadAppointments();
+  renderCards();
+  await openDetalhe(projectId);
+}
+async function adoptRemote(id, projectId) {
+  const a = allAppts.find(x => x.id === id);
+  if (!a || !a.remote_starts_at || !a.remote_ends_at) return;
+  if (!(new Date(a.remote_ends_at) > new Date(a.remote_starts_at))) {
+    showToast('O horário lido do Google não serve (fim antes do início).', 'error');
+    return;
+  }
+  const { error } = await db.from('project_appointments').update({
+    starts_at: a.remote_starts_at,
+    ends_at: a.remote_ends_at,
+    sync_status: 'pending',
+    sync_error: null,
+  }).eq('id', id);
+  if (error) { showToast('Erro: ' + error.message, 'error'); return; }
+  const sync = await pushAppt(id);
+  if (!sync.ok) showToast('Horário copiado para a obra, mas o Google não confirmou: ' + sync.error, 'error');
+  else showToast('Horário do Google adotado nesta obra.', 'success');
+  await loadAppointments();
+  renderCards();
+  await openDetalhe(projectId);
+}
+function agendaRange() {
+  if (!agendaCursor) agendaCursor = agendaMode === 'week' ? mondayOf(todayNy()) : todayNy().slice(0, 8) + '01';
+  if (agendaMode === 'week') return { from: agendaCursor, to: addDaysYmd(agendaCursor, 6) };
+  return monthBounds(agendaCursor);
+}
+function renderAgenda() {
+  const label = document.getElementById('agenda-label');
+  const list = document.getElementById('agenda-list');
+  if (!list) return;
+  const weekBtn = document.getElementById('agenda-week');
+  const monthBtn = document.getElementById('agenda-month');
+  if (weekBtn) weekBtn.classList.toggle('on', agendaMode === 'week');
+  if (monthBtn) monthBtn.classList.toggle('on', agendaMode === 'month');
+  const range = agendaRange();
+  if (agendaMode === 'week') {
+    label.textContent = range.from.slice(8, 10) + '/' + range.from.slice(5, 7) + ' – ' + range.to.slice(8, 10) + '/' + range.to.slice(5, 7) + '/' + range.to.slice(0, 4);
+  } else {
+    const [y, m] = range.from.split('-').map(Number);
+    label.textContent = new Date(Date.UTC(y, m - 1, 1, 16, 0, 0)).toLocaleDateString('pt-BR', { timeZone: TZ, month: 'long', year: 'numeric' });
+  }
+  if (agendaUnavailable) { list.innerHTML = ''; return; }
+  const rows = allAppts.filter(a => {
+    const s = utcToNyWall(a.starts_at).slice(0, 10);
+    const e = utcToNyWall(a.ends_at).slice(0, 10);
+    return s <= range.to && e >= range.from;
+  }).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty"><div class="ico">📅</div><p>Nenhum compromisso neste período.</p></div>';
+    return;
+  }
+  const groups = [];
+  rows.forEach(a => {
+    let key = utcToNyWall(a.starts_at).slice(0, 10);
+    if (key < range.from) key = range.from;
+    let g = groups.find(x => x.key === key);
+    if (!g) { g = { key: key, items: [] }; groups.push(g); }
+    g.items.push(a);
+  });
+  list.innerHTML = groups.map(g => '<div class="agenda-day"><h3>' + esc(fmtNyDay(g.key)) + '</h3><div class="appt-list">' + g.items.map(agendaRowHtml).join('') + '</div></div>').join('');
+}
+function agendaRowHtml(a) {
+  const p = allProjects.find(x => x.id === a.project_id);
+  const client = (p && p.clients && p.clients.name) || 'Cliente';
+  const name = (p && p.name) || 'Obra';
+  const link = safeGoogleLink(a.google_html_link);
+  const pid = safeId(a.project_id);
+  const id = safeId(a.id);
+  return '<div class="appt" onclick="openAppt(\'' + pid + '\',\'' + id + '\')">' +
+    '<div class="appt-time">' + esc(apptRangeLabel(a)) + '</div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<div style="font-size:13px;font-weight:700;color:var(--navy)">' + esc(kindLbl(a.kind)) + ' · ' + esc(client) + '</div>' +
+      '<div style="font-size:12px;color:var(--muted)">' + esc(name) + (a.location ? ' · ' + esc(a.location) : '') + '</div>' +
+      apptSyncLine(a) +
+    '</div>' +
+    (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:11px;font-weight:700;color:var(--gold)">Google</a>' : '') +
+  '</div>';
+}
+function openAppt(projectId, apptId) {
+  focusApptId = apptId;
+  openDetalhe(projectId);
+}
+function shiftAgenda(dir) {
+  const range = agendaRange();
+  if (agendaMode === 'week') agendaCursor = addDaysYmd(range.from, dir * 7);
+  else {
+    const [y, m] = range.from.split('-').map(Number);
+    agendaCursor = new Date(Date.UTC(y, m - 1 + dir, 1)).toISOString().slice(0, 10);
+  }
+  renderAgenda();
+}
+function agendaToday() {
+  agendaCursor = agendaMode === 'week' ? mondayOf(todayNy()) : todayNy().slice(0, 8) + '01';
+  renderAgenda();
+}
+function setAgendaMode(mode) {
+  const current = agendaRange().from;
+  agendaMode = mode === 'month' ? 'month' : 'week';
+  agendaCursor = agendaMode === 'week' ? mondayOf(current) : current.slice(0, 8) + '01';
+  renderAgenda();
+}
+function showAgendaView() {
+  document.getElementById('view-obras').style.display = 'none';
+  document.getElementById('view-agenda').style.display = '';
+  document.getElementById('tab-obras').classList.remove('on');
+  document.getElementById('tab-agenda').classList.add('on');
+  document.querySelector('.topbar h1').textContent = 'Agenda';
+  document.querySelector('.topbar p').textContent = 'Visitas, medições e instalações · horário de Nova York';
+  renderAgenda();
+  reconcileAgenda();
+}
+function showObrasView() {
+  document.getElementById('view-obras').style.display = '';
+  document.getElementById('view-agenda').style.display = 'none';
+  document.getElementById('tab-obras').classList.add('on');
+  document.getElementById('tab-agenda').classList.remove('on');
+  document.querySelector('.topbar h1').textContent = 'Obras';
+  document.querySelector('.topbar p').textContent = 'Acompanhamento e fechamento de projetos executados';
+}
+async function reconcileAgenda() {
+  if (reconcileStarted || agendaUnavailable) return;
+  reconcileStarted = true;
+  const auth = await authHeader();
+  if (!auth) return;
+  try {
+    const res = await fetch('/api/marketing-sync?task=calendar-reconcile', {
+      method: 'POST',
+      headers: { Authorization: auth, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (data && data.ok && (data.moved || data.deleted)) {
+      await loadAppointments();
+      renderAgenda();
+      renderCards();
+    }
+  } catch (e) { /* a lista local continua visivel */ }
 }
 
 init();
