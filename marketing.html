@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
 <meta name="theme-color" content="#102A4B">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
 <title>Fine Touch — Marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -296,6 +303,8 @@
     .funnel-row { grid-template-columns:1fr 1fr; }
   }
 </style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
 </head>
 <body>
 <div class="app">
@@ -1140,7 +1149,6 @@ async function renderChecklist(tabKey) {
   }
 }
 
-
 async function buildGscFromDb() {
   try {
     const from = ymdLocal(new Date(Date.now() - 90 * 86400000));
@@ -1881,7 +1889,6 @@ function renderAprovCalendario() {
     <div class="cal-grid">${weekdayHeaders}${cells}</div>
   `;
 }
-
 
 // ── Origem do trafego (GA4 por canal e pagina de entrada) ──────────────
 const GA_CHANNEL_LABELS = { 'Organic Search': '🔎 Orgânico (Google/Bing)', 'Paid Search': '💰 Anúncios (Google Ads)', 'Direct': '➡️ Direto', 'Organic Social': '📱 Redes sociais', 'Paid Social': '💰 Anúncios (redes sociais)', 'Referral': '🔗 Outros sites', 'Organic Shopping': '🛍️ Shopping', 'Email': '✉️ E-mail', 'Display': '🖼️ Display', 'Unassigned': '❔ Não atribuído', 'Cross-network': '🌐 Cross-network' };

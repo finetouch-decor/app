@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b1c33">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
+<meta name="theme-color" content="#102A4B">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/logo-icon-navy.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
 <title>Fine Touch — Dashboard 3D</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="importmap">
@@ -48,6 +53,8 @@ canvas{display:block;outline:none;}
 #msg a{color:var(--gold);}
 @media(max-width:700px){.panel{top:auto;bottom:16px;left:12px;right:12px;width:auto;max-width:none;padding:10px 12px;}.legend{display:none;}.panel .hide-m{display:none;}.top h1{font-size:15px;}}
 </style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
 </head>
 <body>
 <div id="msg">Carregando o showroom 3D…</div>
