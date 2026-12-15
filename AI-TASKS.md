@@ -28,6 +28,26 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 
 ## Tarefas ativas
 
+### FT-016 — Programação do blog na Agenda
+Status: CONCLUIDO (PR #5 mergeado; sem SQL)
+Prioridade: MEDIA
+Responsável: Grok
+Solicitado por: Fabinho
+Criado em: 2026-12-15
+Arquivos/sistemas: projects.html, test/agenda-calendar.test.js, test/iphone-layout.mjs. Tabela content_queue (somente leitura: channel=blog, scheduled_date, published_at se existir, title, status, body, meta).
+Objetivo: Mostrar na Agenda os posts do blog que ja tem data, sem mandar isso ao Google Calendar.
+Resultado: Feito no codigo (ver AI-HANDOFF.md de 2026-12-15). Nao ha migration nova: a data ja e scheduled_date. FT-013 segue EM ANDAMENTO em marketing.html; o clique abre painel na Agenda em vez de editar essa pagina. Nao mexe em invite-user, send-sms, numeracao nem no sync das obras.
+
+### FT-015 — Agenda das obras na Google Calendar de contact@
+Status: AGUARDANDO FABINHO (PR #1 e #3 na main; SQL db/ft015-job-calendar.sql aplicado em 2026-12-15; falta ativar a Google Calendar API e reconectar o Google em Usuarios > Integracoes)
+Prioridade: ALTA
+Responsável: Grok
+Solicitado por: Fabinho
+Criado em: 2026-12-15
+Arquivos/sistemas: projects.html, users.html (texto), lib/calendar-sync.js, lib/google-sync.js (so escopo e status), api/marketing-sync.js (?task=calendar-*), db/ft015-job-calendar.sql, test/calendar-sync.test.js
+Objetivo: Marcar visita, medicao e instalacao na obra e gravar o mesmo horario na agenda Google da conta da empresa, sem duplicar ao salvar de novo.
+Resultado: Implementado e testado com Google/Supabase simulados (ver AI-HANDOFF.md de 2026-12-15). Nao aplicado no banco de producao. Convive com a FT-013: nao altera o sync de anuncios. Nao mexe em invite-user, send-sms nem numeracao de proposta/invoice.
+
 ### FT-013 — Tudo do Google dentro do ERP (Ads, Analytics, Search Console, avaliacoes, atribuicao de leads)
 Status: EM ANDAMENTO (em producao e conectado; Ads/GA4/GSC validados com paineis; falta Business Profile API, atribuicao de leads no site e novo push de canais GA4)
 Prioridade: ALTA (campanhas comecam em poucos dias)

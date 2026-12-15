@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
 <meta name="theme-color" content="#102A4B">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/logo-icon-navy.png">
-<meta name="apple-mobile-web-app-title" content="FT ERP">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
 <title>Fine Touch — Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
@@ -152,6 +154,8 @@
   @keyframes spin { to { transform:rotate(360deg); } }
   .empty { text-align:center; color:var(--muted); padding:24px; font-size:12px; }
 </style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
 </head>
 <body>
 
@@ -172,6 +176,7 @@
     <a class="nav-item" href="/invoices"><span class="icon">🧾</span>Invoices</a>
     <div class="nav-section">Execução</div>
     <a class="nav-item" href="/projects"><span class="icon">🏗️</span>Obras</a>
+    <a class="nav-item" href="/agenda"><span class="icon">📅</span>Agenda</a>
     <a class="nav-item" href="/purchases"><span class="icon">🛒</span>Compras</a>
       <a class="nav-item" href="/capture"><span class="icon">📥</span>Envio de notas</a>
     <div class="nav-section">Gestão</div>

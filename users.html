@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
 <meta name="theme-color" content="#102A4B">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/logo-icon-navy.png">
-<meta name="apple-mobile-web-app-title" content="FT ERP">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
 <title>Fine Touch — Usuários</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -89,6 +91,8 @@
   .toast.success { background:var(--green); }
   .toast.error { background:var(--red); }
 </style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
 </head>
 <body>
 
@@ -108,6 +112,7 @@
     <a class="nav-item" href="/invoices"><span class="icon">🧾</span>Invoices</a>
     <div class="nav-section">Execução</div>
     <a class="nav-item" href="/projects"><span class="icon">🏗️</span>Obras</a>
+    <a class="nav-item" href="/agenda"><span class="icon">📅</span>Agenda</a>
     <a class="nav-item" href="/purchases"><span class="icon">🛒</span>Compras</a>
       <a class="nav-item" href="/capture"><span class="icon">📥</span>Envio de notas</a>
     <div class="nav-section">Gestão</div>
@@ -142,7 +147,7 @@
   </div>
 
   <!-- Modal Convite -->
-  <div id="overlay-invite" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;">
+  <div id="overlay-invite" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;">
     <div style="background:#fff;border-radius:16px;padding:32px;width:400px;max-width:90vw;">
       <div style="font-size:18px;font-weight:800;color:var(--navy);margin-bottom:20px;">Convidar Novo Usuário</div>
       <div style="margin-bottom:14px;">
@@ -189,7 +194,7 @@
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div>
-          <div style="font-weight:700;color:var(--navy);font-size:13px;">📈 Google no ERP (Ads, Analytics, Search Console, Avaliações)</div>
+          <div style="font-weight:700;color:var(--navy);font-size:13px;">📈 Google no ERP (Ads, Analytics, Search Console, Avaliações, Agenda)</div>
           <div id="gg-status-text" style="font-size:12px;color:var(--muted);margin-top:4px;">Verificando status...</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -198,7 +203,7 @@
         </div>
       </div>
       <div id="gg-sources" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6;"></div>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Somente leitura. Ao conectar, marque TODAS as caixas de permissão. A sincronização roda sozinha todo dia e, se falhar, o ERP avisa aqui, na aba Marketing e no Telegram.</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Ads, Analytics, Search Console e avaliações são somente leitura. A agenda das obras grava eventos na agenda da conta conectada — entre como contact@ftdecordesign.com. Ao conectar, marque TODAS as caixas, inclusive o Google Calendar. Se a agenda avisar que falta permissão, clique em Reconectar Google. No Google Cloud, a API “Google Calendar API” precisa estar ativada. A sincronização de anúncios roda sozinha todo dia; se falhar, o ERP avisa aqui, na aba Marketing e no Telegram.</div>
     </div>
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
       <div style="font-weight:700;color:var(--navy);font-size:13px;margin-bottom:6px;">🔍 Identificar chat_id</div>
@@ -252,6 +257,9 @@ async function init() {
     history.replaceState(null, '', location.pathname);
     showToast('Google conectado! Rodando a primeira sincronização...', 'success');
     await syncGoogleNow();
+    if (window._gg && window._gg.connected && window._gg.calendar_scope !== true) {
+      showToast('Falta a permissão de Agenda. Clique em Reconectar Google e marque o Google Calendar.', 'error');
+    }
   }
 }
 
@@ -334,7 +342,6 @@ async function connectGmail() {
   btn.disabled = false;
 }
 
-
 // ─── INTEGRAÇÃO GOOGLE (FT-013) ───────────────────────────────
 function ggAgo(iso) { if (!iso) return 'nunca'; return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }); }
 async function loadGoogleStatus() {
@@ -346,12 +353,20 @@ async function loadGoogleStatus() {
     const res = await fetch('/api/marketing-sync?task=google-status', { headers: { Authorization: auth } });
     const info = await res.json();
     if (!res.ok) { el.textContent = `⚠️ ${info.error || 'Não foi possível verificar.'}`; return; }
+    window._gg = info;
     if (!info.oauth_client_configured) { el.textContent = '⚠️ Credenciais Google (GOOGLE_CLIENT_ID/SECRET) ausentes no servidor.'; return; }
     const btn = document.getElementById('gg-connect-btn');
-    if (!info.connected) { el.textContent = '⚠️ Não conectado — clique em Conectar Google e autorize com a conta dona do Ads/Analytics.'; list.innerHTML = ''; return; }
+    if (!info.connected) {
+      el.textContent = '⚠️ Não conectado — clique em Conectar Google e autorize com contact@ftdecordesign.com (marque também o Google Calendar, para a agenda das obras).';
+      list.innerHTML = '';
+      btn.textContent = 'Conectar Google';
+      return;
+    }
     const miss = (info.missing_scopes || []).length;
-    el.textContent = `✅ Conectado${info.email ? ' como ' + info.email : ''}${miss ? ' · ⚠️ faltam ' + miss + ' permissão(ões): reconecte e marque todas' : ''}`;
-    btn.textContent = 'Reconectar Google';
+    const calOk = info.calendar_scope === true;
+    const calWarn = calOk ? '' : ' · ⚠️ Agenda sem permissão: clique em Reconectar Google e marque o Google Calendar';
+    el.textContent = `✅ Conectado${info.email ? ' como ' + info.email : ''}${miss ? ' · ⚠️ faltam ' + miss + ' permissão(ões): reconecte e marque todas' : ''}${calWarn}`;
+    btn.textContent = calOk ? 'Reconectar Google' : 'Reconectar Google (Agenda)';
     list.innerHTML = Object.values(info.sources).map(s => {
       const lr = s.last_run;
       const ok = lr && lr.ok;

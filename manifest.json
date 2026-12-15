@@ -1,8 +1,9 @@
 {
-  "name": "Fine Touch Decor & Design — ERP",
-  "short_name": "FT ERP",
+  "id": "/",
+  "name": "FineTouch ERP",
+  "short_name": "FineTouch",
   "description": "Sistema interno da Fine Touch Decor & Design",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
@@ -10,16 +11,28 @@
   "theme_color": "#102A4B",
   "icons": [
     {
-      "src": "/logo-icon-navy.png",
-      "sizes": "500x500",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo-icon-gold.png",
-      "sizes": "500x500",
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

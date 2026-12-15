@@ -9,6 +9,7 @@
     { "source": "/invoices",       "destination": "/invoices.html" },
     { "source": "/invoice-print",  "destination": "/invoice-print.html" },
     { "source": "/projects",  "destination": "/projects.html" },
+    { "source": "/agenda",    "destination": "/projects.html" },
     { "source": "/purchases", "destination": "/purchases.html" },
     { "source": "/capture",   "destination": "/capture.html" },
     { "source": "/financial", "destination": "/financial.html" },
@@ -25,6 +26,16 @@
     { "source": "/login",     "destination": "/login.html" },
     { "source": "/pending",   "destination": "/pending.html" },
     { "source": "/sort-photos", "destination": "/sort-photos.html" }
+  ],
+  "headers": [
+    {
+      "source": "/manifest.json",
+      "headers": [{ "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    }
   ],
   "functions": {
     "api/telegram.js": { "maxDuration": 60 },
