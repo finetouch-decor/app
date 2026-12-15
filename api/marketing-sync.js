@@ -13,6 +13,11 @@ module.exports = async function handler(req, res) {
   if (typeof req.query?.task === 'string' && req.query.task.startsWith('google-')) {
     return require('../lib/google-sync').handleTask(req, res);
   }
+  // Agenda das obras -> Google Calendar (lib/calendar-sync.js). Mesma funcao: o plano Hobby
+  // da Vercel limita a 12 arquivos em api/. Nao faz parte do sync diario de anuncios.
+  if (typeof req.query?.task === 'string' && req.query.task.startsWith('calendar-')) {
+    return require('../lib/calendar-sync').handleTask(req, res);
+  }
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
