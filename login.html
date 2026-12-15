@@ -181,16 +181,6 @@ db.auth.onAuthStateChange(async (event, session) => {
   }
 });
 
-async function notifyTelegram(session) {
-  if (!session?.access_token) return;
-  try {
-    await fetch('/api/telegram?notify=1', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${session.access_token}` }
-    });
-  } catch(e) {}
-}
-
 function showToast(msg, type='') {
   const t = document.getElementById('toast');
   t.textContent = msg; t.className = 'toast show ' + type;
@@ -226,7 +216,6 @@ async function submitForm() {
       options: { data: { full_name: name } }
     });
     if (error) { showToast(error.message, 'error'); setLoading(false); return; }
-    await notifyTelegram(data.session);
     showToast('Solicitação enviada! Aguarde aprovação do administrador.', 'success');
     setTimeout(() => window.location.href = '/pending.html', 2000);
   } else {

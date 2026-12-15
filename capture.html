@@ -356,7 +356,7 @@ async function handleFile(file) {
     const auth = await authHeader();
     if (!auth) { showStep('pick'); alert('Sessão expirada, recarregue a página.'); return; }
 
-    const res = await fetch('/api/telegram?capture=ocr', {
+    const res = await fetch('/api/receipt-capture?capture=ocr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: auth },
       body: JSON.stringify({ file: dataUrl, fileName: file.name || '', photoHash: originalHash }),
@@ -483,7 +483,7 @@ async function confirmPurchase() {
     const auth = await authHeader();
     if (!auth) { errEl.textContent = 'Sessão expirada — recarregue a página.'; errEl.classList.remove('hidden'); btn.disabled=false; btn.textContent='✅ Confirmar e Salvar'; return; }
 
-    const res = await fetch('/api/telegram?capture=confirm', {
+    const res = await fetch('/api/receipt-capture?capture=confirm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: auth },
       body: JSON.stringify({

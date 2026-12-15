@@ -760,7 +760,7 @@
     <div class="modal-body">
       <input type="hidden" id="pf-project-id">
       <div class="field" id="pf-owner-notes-wrap" style="display:none">
-        <label>🎙️ Contexto do dono (recebido via Telegram)</label>
+        <label>🎙️ Contexto do dono (anotado na obra)</label>
         <textarea id="pf-owner-notes" rows="3" style="width:100%;font-family:inherit;font-size:13px;padding:10px;border:1.5px solid var(--gold);border-radius:8px;resize:vertical;background:#fffbf2"></textarea>
         <div style="font-size:11px;color:var(--muted);margin-top:4px">Isso ainda não é inserido automaticamente no texto (o post é em inglês, o áudio costuma vir em português) — use como referência ao editar o texto abaixo. Quando a geração via IA estiver ativa, esse contexto vai ser usado diretamente.</div>
       </div>
@@ -1000,7 +1000,7 @@ const MARKETING_PLAN = {
         desc:'Meta revisada em 20/07/2026: reviews agora pesam 20% do ranking local (era 16%), e velocidade importa mais que total acumulado — 4+ reviews novas por semana de forma constante supera um concorrente parado com mais reviews no total. Hoje: 12 reviews, nota 5.0. Pedir review de clientes NOVOS e ANTIGOS (obras já concluídas), via WhatsApp/SMS/e-mail logo após a conclusão — nunca presencialmente, nunca com incentivo (viola política do Google).',
         comp:'Avileve tem 42 reviews · Accent Walls Orlando tem 25+ reviews · Meta antiga de 20 já não é suficiente pra ficar competitivo.' },
       { id:'rev-auto-request', title:'Automatizar pedido de review ao marcar obra como concluída', priority:'high',
-        desc:'Curto prazo (Estratégia 0-3 meses): quando a obra é marcada como concluída na ERP, disparar automaticamente uma mensagem (WhatsApp/Telegram) com o link direto de review — sem depender de lembrar manualmente.',
+        desc:'Curto prazo (Estratégia 0-3 meses): quando a obra é marcada como concluída na ERP, disparar automaticamente uma mensagem (WhatsApp ou SMS) com o link direto de review — sem depender de lembrar manualmente.',
         comp:'Reduz a fricção do pedido a zero — é o maior motivo de concorrentes com muitas reviews conseguirem manter o volume.' },
       { id:'rev-link', title:'Criar link direto para review no Google', priority:'high',
         desc:'Gerar link curto do tipo: g.page/r/[seu-ID]/review. Colocar esse link no WhatsApp Business, rodapé do site, email de conclusão de projeto.',

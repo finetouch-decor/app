@@ -174,14 +174,7 @@
 
   <div class="section-title">Integrações</div>
   <div class="user-table" style="padding:18px 20px;margin-bottom:28px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div style="font-weight:700;color:var(--navy);font-size:14px;">🤖 Bot do Telegram</div>
-        <div id="tg-status-text" style="font-size:12px;color:var(--muted);margin-top:4px;">Verificando status...</div>
-      </div>
-      <button class="btn-approve" style="padding:9px 18px;font-size:13px;" id="tg-reconnect-btn" onclick="reconnectTelegram()">🔄 Reconectar Telegram</button>
-    </div>
-    <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
+    <div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div>
           <div style="font-weight:700;color:var(--navy);font-size:13px;">📬 Notas de compra do Gmail (contact@)</div>
@@ -203,16 +196,7 @@
         </div>
       </div>
       <div id="gg-sources" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6;"></div>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Ads, Analytics, Search Console e avaliações são somente leitura. Conecte o Google com a mesma conta que já alimenta esses relatórios. A agenda das obras grava os horários na agenda de contact@ftdecordesign.com, que precisa estar compartilhada com essa conta (permissão Fazer alterações nos eventos). Ao conectar, marque TODAS as caixas, inclusive o Google Calendar. Se a agenda avisar que falta permissão, clique em Reconectar Google. No Google Cloud, a API “Google Calendar API” precisa estar ativada. A sincronização de anúncios roda sozinha todo dia; se falhar, o ERP avisa aqui, na aba Marketing e no Telegram.</div>
-    </div>
-    <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
-      <div style="font-weight:700;color:var(--navy);font-size:13px;margin-bottom:6px;">🔍 Identificar chat_id</div>
-      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Confirma a quem um chat_id pertence antes de autorizar — não adivinha, só mostra o que o próprio Telegram informa.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="tg-whois-input" placeholder="chat_id (ex: 876981306)" style="padding:8px 10px;border:1.5px solid rgba(0,0,0,0.12);border-radius:8px;font-size:12.5px;font-family:inherit;width:200px;">
-        <button class="btn-approve" style="padding:8px 14px;font-size:12.5px;" id="tg-whois-btn" onclick="whoisTelegram()">Verificar</button>
-      </div>
-      <div id="tg-whois-result" style="font-size:12px;color:var(--muted);margin-top:8px;white-space:pre-wrap;"></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Ads, Analytics, Search Console e avaliações são somente leitura. Conecte o Google com a mesma conta que já alimenta esses relatórios. A agenda das obras grava os horários na agenda de contact@ftdecordesign.com, que precisa estar compartilhada com essa conta (permissão Fazer alterações nos eventos). Ao conectar, marque TODAS as caixas, inclusive o Google Calendar. Se a agenda avisar que falta permissão, clique em Reconectar Google. No Google Cloud, a API “Google Calendar API” precisa estar ativada. A sincronização de anúncios roda sozinha todo dia; se falhar, o ERP avisa aqui e na aba Marketing.</div>
     </div>
   </div>
 
@@ -250,7 +234,6 @@ async function init() {
   document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
 
   await loadUsers();
-  await loadTelegramStatus();
   await loadGmailStatus();
   await loadGoogleStatus();
   if (new URLSearchParams(location.search).get('google') === 'connected') {
@@ -265,55 +248,15 @@ async function init() {
 
 db.auth.onAuthStateChange((e,s) => { if(e==='SIGNED_OUT') window.location.href='/login.html'; });
 
-// ─── INTEGRAÇÃO TELEGRAM ──────────────────────────────────────
-// Usa a própria sessão do admin já logado nesta página (igual ao restante do
-// sistema) pra chamar as rotas administrativas do bot — nunca guarda nem expõe
-// o token do bot em lugar nenhum do navegador, só o access_token do Supabase
-// que o app já usa pra tudo mais.
-async function tgAuthHeader() {
+async function authHeader() {
   const { data: { session } } = await db.auth.getSession();
   return session ? `Bearer ${session.access_token}` : null;
-}
-
-async function loadTelegramStatus() {
-  const el = document.getElementById('tg-status-text');
-  try {
-    const auth = await tgAuthHeader();
-    if (!auth) { el.textContent = '⚠️ Sessão expirada — recarregue a página.'; return; }
-    const res = await fetch('/api/telegram?status=1', { headers: { Authorization: auth } });
-    const info = await res.json();
-    if (!res.ok) { el.textContent = `⚠️ ${info.error || 'Não foi possível verificar o status.'}`; return; }
-    const r = info.result || info;
-    if (!r || !r.url) { el.textContent = '⚠️ Nenhum webhook configurado no Telegram no momento.'; return; }
-    const pending = r.pending_update_count || 0;
-    const lastErr = r.last_error_message ? ` · ⚠️ último erro: ${r.last_error_message}` : '';
-    el.textContent = `✅ Conectado${pending ? ` · ${pending} atualização(ões) na fila do Telegram` : ''}${lastErr}`;
-  } catch (e) {
-    el.textContent = '⚠️ Erro ao verificar status do webhook.';
-  }
-}
-
-async function reconnectTelegram() {
-  const btn = document.getElementById('tg-reconnect-btn');
-  btn.disabled = true; btn.textContent = 'Reconectando...';
-  try {
-    const auth = await tgAuthHeader();
-    if (!auth) { showToast('Sessão expirada — recarregue a página.', 'error'); return; }
-    const res = await fetch('/api/telegram?setup=1', { method: 'POST', headers: { Authorization: auth } });
-    const data = await res.json();
-    if (res.ok && data.ok) showToast('✅ Webhook do Telegram reconectado!', 'success');
-    else showToast('Erro ao reconectar: ' + (data.error || data.description || 'desconhecido'), 'error');
-  } catch (e) {
-    showToast('Erro ao reconectar.', 'error');
-  }
-  btn.disabled = false; btn.textContent = '🔄 Reconectar Telegram';
-  await loadTelegramStatus();
 }
 
 async function loadGmailStatus() {
   const el = document.getElementById('gm-status-text');
   try {
-    const auth = await tgAuthHeader();
+    const auth = await authHeader();
     if (!auth) { el.textContent = '⚠️ Sessão expirada — recarregue a página.'; return; }
     const res = await fetch('/api/marketing-sync?task=gmail-status', { headers: { Authorization: auth } });
     const info = await res.json();
@@ -332,7 +275,7 @@ async function connectGmail() {
   const btn = document.getElementById('gm-connect-btn');
   btn.disabled = true;
   try {
-    const auth = await tgAuthHeader();
+    const auth = await authHeader();
     if (!auth) { showToast('Sessão expirada — recarregue a página.', 'error'); btn.disabled = false; return; }
     const res = await fetch('/api/marketing-sync?task=gmail-connect', { headers: { Authorization: auth } });
     const data = await res.json();
@@ -348,7 +291,7 @@ async function loadGoogleStatus() {
   const el = document.getElementById('gg-status-text');
   const list = document.getElementById('gg-sources');
   try {
-    const auth = await tgAuthHeader();
+    const auth = await authHeader();
     if (!auth) { el.textContent = '⚠️ Sessão expirada — recarregue a página.'; return; }
     const res = await fetch('/api/marketing-sync?task=google-status', { headers: { Authorization: auth } });
     const info = await res.json();
@@ -379,7 +322,7 @@ async function connectGoogle() {
   const btn = document.getElementById('gg-connect-btn');
   btn.disabled = true;
   try {
-    const auth = await tgAuthHeader();
+    const auth = await authHeader();
     if (!auth) { showToast('Sessão expirada — recarregue a página.', 'error'); btn.disabled = false; return; }
     const res = await fetch('/api/marketing-sync?task=google-connect', { headers: { Authorization: auth } });
     const data = await res.json();
@@ -392,7 +335,7 @@ async function syncGoogleNow() {
   const btn = document.getElementById('gg-sync-btn');
   btn.disabled = true; btn.textContent = 'Sincronizando...';
   try {
-    const auth = await tgAuthHeader();
+    const auth = await authHeader();
     if (!auth) { showToast('Sessão expirada — recarregue a página.', 'error'); return; }
     // Uma fonte por vez (cada chamada cabe no limite de tempo da função).
     for (const src of ['ads', 'ga4', 'gsc', 'gbp']) {
@@ -401,28 +344,6 @@ async function syncGoogleNow() {
     }
     showToast('Sincronização concluída — confira o resultado de cada fonte.', 'success');
   } finally { btn.disabled = false; btn.textContent = '🔄 Sincronizar agora'; await loadGoogleStatus(); }
-}
-
-async function whoisTelegram() {
-  const chatId = (document.getElementById('tg-whois-input').value || '').trim();
-  const out = document.getElementById('tg-whois-result');
-  if (!chatId) { out.textContent = 'Informe um chat_id.'; return; }
-  const btn = document.getElementById('tg-whois-btn');
-  btn.disabled = true; out.textContent = 'Consultando...';
-  try {
-    const auth = await tgAuthHeader();
-    if (!auth) { out.textContent = 'Sessão expirada — recarregue a página.'; btn.disabled = false; return; }
-    const res = await fetch(`/api/telegram?whois=${encodeURIComponent(chatId)}`, { headers: { Authorization: auth } });
-    const data = await res.json();
-    if (!res.ok || !data.ok) { out.textContent = `Erro: ${data.error || 'não foi possível consultar'}`; btn.disabled = false; return; }
-    const c = data.telegram?.result;
-    if (!c) { out.textContent = `Telegram não retornou dados para esse chat_id (${data.telegram?.description || 'sem descrição'}).`; btn.disabled = false; return; }
-    const name = [c.first_name, c.last_name].filter(Boolean).join(' ') || '(sem nome)';
-    out.textContent = `chat_id ${chatId} → ${c.type === 'private' ? 'Chat privado' : c.type} · Nome: ${name}${c.username ? ' · @'+c.username : ''}`;
-  } catch (e) {
-    out.textContent = 'Erro ao consultar.';
-  }
-  btn.disabled = false;
 }
 
 async function loadUsers() {
@@ -531,7 +452,7 @@ async function sendInvite() {
   const btn = document.getElementById('inv-btn');
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
-    const auth = await tgAuthHeader();
+    const auth = await authHeader();
     if (!auth) { showToast('Sessão expirada — recarregue a página.', 'error'); return; }
     const res = await fetch('/api/invite-user', {
       method: 'POST',
