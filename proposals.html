@@ -1321,7 +1321,7 @@ async function deleteProposal(id) {
 async function duplicateProposal(id) {
   const orig = proposals.find(x => x.id === id);
   if (!orig) { showToast('Proposta não encontrada.', 'error'); return; }
-  const { id: _id, created_at, created_by, ...rest } = orig;
+  const { id: _id, created_at, created_by, proposal_number, ...rest } = orig;
   const payload = {
     ...rest,
     title: (rest.title || '') + ' (Cópia)',
@@ -1515,6 +1515,31 @@ function updateDistribuido() {
   }
 }
 
+function proposalDocNumber(p) {
+  if (p && p.proposal_number) return p.proposal_number;
+  const idx = proposals.slice().reverse().findIndex(x => x.id === p.id) + 1;
+  return 'FT-' + String(idx).padStart(4, '0');
+}
+function invoiceNumberList(data) {
+  if (Array.isArray(data)) return data;
+  if (typeof data === 'string' && data.charAt(0) === '{') {
+    const inner = data.slice(1, -1);
+    return inner ? inner.split(',').map(s => s.replace(/^"|"$/g, '')) : [];
+  }
+  return null;
+}
+async function allocateInvoiceNumbers(count) {
+  const { data, error } = await db.rpc('allocate_invoice_numbers', { p_count: count });
+  const list = invoiceNumberList(data);
+  if (!error && list && list.length === count && list.every(n => typeof n === 'string' && n.indexOf('INV-') === 0)) return list;
+  const msg = String((error && (error.message || error.details)) || '');
+  const missing = !!error && (error.code === 'PGRST202' || error.code === '42883' || /schema cache|does not exist|could not find the function/i.test(msg));
+  if (!missing) throw new Error(msg || 'Falha ao reservar número da invoice');
+  const stamp = Date.now().toString().slice(-4);
+  const out = [];
+  for (let n = 1; n <= count; n++) out.push('INV-' + stamp + '-' + n);
+  return out;
+}
 async function criarInvoices() {
   if (!parcelasPaymentMethod) { showToast('Selecione a forma de pagamento aprovada pelo cliente', 'error'); return; }
   const rows = document.querySelectorAll('#parcelas-list > div');
@@ -1532,6 +1557,13 @@ async function criarInvoices() {
 
   const hoje = new Date().toISOString().slice(0, 10);
   const total = rows.length;
+  let numbers;
+  try { numbers = await allocateInvoiceNumbers(total); }
+  catch (e) {
+    showToast('Erro ao gerar número da invoice: ' + (e.message || e), 'error');
+    btn.disabled = false; btn.textContent = '🧾 Generate Invoices';
+    return;
+  }
   const payloads = [];
   let i = 0;
   rows.forEach(row => {
@@ -1540,7 +1572,7 @@ async function criarInvoices() {
     const desc   = inputs[0]?.value || ('Parcela ' + i);
     const valor  = parseFloat(inputs[1]?.value) || 0;
     const venc   = inputs[2]?.value || hoje;
-    const num    = 'INV-' + Date.now().toString().slice(-4) + '-' + i;
+    const num    = numbers[i - 1];
     const feeNote = (parcelasPaymentMethod !== 'custom' && parcelasFeeOn) ? ' (includes 3% card processing fee)' : '';
     payloads.push({
       invoice_number: num,
@@ -1595,9 +1627,7 @@ async function openPrint(id) {
   const p = proposals.find(x=>x.id===id);
   if (!p) return;
 
-  // Número sequencial simples baseado na posição
-  const idx = proposals.slice().reverse().findIndex(x=>x.id===id) + 1;
-  const num = 'FT-' + String(idx).padStart(4,'0');
+  const num = proposalDocNumber(p);
 
   document.getElementById('doc-num').textContent        = num;
   document.getElementById('doc-date').textContent       = 'Date: ' + fmtDate(p.date);

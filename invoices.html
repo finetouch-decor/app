@@ -364,11 +364,37 @@ function fmt(v) { return '$'+Number(v||0).toLocaleString('en-US',{minimumFractio
 function fmtDate(d) { if(!d)return'—'; const[y,m,dia]=d.split('-'); return`${dia}/${m}/${y}`; }
 function today() { return new Date().toISOString().slice(0,10); }
 function showToast(msg,type='') { const t=document.getElementById('toast'); t.textContent=msg; t.className='toast show '+type; setTimeout(()=>t.className='toast',2800); }
+function invoiceNumberList(data) {
+  if (Array.isArray(data)) return data;
+  if (typeof data === 'string' && data.charAt(0) === '{') {
+    const inner = data.slice(1, -1);
+    return inner ? inner.split(',').map(s => s.replace(/^"|"$/g, '')) : [];
+  }
+  return null;
+}
+// Reserva o proximo INV no banco. Se a funcao ainda nao existir (SQL nao aplicado),
+// cai no gerador antigo desta tela para o deploy nao quebrar antes da migration.
+async function allocateInvoiceNumbers(count) {
+  const { data, error } = await db.rpc('allocate_invoice_numbers', { p_count: count });
+  const list = invoiceNumberList(data);
+  if (!error && list && list.length === count && list.every(n => typeof n === 'string' && n.indexOf('INV-') === 0)) return list;
+  const msg = String((error && (error.message || error.details)) || '');
+  const missing = !!error && (error.code === 'PGRST202' || error.code === '42883' || /schema cache|does not exist|could not find the function/i.test(msg));
+  if (!missing) throw new Error(msg || 'Falha ao reservar número da invoice');
+  if (count === 1) {
+    const { data: rows } = await db.from('invoices').select('invoice_number').order('created_at',{ascending:false}).limit(50);
+    const nums = (rows||[]).map(i => parseInt(String(i.invoice_number||'').replace(/\D/g,''), 10)).filter(n => !isNaN(n));
+    const max = nums.length ? Math.max(...nums) : 1499;
+    return ['INV-' + (max + 1)];
+  }
+  const stamp = Date.now().toString().slice(-4);
+  const out = [];
+  for (let n = 1; n <= count; n++) out.push('INV-' + stamp + '-' + n);
+  return out;
+}
 async function genInvNum() {
-  const { data } = await db.from('invoices').select('invoice_number').order('created_at',{ascending:false}).limit(50);
-  const nums = (data||[]).map(i => parseInt((i.invoice_number||'').replace(/\D/g,''))).filter(n=>!isNaN(n));
-  const max = nums.length ? Math.max(...nums) : 1499;
-  return 'INV-' + (max + 1);
+  const nums = await allocateInvoiceNumbers(1);
+  return nums[0];
 }
 
 async function loadAll() {
@@ -568,19 +594,18 @@ async function saveInvoiceFromQuote() {
   const due    = document.getElementById('qf-due').value;
   if (!amount || amount <= 0) { showToast('Informe o valor.','error'); return; }
 
-  const data = {
-    invoice_number: await genInvNum(),
-    client_id:  selectedQuote.client_id, project_id: findActiveProjectId(selectedQuote.client_id),
-    quote_id:   selectedQuote.id,
-    status:     'sent',
-    issue_date: today(),
-    due_date:   due || null,
-    subtotal:   amount,
-    total:      amount,
-    notes:      document.getElementById('qf-notes').value.trim(),
-  };
-
   try {
+    const data = {
+      invoice_number: await genInvNum(),
+      client_id:  selectedQuote.client_id, project_id: findActiveProjectId(selectedQuote.client_id),
+      quote_id:   selectedQuote.id,
+      status:     'sent',
+      issue_date: today(),
+      due_date:   due || null,
+      subtotal:   amount,
+      total:      amount,
+      notes:      document.getElementById('qf-notes').value.trim(),
+    };
     await db.from('invoices').insert(data);
     showToast('Invoice criada!','success');
     closeOverlay('overlay-quote');
@@ -723,10 +748,12 @@ async function sendSMS(id, phone, invoiceNumber, amount) {
   if (!confirm(`Enviar SMS para ${phone}?`)) return;
   const link = `${location.origin}/invoice-print?id=${id}`;
   try {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session || !session.access_token) { showToast('Sessão expirada — recarregue a página.', 'error'); return; }
     const r = await fetch('/api/send-sms', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to: phone, invoiceNumber, amount, link })
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ to: phone, invoiceNumber, amount, link, invoiceId: id })
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);

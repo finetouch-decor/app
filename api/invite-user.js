@@ -1,7 +1,16 @@
+const { requireApprovedAdmin } = require('../lib/session-auth');
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { email, full_name } = req.body || {};
+  const admin = await requireApprovedAdmin(req.headers.authorization || '');
+  if (!admin.ok) return res.status(admin.code).json({ error: admin.error });
+
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch { body = {}; }
+  }
+  const { email, full_name } = body || {};
   if (!email) return res.status(400).json({ error: 'Email obrigatório' });
 
   const SUPABASE_URL = process.env.SUPABASE_URL;

@@ -676,8 +676,7 @@ async function openPrint(id) {
   const { data: items } = await db.from('proposal_bundle_items').select('*, proposals(*)').eq('bundle_id', id).order('sort_order');
   currentPrintBundleItems = items || [];
 
-  const idx = bundles.slice().reverse().findIndex(x=>x.id===id) + 1;
-  document.getElementById('doc-num').textContent = 'FTB-' + String(idx).padStart(4,'0');
+  document.getElementById('doc-num').textContent = bundleDocNumber(b);
   document.getElementById('doc-date').textContent = 'Date: ' + fmtDate(b.created_at);
   document.getElementById('doc-client-name').textContent = b.client_name || '—';
   document.getElementById('doc-bundle-title').textContent = b.title || '';
@@ -862,6 +861,31 @@ function updateDistribuido() {
   else { restEl.textContent = 'Over by ' + fmt(Math.abs(diff)); restEl.style.color = '#a03030'; }
 }
 
+function bundleDocNumber(b) {
+  if (b && b.bundle_number) return b.bundle_number;
+  const idx = bundles.slice().reverse().findIndex(x => x.id === b.id) + 1;
+  return 'FTB-' + String(idx).padStart(4, '0');
+}
+function invoiceNumberList(data) {
+  if (Array.isArray(data)) return data;
+  if (typeof data === 'string' && data.charAt(0) === '{') {
+    const inner = data.slice(1, -1);
+    return inner ? inner.split(',').map(s => s.replace(/^"|"$/g, '')) : [];
+  }
+  return null;
+}
+async function allocateInvoiceNumbers(count) {
+  const { data, error } = await db.rpc('allocate_invoice_numbers', { p_count: count });
+  const list = invoiceNumberList(data);
+  if (!error && list && list.length === count && list.every(n => typeof n === 'string' && n.indexOf('INV-') === 0)) return list;
+  const msg = String((error && (error.message || error.details)) || '');
+  const missing = !!error && (error.code === 'PGRST202' || error.code === '42883' || /schema cache|does not exist|could not find the function/i.test(msg));
+  if (!missing) throw new Error(msg || 'Falha ao reservar número da invoice');
+  const stamp = Date.now().toString().slice(-4);
+  const out = [];
+  for (let n = 1; n <= count; n++) out.push('INV-' + stamp + '-' + n);
+  return out;
+}
 async function criarInvoices() {
   if (!parcelasPaymentMethod) { showToast('Selecione a forma de pagamento aprovada pelo cliente', 'error'); return; }
   const rows = document.querySelectorAll('#parcelas-list > div');
@@ -875,6 +899,13 @@ async function criarInvoices() {
 
   const hoje = new Date().toISOString().slice(0, 10);
   const total = rows.length;
+  let numbers;
+  try { numbers = await allocateInvoiceNumbers(total); }
+  catch (e) {
+    showToast('Erro ao gerar número da invoice: ' + (e.message || e), 'error');
+    btn.disabled = false; btn.textContent = '🧾 Generate Invoices';
+    return;
+  }
   const payloads = [];
   let i = 0;
   rows.forEach(row => {
@@ -883,7 +914,7 @@ async function criarInvoices() {
     const desc   = inputs[0]?.value || ('Parcela ' + i);
     const valor  = parseFloat(inputs[1]?.value) || 0;
     const venc   = inputs[2]?.value || hoje;
-    const num    = 'INV-' + Date.now().toString().slice(-4) + '-' + i;
+    const num    = numbers[i - 1];
     const feeNote = parcelasPaymentMethod === 'fee' ? ' (includes 3% card processing fee)' : '';
     payloads.push({
       invoice_number: num,

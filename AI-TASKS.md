@@ -29,7 +29,7 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 ## Tarefas ativas
 
 ### FT-016 — Programação do blog na Agenda
-Status: AGUARDANDO merge (sem SQL para aplicar)
+Status: CONCLUIDO (PR #5 mergeado; sem SQL)
 Prioridade: MEDIA
 Responsável: Grok
 Solicitado por: Fabinho
@@ -39,7 +39,7 @@ Objetivo: Mostrar na Agenda os posts do blog que ja tem data, sem mandar isso ao
 Resultado: Feito no codigo (ver AI-HANDOFF.md de 2026-12-15). Nao ha migration nova: a data ja e scheduled_date. FT-013 segue EM ANDAMENTO em marketing.html; o clique abre painel na Agenda em vez de editar essa pagina. Nao mexe em invite-user, send-sms, numeracao nem no sync das obras.
 
 ### FT-015 — Agenda das obras na Google Calendar de contact@
-Status: AGUARDANDO FABINHO (PR #1 ja entrou na main; falta aplicar o SQL, ativar a Calendar API e reconectar o Google. O menu e o calendario em grade estao num PR separado, ainda sem merge)
+Status: AGUARDANDO FABINHO (PR #1 e #3 na main; SQL db/ft015-job-calendar.sql aplicado em 2026-12-15; falta ativar a Google Calendar API e reconectar o Google em Usuarios > Integracoes)
 Prioridade: ALTA
 Responsável: Grok
 Solicitado por: Fabinho
