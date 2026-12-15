@@ -9,6 +9,7 @@
     { "source": "/invoices",       "destination": "/invoices.html" },
     { "source": "/invoice-print",  "destination": "/invoice-print.html" },
     { "source": "/projects",  "destination": "/projects.html" },
+    { "source": "/agenda",    "destination": "/projects.html" },
     { "source": "/purchases", "destination": "/purchases.html" },
     { "source": "/capture",   "destination": "/capture.html" },
     { "source": "/financial", "destination": "/financial.html" },

@@ -29,7 +29,7 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 ## Tarefas ativas
 
 ### FT-015 — Agenda das obras na Google Calendar de contact@
-Status: AGUARDANDO FABINHO (codigo pronto; falta aplicar o SQL, ativar a Calendar API, reconectar o Google e fazer merge)
+Status: AGUARDANDO FABINHO (PR #1 ja entrou na main; falta aplicar o SQL, ativar a Calendar API e reconectar o Google. O menu e o calendario em grade estao num PR separado, ainda sem merge)
 Prioridade: ALTA
 Responsável: Grok
 Solicitado por: Fabinho
