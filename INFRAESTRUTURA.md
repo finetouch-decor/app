@@ -40,6 +40,7 @@ Tabelas principais: `proposals` (+ `images` jsonb — galeria de imagens na prop
 
 Marca separada da Fine Touch Decor (limpeza de janelas com plano recorrente; site próprio finetouchhomecare.com no Lovable). No ERP fica na seção **Home Care** do menu lateral:
 - **`/homecare-quotes`** (`homecare-quotes.html`): proposta no iPad, residencial (contagem de janelas) ou comercial (vidros medidos em polegadas). Planos: comercial Semanal/Quinzenal/Mensal (Mensal = preço cheio; Quinzenal = maior desconto); residencial Semestral/Trimestral/Mensal com os descontos do site. Preços editáveis na aba Preços (salvos no aparelho, localStorage `fthc_field_v2`). No aceite cria o card no CRM e abre o painel para foto da fachada, dias/horário, acesso e 1ª limpeza.
+- **`/homecare-proposals`** (`homecare-proposals.html`): lista das propostas (em aberto, aceitas, perdidas) com PDF, reabrir e CRM. A proposta é salva em `homecare_clients` (stage `proposal`) quando o PDF é gerado; `/homecare-quotes?id=X&pdf=1` reabre e mostra o PDF.
 - **`/homecare-crm`** (`homecare-crm.html`): CRM da Home Care (quadro por etapa, lista, ficha com visitas).
 - **Tabelas**: `homecare_clients` (card do cliente + proposta aceita em `quote` jsonb) e `homecare_visits` (limpezas). SQL em `db/ft018-homecare-crm.sql`. RLS só equipe aprovada.
 - **Agenda**: as limpezas aparecem em `/agenda` (aqua) e vão para o Google Calendar pela mesma conexão e agenda das obras, via `POST /api/marketing-sync?task=calendar-hc-push|calendar-hc-remove` (`lib/calendar-sync.js`).

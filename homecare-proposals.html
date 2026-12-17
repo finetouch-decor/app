@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
+<meta name="theme-color" content="#102A4B">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
+<title>Fine Touch — Home Care · Propostas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Saira:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102a4b;--gold:#C69E63;--gold2:#C7B090;--sidebar:240px;--aqua:#00aec4;--mist:#e6fafa;--line:#d9e8ee;--mute:#475971;--bg:#f4f9fb;--card:#fff;--ok:#0a8f5b}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+body{font:17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--navy);display:flex;min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.08;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.hide{display:none!important}
+.sidebar,.sidebar *{font-family:'Inter',sans-serif}
+  /* ─── SIDEBAR ─────────────────────────────────────────── */
+  .sidebar { width:var(--sidebar); background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
+  .sidebar-logo { padding:22px 18px 18px; border-bottom:1px solid rgba(255,255,255,0.1); }
+  .sidebar-logo img { width:100%; max-width:190px; height:auto; max-height:88px; display:block; object-fit:contain; }
+  .sidebar-nav { flex:1; padding:12px 0; }
+  .nav-section { padding:16px 20px 6px; font-size:9px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:2px; text-transform:uppercase; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 20px; color:rgba(255,255,255,0.55); font-size:13px; font-weight:500; text-decoration:none; transition:all .15s; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.9); }
+  .nav-item.active { background:rgba(198,158,99,0.15); color:var(--gold); border-right:3px solid var(--gold); }
+  .nav-item.dim { opacity:0.3; pointer-events:none; }
+  .nav-item .icon { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
+  .sidebar-user { padding:14px 16px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+  .user-avatar { width:32px; height:32px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--navy); flex-shrink:0; }
+  .user-info { flex:1; min-width:0; }
+  .user-name { font-size:12px; font-weight:600; color:rgba(255,255,255,0.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-role { font-size:10px; color:var(--gold2); text-transform:uppercase; letter-spacing:1px; }
+  .btn-logout { background:none; border:none; color:rgba(255,255,255,0.3); cursor:pointer; font-size:15px; padding:4px; transition:color .15s; }
+  .btn-logout:hover { color:rgba(255,255,255,0.8); }
+
+  /* ─── MAIN ────────────────────────────────────────────── */
+  .main { margin-left:var(--sidebar); flex:1; }
+
+
+  .main { margin-left:var(--sidebar); flex:1; }
+  body.present .sidebar, body.present .tabs, body.present .ft-mobile-bar, body.present .ft-menu-btn{display:none!important}
+  body.present .main{margin-left:0!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="/logo-dark-bg.png" alt="Fine Touch Decor & Design">
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <a class="nav-item" href="/dashboard"><span class="icon">📊</span>Dashboard</a>
+    <div class="nav-section">Captação</div>
+    <a class="nav-item" href="/app"><span class="icon">🎯</span>CRM / Leads</a>
+    <div class="nav-section">Venda</div>
+    <a class="nav-item" href="/quotes"><span class="icon">📋</span>Orçamentos</a>
+    <a class="nav-item" href="/proposals"><span class="icon">📄</span>Propostas</a><a class="nav-item" href="/proposal-bundles"><span class="icon">🧩</span>Propostas Combinadas</a>
+    <a class="nav-item dim"><span class="icon">📝</span><s style="opacity:.45">Contratos</s></a>
+    <a class="nav-item" href="/invoices"><span class="icon">🧾</span>Invoices</a>
+    <div class="nav-section">Execução</div>
+    <a class="nav-item" href="/projects"><span class="icon">🏗️</span>Obras</a>
+    <a class="nav-item" href="/agenda"><span class="icon">📅</span>Agenda</a>
+    <a class="nav-item" href="/purchases"><span class="icon">🛒</span>Compras</a>
+      <a class="nav-item" href="/capture"><span class="icon">📥</span>Envio de notas</a>
+    <div class="nav-section">Gestão</div>
+    <a class="nav-item" href="/financial"><span class="icon">💰</span>Financeiro</a>
+      <a class="nav-item" href="/financial2"><span class="icon">💹</span>Financeiro 2</a>
+      <a class="nav-item" href="/financial3"><span class="icon">📊</span>Financeiro 3</a>
+    <a class="nav-item" href="/reports"><span class="icon">📈</span>Relatórios</a>
+    <a class="nav-item" href="/analytics"><span class="icon">📐</span>Análise</a>
+    <a class="nav-item" href="/catalog"><span class="icon">🖼️</span>Catálogo Cliente</a>
+    <a class="nav-item" href="/services"><span class="icon">📚</span>Serviços</a>
+    <a class="nav-item" href="/marketing"><span class="icon">📣</span>Marketing</a>
+    <a class="nav-item" href="/tasks"><span class="icon">✅</span>Tarefas</a>
+      <a class="nav-item" href="/pendencias"><span class="icon">🧩</span>Pendências/Melhorias</a>
+    <div class="nav-section" style="margin:10px 16px 0;padding:14px 4px 6px;border-top:1px solid rgba(0,174,196,.4);color:#00aec4">Home Care</div>
+    <a class="nav-item" href="/homecare-quotes"><span class="icon">🪟</span>Cotações</a>
+    <a class="nav-item active" href="/homecare-proposals"><span class="icon">📄</span>Propostas</a>
+    <a class="nav-item" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
+    <a class="nav-item" href="/agenda?hc=1"><span class="icon">📅</span>Agenda</a>
+    <div class="nav-section">Admin</div>
+    <a class="nav-item" id="nav-users" href="/users" style="display:none"><span class="icon">👥</span>Usuários</a>
+  
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="user-avatar">?</div>
+    <div class="user-info">
+      <div class="user-name" id="user-name">...</div>
+      <div class="user-role" id="user-role">Usuário</div>
+    </div>
+    <button class="btn-logout" onclick="logout()" title="Sair">⏻</button>
+  </div>
+</aside>
+
+<div class="main">
+<style>
+.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);flex-wrap:wrap}
+.top h1{font-size:24px}
+.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:0;font-weight:800;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}
+.btn.aq{background:var(--aqua);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.wrap{padding:18px max(3vw,16px) 60px;max-width:1400px}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 16px}
+.bar2 input{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;flex:1;min-width:220px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{min-height:42px;padding:0 14px;border:0;background:#fff;font-weight:700;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.warn{background:#fff7dc;color:#5d4600;border-radius:12px;padding:12px 16px;font-weight:600;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:700px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stats span{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.stats b{display:block;font-size:28px;font-weight:800;margin-top:4px}
+.list{display:grid;gap:10px}
+.pr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+@media(max-width:800px){.pr{grid-template-columns:minmax(0,1fr)}}
+.pr b{font-size:17px;display:block}
+.pr small{color:var(--mute);display:block}
+.pr .val{font-weight:800;font-size:18px}
+.pr .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.st{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.st.open{background:#fff3d6;color:#8a5a00}.st.ok{background:#effaf4;color:#0a8f5b}.st.lost{background:#fdecec;color:#b42318}
+.empty{color:var(--mute);text-align:center;padding:30px;background:#fff;border:2px dashed var(--line);border-radius:16px}
+</style>
+<div class="top">
+  <div id="logoBox"></div>
+  <h1>Propostas</h1>
+  <div class="sp"><a class="btn aq" href="/homecare-quotes?new=1">+ Nova proposta</a></div>
+</div>
+<div class="wrap">
+  <div id="warn"></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar2">
+    <input id="q" type="search" placeholder="Buscar por cliente, contato, endereço…" aria-label="Buscar">
+    <div class="seg" id="fSt"><button type="button" data-f="open" aria-pressed="true">Em aberto</button><button type="button" data-f="ok">Aceitas</button><button type="button" data-f="all">Todas</button></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+</div>
+<script>
+const SUPABASE_URL = 'https://jpbpzlpvhdwgbmljqfyd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function init() {
+  const { data:{session} } = await db.auth.getSession();
+  if (!session) { window.location.href='/'; return; }
+  const { data:prof } = await db.from('user_profiles').select('status,role,full_name').eq('id',session.user.id).single();
+  if (!prof || (prof.status!=='approved' && prof.role!=='admin')) { window.location.href='/pending'; return; }
+  if (prof.role==='admin') { const u=document.getElementById('nav-users'); if(u) u.style.display='flex'; }
+  const name = prof.full_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Usuário';
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('user-role').textContent = prof.role==='admin'?'Administrador':'Usuário';
+}
+db.auth.onAuthStateChange((e,s)=>{ if(e==='SIGNED_OUT') window.location.href='/'; });
+async function logout() { await db.auth.signOut(); }
+init();
+</script>
+<script>
+{
+const LOGO=`<svg viewBox="0 0 1743 517" role="img" aria-label="Fine Touch Home Care" style="height:40px;width:auto;display:block"><defs><clipPath id="cc"><circle cx="254" cy="258" r="254"/></clipPath></defs><g clip-path="url(#cc)"><circle cx="254" cy="258" r="254" fill="#102a4b"/><g fill="#fff"><rect x="112" y="0" width="22" height="517"/><rect x="112" y="40" width="330" height="18"/><rect x="112" y="226" width="400" height="22"/><rect x="262" y="226" width="22" height="300"/><rect x="438" y="214" width="16" height="44"/></g></g><text x="580" y="300" font-family="Saira,sans-serif" font-weight="500" font-size="400" fill="#102a4b" textLength="842" lengthAdjust="spacingAndGlyphs">FINE</text><text x="580" y="512" font-family="Saira,sans-serif" font-weight="600" font-size="262" fill="#00aec4" textLength="842" lengthAdjust="spacingAndGlyphs">TOUCH</text><text x="1488" y="418" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="255" lengthAdjust="spacingAndGlyphs">HOME</text><text x="1488" y="502" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="210" lengthAdjust="spacingAndGlyphs">CARE</text></svg>`;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const m0=n=>n==null?"—":"$"+Math.round(+n).toLocaleString("en-US");
+const isMissing=e=>/PGRST20[45]|42P01|schema cache|does not exist/i.test(String((e&&(e.message||e.code))||""));
+const ST=r=>r.stage==="proposal"||r.stage==="lead"?"open":r.stage==="lost"?"lost":"ok";
+const LB={open:"Em aberto",ok:"Aceita",lost:"Perdida"};
+let rows=[],filt="open";
+async function load(){
+  const r=await db.from("homecare_clients").select("id,name,mode,kind,stage,contact_name,phone,address,plan_name,price_visit,price_month,one_time_price,extras_total,approved_by,approved_at,updated_at,created_at,quote").order("updated_at",{ascending:false});
+  if(r.error){$("warn").innerHTML=`<div class="warn">${esc(isMissing(r.error)?"O CRM da Home Care ainda não está no banco.":"Erro: "+r.error.message)}</div>`;rows=[];}
+  else rows=(r.data||[]).filter(x=>x.quote);
+  render();
+}
+function render(){
+  const open=rows.filter(r=>ST(r)==="open"),ok=rows.filter(r=>ST(r)==="ok");
+  $("stats").innerHTML=[["Em aberto",open.length],["Valor mensal em aberto",m0(open.reduce((a,r)=>a+(+r.price_month||0),0))],["Aceitas",ok.length]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  document.querySelectorAll("#fSt button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filt));
+  const q=$("q").value.trim().toLowerCase();
+  const list=rows.filter(r=>(filt==="all"||ST(r)===filt)&&(!q||[r.name,r.contact_name,r.phone,r.address,r.kind].join(" ").toLowerCase().includes(q)));
+  $("list").innerHTML=list.length?list.map(r=>{const st=ST(r),d=new Date(r.updated_at).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
+    return`<div class="pr"><div><b>${esc(r.name)}<span class="st ${st}">${LB[st]}</span></b><small>${r.mode==="res"?"Residencial":"Comercial"}${r.kind&&r.mode==="com"?" · "+esc(r.kind):""}${r.contact_name?" · "+esc(r.contact_name):""} · ${d}${st==="ok"&&r.approved_by?" · aceita por "+esc(r.approved_by):""}</small></div>
+    <div><div class="val">${m0(r.price_month)}/mês</div><small>${esc(r.plan_name||"")} · ${m0(r.price_visit)}/visita${+r.extras_total?" · extras "+m0(r.extras_total):""}</small></div>
+    <div class="ac"><a class="btn sm" href="/homecare-quotes?id=${r.id}&pdf=1">📄 PDF</a><a class="btn ghost sm" href="/homecare-quotes?id=${r.id}">Abrir</a><a class="btn ghost sm" href="/homecare-crm?id=${r.id}">CRM</a>${st==="open"?`<button type="button" class="btn ghost sm" data-lost="${r.id}">Perdida</button>`:""}</div></div>`;}).join(""):`<div class="empty">${filt==="open"?"Nenhuma proposta em aberto. Elas aparecem aqui quando você gera o PDF em Cotações.":"Nada por aqui ainda."}</div>`;
+}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){filt=b.dataset.f;render();return;}
+  if(b.dataset.lost){b.disabled=true;const r=await db.from("homecare_clients").update({stage:"lost"}).eq("id",b.dataset.lost);if(r.error){b.disabled=false;$("warn").innerHTML=`<div class="warn">${esc(r.error.message)}</div>`;return;}load();}
+});
+$("q").addEventListener("input",render);
+$("logoBox").innerHTML=LOGO;
+window.hcPropStart=()=>{if(typeof db!=="undefined"&&db&&db.from)load();else render();};
+}
+
+window.hcPropStart();
+</script>
+</body>
+</html>
