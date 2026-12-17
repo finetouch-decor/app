@@ -149,7 +149,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
   <div class="stats" id="stats"></div>
   <div class="bar2">
     <input id="q" type="search" placeholder="Buscar por cliente, contato, endereço…" aria-label="Buscar">
-    <div class="seg" id="fSt"><button type="button" data-f="open" aria-pressed="true">Em aberto</button><button type="button" data-f="ok">Aceitas</button><button type="button" data-f="all">Todas</button></div>
+    <div class="seg" id="fSt"><button type="button" data-f="ok" aria-pressed="true">Aceitas</button><button type="button" data-f="open">Em aberto</button><button type="button" data-f="all">Todas</button></div>
   </div>
   <div class="list" id="list"></div>
 </div>
@@ -182,7 +182,7 @@ const m0=n=>n==null?"—":"$"+Math.round(+n).toLocaleString("en-US");
 const isMissing=e=>/PGRST20[45]|42P01|schema cache|does not exist/i.test(String((e&&(e.message||e.code))||""));
 const ST=r=>r.stage==="proposal"||r.stage==="lead"?"open":r.stage==="lost"?"lost":"ok";
 const LB={open:"Em aberto",ok:"Aceita",lost:"Perdida"};
-let rows=[],filt="open";
+let rows=[],filt="ok"; // abre sempre nas Aceitas (pedido do Fabinho)
 async function load(){
   const r=await db.from("homecare_clients").select("id,name,mode,kind,stage,contact_name,phone,address,plan_name,price_visit,price_month,one_time_price,extras_total,approved_by,approved_at,updated_at,created_at,quote").order("updated_at",{ascending:false});
   if(r.error){$("warn").innerHTML=`<div class="warn">${esc(isMissing(r.error)?"O CRM da Home Care ainda não está no banco.":"Erro: "+r.error.message)}</div>`;rows=[];}
