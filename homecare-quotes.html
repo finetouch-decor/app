@@ -185,6 +185,58 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .photo .pv{width:160px;height:120px;border-radius:12px;border:2px dashed var(--line);background:#f8fbfc center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center}
 .camBtn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
 .camBtn input{display:none}
+/* ---- PDF da proposta ---- */
+#pdfOv{position:fixed;inset:0;z-index:300;background:#5b6b7c;overflow:auto;display:none}
+#pdfOv.open{display:block}
+.pdfBar{position:sticky;top:0;z-index:2;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.pdfBar b{font-size:16px}
+.pdfBar .r{display:flex;gap:8px}
+.pdfBar button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font-weight:800;cursor:pointer}
+.pdfBar .go{background:var(--aqua);color:var(--navy)}.pdfBar .cl{background:rgba(255,255,255,.12);color:#fff}
+.doc{width:8.5in;min-height:11in;margin:20px auto;background:#fff;color:#102a4b;font:13px/1.42 "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);position:relative;padding:0 0 .6in}
+.doc .band{height:12px;background:linear-gradient(90deg,#102a4b 0 70%,#00aec4 70%)}
+.doc .hd{display:flex;justify-content:space-between;align-items:flex-start;padding:.32in .55in .1in}
+.doc .hd .lg svg,.doc .hd .lg img{height:50px;width:auto}
+.doc .hd .tt{text-align:right}
+.doc .hd .tt b{display:block;font-size:30px;letter-spacing:.06em;color:#102a4b;line-height:1}
+.doc .hd .tt span{display:block;color:#475971;font-size:12.5px;margin-top:6px}
+.doc .sec{padding:0 .55in;margin-top:.15in}
+.doc h2{font-size:11.5px;letter-spacing:.08em;color:#00879a;margin:0 0 6px;text-transform:uppercase}
+.doc .to{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;background:#f3fafb;border-radius:12px;padding:10px 14px}
+.doc .to b{font-size:17px;display:block}
+.doc .to div{color:#334a60}
+.doc table{width:100%;border-collapse:collapse}
+.doc th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#475971;border-bottom:2px solid #102a4b;padding:4px 8px}
+.doc td{padding:4px 8px;border-bottom:1px solid #e3edf1}
+.doc td.n,.doc th.n{text-align:right}
+.doc .trow td{font-weight:800;border-bottom:0}
+.doc .pls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.doc .pl{border:2px solid #d9e8ee;border-radius:14px;padding:12px 12px 10px;position:relative;break-inside:avoid}
+.doc .pl.sel{border-color:#00aec4;background:#f1fcfd}
+.doc .pl .tg{position:absolute;top:-10px;right:10px;background:#00aec4;color:#102a4b;font-weight:800;font-size:10.5px;border-radius:999px;padding:2px 8px}
+.doc .pl .tg.you{background:#102a4b;color:#fff;right:auto;left:10px}
+.doc .pl .nm{font-weight:800;font-size:15px;margin-top:4px}
+.doc .pl .pv{font-size:25px;font-weight:800;line-height:1.05;margin-top:6px}
+.doc .pl .pv small{font-size:12px;color:#475971;font-weight:600}
+.doc .pl .mo{color:#475971;font-weight:600;font-size:12px}
+.doc .pl .sv{display:inline-block;margin:6px 0;background:#e6fafa;color:#006b7a;font-weight:800;border-radius:999px;padding:1px 8px;font-size:11.5px}
+.doc .pl ul{margin:4px 0 0;padding-left:15px;font-size:11.5px;color:#334a60;line-height:1.35}
+.doc .pl li{margin:2px 0}
+.doc .one{margin-top:8px;color:#475971;font-size:12.5px}
+.doc .terms{font-size:12px;color:#475971}
+.doc .sign{display:grid;grid-template-columns:1.5fr 1.2fr .8fr;gap:22px;margin-top:30px}
+.doc .sign div{border-top:1.5px solid #102a4b;padding-top:6px;font-size:12px;color:#475971}
+.doc .acc{background:#effaf4;border:2px solid #0a8f5b;color:#0a6b46;border-radius:12px;padding:10px 14px;font-weight:700}
+.doc .ft{position:absolute;left:0;right:0;bottom:0;padding:.14in .55in;border-top:4px solid #00aec4;display:flex;justify-content:space-between;gap:16px;font-size:11.5px;color:#475971}
+@media print{
+  @page{size:letter;margin:0}
+  body.pdfmode{background:#fff!important;display:block!important}
+  body.pdfmode>*:not(#pdfOv){display:none!important}
+  body.pdfmode #pdfOv{position:static;display:block;background:#fff;overflow:visible}
+  body.pdfmode .pdfBar{display:none!important}
+  body.pdfmode .doc{margin:0;box-shadow:none;width:auto;min-height:11in}
+  .doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .f label,.h p{margin:0}
 .it small,.tot span{display:block}
 </style>
@@ -417,7 +469,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <section id="v_prop" class="hide">
   <div class="ph">
     <div class="lang" role="group" aria-label="Idioma da proposta"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pt">PT</button></div>
-    <div class="row" style="gap:10px"><span id="pDate" style="color:var(--mute);font-weight:600"></span><button type="button" class="chip" id="presentBtn">⛶ Tela cheia</button></div>
+    <div class="row" style="gap:10px"><span id="pDate" style="color:var(--mute);font-weight:600"></span><button type="button" class="chip" id="pdfBtn">📄 PDF para o cliente</button><button type="button" class="chip" id="presentBtn">⛶ Tela cheia</button></div>
   </div>
   <div class="hero">
     <div>
@@ -492,6 +544,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
     <div class="sec"><h3 id="cfgDT">Planos</h3><div class="cfg" id="cfgD"></div></div>
     <div class="sec"><h3>Benefícios de cada plano (uma linha por benefício)</h3><div class="bens" id="cfgB"></div></div>
     <div class="sec"><h3>Condições do contrato</h3><div class="g2"><div class="f"><label for="t_en">Inglês</label><textarea id="t_en"></textarea></div><div class="f"><label for="t_pt">Português</label><textarea id="t_pt"></textarea></div></div></div>
+    <div class="sec"><h3>Rodapé do PDF</h3><p style="margin:0 0 10px;color:var(--mute)">Contato da Home Care que aparece no pé do PDF (telefone, e-mail, site). Vale para residencial e comercial.</p><div class="f"><label for="pdfFoot">Texto do rodapé</label><input id="pdfFoot" placeholder="Ex.: (407) 000-0000 · contato@… · finetouchhomecare.com"></div></div>
     <div class="sec"><h3>Logo</h3><p style="margin:0 0 10px;color:var(--mute)">A logo mostrada é uma recriação. Para usar o arquivo original, escolha o PNG da logo aqui.</p><div class="row"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button class="btn ghost" id="logoReset" type="button">Usar a recriação</button></div></div>
     <div class="sec row" style="justify-content:space-between"><button class="btn ghost" id="newProp" type="button">Nova proposta (limpar cliente e serviços)</button><button class="btn" data-go="meas" type="button">Voltar aos serviços</button></div>
   </div>
@@ -500,6 +553,10 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 
 </div>
 
+<div id="pdfOv" role="dialog" aria-modal="true" aria-label="PDF da proposta">
+  <div class="pdfBar"><b>PDF da proposta · tamanho Carta (EUA)</b><div class="r"><button type="button" class="go" id="pdfPrint">⬇ Salvar PDF</button><button type="button" class="cl" id="pdfClose">✕ Fechar</button></div></div>
+  <div class="doc" id="pdfDoc"></div>
+</div>
 <script>
 const SUPABASE_URL = 'https://jpbpzlpvhdwgbmljqfyd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
@@ -675,7 +732,7 @@ function renderCfg(){
   const inp=a=>a.map(p=>`<div class="f"><label for="c_${p[0]}">${p[1]}</label><input id="c_${p[0]}" type="number" step="any" inputmode="decimal" value="${C[p[0]]}"></div>`).join("");
   $("cfgP").innerHTML=inp(F.P);$("cfgX").innerHTML=inp(F.X);$("cfgD").innerHTML=inp(F.D);
   $("cfgB").innerHTML=F.B.map(p=>`<div><b>${p[1]}</b><div class="f" style="margin-top:6px"><label for="b_${p[0]}_en">Inglês</label><textarea id="b_${p[0]}_en">${esc(C.ben[p[0]].en)}</textarea></div><div class="f" style="margin-top:6px"><label for="b_${p[0]}_pt">Português</label><textarea id="b_${p[0]}_pt">${esc(C.ben[p[0]].pt)}</textarea></div></div>`).join("");
-  $("t_en").value=C.terms.en;$("t_pt").value=C.terms.pt;
+  $("t_en").value=C.terms.en;$("t_pt").value=C.terms.pt;$("pdfFoot").value=S.pdfFoot||"";
 }
 /* ---- CRM da Home Care (FT-018) ---- */
 let pendingPhoto=null;
@@ -755,6 +812,38 @@ async function saveCrm(){
   }catch(e){say("Erro: "+(e.message||e));}
   finally{btn.disabled=false;}
 }
+/* ---- PDF para o cliente ---- */
+const TYP_EN={window:"Window",door:"Glass door",store:"Storefront panel",transom:"Transom"};
+const PL_={en:{prop:"PROPOSAL",to:"Prepared for",svc:"Scope of service",glass:"Glass",size:"Size (in)",qty:"Qty",sides:"Sides",area:"Area (sq ft)",total:"Total",out:"Outside",both:"Inside & outside",plans:"Choose your plan",rec:"Recommended",you:"Selected",pv:"/ visit",pm:"/ month",py:"per year",save:p=>`Save ${p}% vs. one-time`,one:v=>`One-time cleaning, no plan: ${v} per visit.`,ex:"Extra services (first visit, one time)",terms:"Terms",sign:"Client signature",date:"Date",name:"Printed name",acc:(n,d)=>`Accepted by ${n} on ${d}.`,win:"Standard windows",up:"on 2nd floor or higher",big:"Picture windows",sl:"Sliding glass doors",fr:"French / grid windows",every:"Every visit",scr:"screen cleaning",trk:"tracks & sills",coat:"protective glass coating",hw:"hard water stain removal",item:"Item",price:"Price"},
+ pt:{prop:"PROPOSTA",to:"Preparada para",svc:"Escopo do serviço",glass:"Vidro",size:"Medida (pol)",qty:"Qtd.",sides:"Lados",area:"Área (pés²)",total:"Total",out:"Por fora",both:"Dentro e fora",plans:"Escolha seu plano",rec:"Recomendado",you:"Escolhido",pv:"/ visita",pm:"/ mês",py:"por ano",save:p=>`Economia de ${p}% sobre o avulso`,one:v=>`Limpeza avulsa, sem plano: ${v} por visita.`,ex:"Serviços extras (na 1ª visita, uma vez)",terms:"Condições",sign:"Assinatura do cliente",date:"Data",name:"Nome legível",acc:(n,d)=>`Aceita por ${n} em ${d}.`,win:"Janelas comuns",up:"no 2º andar ou acima",big:"Janelas grandes",sl:"Portas de vidro de correr",fr:"Janelas com grade (francesas)",every:"Em toda visita",scr:"limpeza das telas",trk:"trilhos e parapeitos",coat:"proteção do vidro (coating)",hw:"remoção de manchas de água dura",item:"Item",price:"Valor"}};
+function pdfHtml(){
+  const c=calc(),T=L[S.lang],P=PL_[S.lang],en=S.lang==="en",com=S.mode==="com",best=BEST[S.mode],sel=c.plans.find(p=>p.id===S.plan[S.mode])||c.plans[1];
+  const loc=en?"en-US":"pt-BR",today=new Date().toLocaleDateString(loc,{month:"long",day:"numeric",year:"numeric"});
+  const logo=S.logo?`<img src="${S.logo}" alt="Fine Touch Home Care">`:LOGO;
+  const who=[S.owner&&esc(S.owner)+(S.role&&com?" · "+esc(S.role):""),esc(S.phone),esc(S.email)].filter(Boolean).join("<br>");
+  let scope="";
+  if(com){let sq=0;const rows=S.items.map(i=>{const a=i.w*i.h/144*i.q;sq+=a;return`<tr><td>${esc(en?TYP_EN[i.t]:TYP[i.t][0])}${i.a==="high"?(en?" (high)":" (alto)"):""}</td><td>${i.w} × ${i.h}</td><td class="n">${i.q}</td><td>${i.s==="both"?P.both:P.out}</td><td class="n">${a.toFixed(1)}</td></tr>`;}).join("");
+    scope=`<table><thead><tr><th>${P.glass}</th><th>${P.size}</th><th class="n">${P.qty}</th><th>${P.sides}</th><th class="n">${P.area}</th></tr></thead><tbody>${rows}<tr class="trow"><td>${P.total}</td><td></td><td class="n">${c.g[0]}</td><td></td><td class="n">${Math.round(sq)}</td></tr></tbody></table>`;}
+  else{const r=S.r,ev=[r.screens&&P.scr,r.tracks&&P.trk,r.coat&&P.coat,r.hard&&P.hw].filter(Boolean);
+    const rows=[[P.win,`${r.win}${r.win2?` (${r.win2} ${P.up})`:""}`],r.big&&[P.big,r.big],r.slide&&[P.sl,r.slide],r.french&&[P.fr,r.french],[P.sides,r.side==="both"?P.both:P.out],ev.length&&[P.every,ev.join(", ")]].filter(Boolean);
+    scope=`<table><tbody>${rows.map(x=>`<tr><td>${x[0]}</td><td class="n" style="font-weight:700">${x[1]}</td></tr>`).join("")}</tbody></table>`;}
+  const plans=c.plans.map(p=>{const ben=(S.C[S.mode].ben[p.id][S.lang]||"").split("\n").filter(x=>x.trim());
+    return`<div class="pl${p.id===sel.id?" sel":""}">${p.id===sel.id?`<span class="tg you">${P.you}</span>`:""}${p.id===best?`<span class="tg">${P.rec}</span>`:""}<div class="nm">${p[S.lang]}</div><div class="pv">${m0(p.v)} <small>${P.pv}</small></div><div class="mo">${m0(p.mo)} ${P.pm} · ${m0(p.yr)} ${P.py}</div>${p.save?`<span class="sv">${P.save(p.save)}</span>`:""}<ul>${ben.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`;}).join("");
+  const ex=c.ex.length?`<div class="sec"><h2>${P.ex}</h2><table><thead><tr><th>${P.item}</th><th class="n">${P.price}</th></tr></thead><tbody>${c.ex.map(x=>`<tr><td>${esc(en?x[1]:x[0])}</td><td class="n">${m0(x[2])}</td></tr>`).join("")}<tr class="trow"><td>${P.total}</td><td class="n">${m0(c.ex.reduce((a,x)=>a+x[2],0))}</td></tr></tbody></table></div>`:"";
+  const acc=S.accepted&&S.signed?`<div class="acc">${esc(P.acc(S.signed,today))}</div>`:`<div class="sign"><div>${P.sign}</div><div>${P.name}</div><div>${P.date}</div></div>`;
+  return`<div class="band"></div><div class="hd"><div class="lg">${logo}</div><div class="tt"><b>${P.prop}</b><span>${esc(com?T.tCom:T.tRes)}</span><span>${today}</span></div></div>
+  <div class="sec"><h2>${P.to}</h2><div class="to"><div><b>${esc(S.biz||(com?"—":""))}</b>${esc(S.addr)}</div><div>${who}</div></div></div>
+  <div class="sec"><h2>${P.svc}</h2>${scope}</div>
+  <div class="sec"><h2>${P.plans}</h2><div class="pls">${plans}</div><div class="one">${P.one(m0(c.one))}</div></div>
+  ${ex}
+  <div class="sec"><h2>${P.terms}</h2><div class="terms">${esc(S.C[S.mode].terms[S.lang])}</div>${acc}</div>
+  <div class="ft"><span>Fine Touch Home Care</span><span>${esc(S.pdfFoot||"")}</span></div>`;
+}
+let titleBefore=document.title;
+function openPdf(){$("pdfDoc").innerHTML=pdfHtml();$("pdfOv").classList.add("open");document.body.classList.add("pdfmode");}
+function closePdf(){$("pdfOv").classList.remove("open");document.body.classList.remove("pdfmode");}
+function printPdf(){titleBefore=document.title;const nm=(S.biz||S.owner||"Cliente").replace(/[^\p{L}\p{N} ._-]/gu,"").trim();document.title=`${nm} - Home Care Proposal`;window.print();}
+addEventListener("afterprint",()=>{document.title=titleBefore;});
 function summary(){const c=calc(),sel=c.plans.find(p=>p.id===S.plan[S.mode]),com=S.mode==="com";
   const lines=[`PROPOSTA ACEITA — Fine Touch Home Care (${com?"Comercial":"Residencial"})`,`Cliente: ${S.biz}${com?" ("+S.kind+")":""}`,`Contato: ${S.owner}${S.role&&com?" — "+S.role:""} · ${S.phone} · ${S.email}`,`Endereço: ${S.addr}`,`Aprovado por: ${S.signed} em ${new Date().toLocaleDateString("pt-BR")}`,`Plano: ${sel.pt} · ${m0(sel.v)}/visita · ${m0(sel.mo)}/mês · ${m0(sel.yr)}/ano`,`Avulso de referência: ${m0(c.one)}`];
   if(com){lines.push(`Vidros: ${c.g[0]} peças, ${c.g[1]} pés²`,...S.items.map(i=>`- ${i.q}× ${TYP[i.t][0]} ${i.w}×${i.h} in, ${i.s==="both"?"dentro e fora":"só fora"}${i.a==="high"?", escada/haste":""}`));}
@@ -786,12 +875,16 @@ document.addEventListener("click",e=>{
   if(b.id==="logoReset"){S.logo="";renderLogo();save();return;}
   if(b.dataset.day){const d=b.dataset.day,a=S.crm.days;S.crm.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);renderCrm();save();return;}
   if(b.id==="k_save"){saveCrm();return;}
+  if(b.id==="pdfBtn"){openPdf();return;}
+  if(b.id==="pdfPrint"){printPdf();return;}
+  if(b.id==="pdfClose"){closePdf();return;}
   if(b.id==="newProp"){pendingPhoto=null;const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab};S={...blank(),...keep};renderSite();go("site");return;}
 });
 document.addEventListener("input",e=>{
   const t=e.target,id=t.id;
   if(["biz","owner","role","phone","email","addr","notes"].includes(id)){S[id]=t.value;save();return;}
   if(id==="signName"){S.signed=t.value;save();return;}
+  if(id==="pdfFoot"){S.pdfFoot=t.value;save();return;}
   const KMAP={k_biz:"biz",k_owner:"owner",k_phone:"phone",k_email:"email",k_addr:"addr"};
   if(KMAP[id]){S[KMAP[id]]=t.value;save();return;}
   const CMAP={k_tfrom:"tfrom",k_tto:"tto",k_access:"access",k_date:"date",k_time:"time",k_dur:"dur"};
