@@ -29,7 +29,7 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 ## Tarefas ativas
 
 ### FT-017 — Home Care: secao no menu e tela de Cotacoes (proposta comercial no iPad)
-Status: AGUARDANDO merge (PR aberto pelo Claude)
+Status: CONCLUIDO (PR #8 mergeado e no ar em 2026-12-16; fase 1 sem banco)
 Prioridade: MEDIA
 Responsável: Claude
 Solicitado por: Fabinho
