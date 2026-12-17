@@ -1,7 +1,7 @@
 # Fine Touch Decor & Design — Infraestrutura Técnica
 
 > Documento de referência único. Leia isto ANTES de procurar qualquer coisa do zero em outra sessão.
-> Última atualização: 2026-12-15 (leitura de nota em api/receipt-capture.js; bot de mensagens saiu do codigo).
+> Última atualização: 2026-12-17 (Fine Touch Home Care: cotações, CRM e limpezas na Agenda — FT-018).
 
 > **REGRA PERMANENTE (não é opcional):** este arquivo é a fonte de verdade sobre tudo que existe nesse sistema — não uma conversa de chat, que se perde entre sessões. Toda vez que algo novo for criado, configurado, mudado ou abandonado (tabela, bucket, bot, integração, token, pasta, scheduled task, decisão importante), atualize este arquivo NO MESMO commit/entrega, antes de considerar a tarefa concluída. Se uma sessão futura (de qualquer chat) precisar entender o sistema, o primeiro passo é clonar `finetouch-decor/app` e ler este arquivo — nunca vasculhar tudo de novo do zero.
 
@@ -29,11 +29,19 @@ Tabelas principais: `proposals` (+ `images` jsonb — galeria de imagens na prop
 
 **`api_secrets`**: hoje só tem `meta_system_user_token` (token permanente do Meta/Instagram — ver seção Meta abaixo).
 
-**Storage buckets**: `proposal-images` (público, imagens da galeria de propostas), `obra-photos` (fotos de obra antigas, path `{id}/{timestamp}.jpg`), `purchase-receipts` (privado, comprovantes da tela Envio de notas, path `web/{hash}.{ext}`).
+**Storage buckets**: `homecare-photos` (privado, foto da fachada dos clientes da Home Care, path `{client_id}/facade-{timestamp}.jpg`, só equipe aprovada, leitura por URL assinada — FT-018), `proposal-images` (público, imagens da galeria de propostas), `obra-photos` (fotos de obra antigas, path `{id}/{timestamp}.jpg`), `purchase-receipts` (privado, comprovantes da tela Envio de notas, path `web/{hash}.{ext}`).
 
 **Edge Functions** (Supabase, deploy via MCP): `publish-social` — publica no Instagram/Facebook via API da Meta, chamado pela scheduled task diária. `assign-obra-photo` — vincula uma foto (URL do bucket `obra-photos`) a uma obra em `catalog_portfolio.image_urls` (cria a linha se não existir). `list-unassigned-photos` — lista fotos do bucket `obra-photos` que ainda não estão em nenhum `catalog_portfolio.image_urls`.
 
 **Página `/sort-photos`** (`sort-photos.html`): tela de triagem manual das fotos de obra já guardadas — carrega as pendentes via `list-unassigned-photos`, dono escolhe a obra de cada uma (ou marca "tem meu rosto" pra ignorar/nunca usar em marketing), salva via `assign-obra-photo`. Existe porque artifacts/widgets do Claude rodam num sandbox com CSP restrito a poucos CDNs e não conseguem carregar imagens do Supabase Storage — uma página real no ERP não tem essa limitação. O envio novo de fotos por esse caminho parou em 2026-12-15; a tela continua servindo o que já está no bucket.
+
+## Fine Touch Home Care no ERP (FT-017/FT-018)
+
+Marca separada da Fine Touch Decor (limpeza de janelas com plano recorrente; site próprio finetouchhomecare.com no Lovable). No ERP fica na seção **Home Care** do menu lateral:
+- **`/homecare-quotes`** (`homecare-quotes.html`): proposta no iPad, residencial (contagem de janelas) ou comercial (vidros medidos em polegadas). Planos: comercial Semanal/Quinzenal/Mensal (Mensal = preço cheio; Quinzenal = maior desconto); residencial Semestral/Trimestral/Mensal com os descontos do site. Preços editáveis na aba Preços (salvos no aparelho, localStorage `fthc_field_v2`). No aceite cria o card no CRM e abre o painel para foto da fachada, dias/horário, acesso e 1ª limpeza.
+- **`/homecare-crm`** (`homecare-crm.html`): CRM da Home Care (quadro por etapa, lista, ficha com visitas).
+- **Tabelas**: `homecare_clients` (card do cliente + proposta aceita em `quote` jsonb) e `homecare_visits` (limpezas). SQL em `db/ft018-homecare-crm.sql`. RLS só equipe aprovada.
+- **Agenda**: as limpezas aparecem em `/agenda` (aqua) e vão para o Google Calendar pela mesma conexão e agenda das obras, via `POST /api/marketing-sync?task=calendar-hc-push|calendar-hc-remove` (`lib/calendar-sync.js`).
 
 ## Envio de notas (`/capture` → `api/receipt-capture.js`)
 

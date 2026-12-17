@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
+<meta name="theme-color" content="#102A4B">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
+<title>Fine Touch — Home Care · CRM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Saira:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102a4b;--gold:#C69E63;--gold2:#C7B090;--sidebar:240px;--aqua:#00aec4;--mist:#e6fafa;--line:#d9e8ee;--mute:#475971;--bg:#f4f9fb;--card:#fff;--ok:#0a8f5b}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+body{font:17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--navy);display:flex;min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.08;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.hide{display:none!important}
+.sidebar,.sidebar *{font-family:'Inter',sans-serif}
+  /* ─── SIDEBAR ─────────────────────────────────────────── */
+  .sidebar { width:var(--sidebar); background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
+  .sidebar-logo { padding:22px 18px 18px; border-bottom:1px solid rgba(255,255,255,0.1); }
+  .sidebar-logo img { width:100%; max-width:190px; height:auto; max-height:88px; display:block; object-fit:contain; }
+  .sidebar-nav { flex:1; padding:12px 0; }
+  .nav-section { padding:16px 20px 6px; font-size:9px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:2px; text-transform:uppercase; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 20px; color:rgba(255,255,255,0.55); font-size:13px; font-weight:500; text-decoration:none; transition:all .15s; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.9); }
+  .nav-item.active { background:rgba(198,158,99,0.15); color:var(--gold); border-right:3px solid var(--gold); }
+  .nav-item.dim { opacity:0.3; pointer-events:none; }
+  .nav-item .icon { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
+  .sidebar-user { padding:14px 16px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+  .user-avatar { width:32px; height:32px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--navy); flex-shrink:0; }
+  .user-info { flex:1; min-width:0; }
+  .user-name { font-size:12px; font-weight:600; color:rgba(255,255,255,0.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-role { font-size:10px; color:var(--gold2); text-transform:uppercase; letter-spacing:1px; }
+  .btn-logout { background:none; border:none; color:rgba(255,255,255,0.3); cursor:pointer; font-size:15px; padding:4px; transition:color .15s; }
+  .btn-logout:hover { color:rgba(255,255,255,0.8); }
+
+  /* ─── MAIN ────────────────────────────────────────────── */
+  .main { margin-left:var(--sidebar); flex:1; }
+
+
+  .main { margin-left:var(--sidebar); flex:1; }
+  body.present .sidebar, body.present .tabs, body.present .ft-mobile-bar, body.present .ft-menu-btn{display:none!important}
+  body.present .main{margin-left:0!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="/logo-dark-bg.png" alt="Fine Touch Decor & Design">
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <a class="nav-item" href="/dashboard"><span class="icon">📊</span>Dashboard</a>
+    <div class="nav-section">Captação</div>
+    <a class="nav-item" href="/app"><span class="icon">🎯</span>CRM / Leads</a>
+    <div class="nav-section">Venda</div>
+    <a class="nav-item" href="/quotes"><span class="icon">📋</span>Orçamentos</a>
+    <a class="nav-item" href="/proposals"><span class="icon">📄</span>Propostas</a><a class="nav-item" href="/proposal-bundles"><span class="icon">🧩</span>Propostas Combinadas</a>
+    <a class="nav-item dim"><span class="icon">📝</span><s style="opacity:.45">Contratos</s></a>
+    <a class="nav-item" href="/invoices"><span class="icon">🧾</span>Invoices</a>
+    <div class="nav-section">Execução</div>
+    <a class="nav-item" href="/projects"><span class="icon">🏗️</span>Obras</a>
+    <a class="nav-item" href="/agenda"><span class="icon">📅</span>Agenda</a>
+    <a class="nav-item" href="/purchases"><span class="icon">🛒</span>Compras</a>
+      <a class="nav-item" href="/capture"><span class="icon">📥</span>Envio de notas</a>
+    <div class="nav-section">Gestão</div>
+    <a class="nav-item" href="/financial"><span class="icon">💰</span>Financeiro</a>
+      <a class="nav-item" href="/financial2"><span class="icon">💹</span>Financeiro 2</a>
+      <a class="nav-item" href="/financial3"><span class="icon">📊</span>Financeiro 3</a>
+    <a class="nav-item" href="/reports"><span class="icon">📈</span>Relatórios</a>
+    <a class="nav-item" href="/analytics"><span class="icon">📐</span>Análise</a>
+    <a class="nav-item" href="/catalog"><span class="icon">🖼️</span>Catálogo Cliente</a>
+    <a class="nav-item" href="/services"><span class="icon">📚</span>Serviços</a>
+    <a class="nav-item" href="/marketing"><span class="icon">📣</span>Marketing</a>
+    <a class="nav-item" href="/tasks"><span class="icon">✅</span>Tarefas</a>
+      <a class="nav-item" href="/pendencias"><span class="icon">🧩</span>Pendências/Melhorias</a>
+    <div class="nav-section" style="margin:10px 16px 0;padding:14px 4px 6px;border-top:1px solid rgba(0,174,196,.4);color:#00aec4">Home Care</div>
+    <a class="nav-item" href="/homecare-quotes"><span class="icon">🪟</span>Cotações</a>
+    <a class="nav-item active" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
+    <div class="nav-section">Admin</div>
+    <a class="nav-item" id="nav-users" href="/users" style="display:none"><span class="icon">👥</span>Usuários</a>
+  
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="user-avatar">?</div>
+    <div class="user-info">
+      <div class="user-name" id="user-name">...</div>
+      <div class="user-role" id="user-role">Usuário</div>
+    </div>
+    <button class="btn-logout" onclick="logout()" title="Sair">⏻</button>
+  </div>
+</aside>
+
+<div class="main">
+<style>
+.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);flex-wrap:wrap}
+.top h1{font-size:24px}
+.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:0;font-weight:800;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}
+.btn.aq{background:var(--aqua);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn.red{background:#fff;color:#b42318;border:2px solid #f3c7c3}
+.btn:disabled{opacity:.5}
+.wrap{padding:18px max(3vw,16px) 60px;max-width:1500px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stats span{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.stats b{display:block;font-size:30px;font-weight:800;line-height:1.1;margin-top:4px}
+.stats b.aq{color:#00879a}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.bar2 input{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;flex:1;min-width:220px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{min-height:42px;padding:0 14px;border:0;background:#fff;font-weight:700;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.warn{background:#fff7dc;color:#5d4600;border-radius:12px;padding:12px 16px;font-weight:600;margin-bottom:14px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:#eaf3f6;border-radius:16px;padding:10px;min-height:200px}
+.col h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px}
+.col h3 small{background:#fff;border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mute)}
+.col h3 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.cc{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer;display:grid;gap:6px}
+.cc .ph{height:96px;border-radius:10px;background:#dfeef3 center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.cc b{font-size:16px}
+.cc .tg{display:flex;gap:6px;flex-wrap:wrap}
+.cc .tg span,.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--mist);color:#006b7a}
+.cc .mo{font-weight:800}
+.cc .nx{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:16px 6px}
+table.lst{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.lst th,.lst td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:15px}
+.lst th{font-size:13px;color:var(--mute);background:#f6fafb}
+.lst tr{cursor:pointer}
+</style>
+<div class="top">
+  <div id="logoBox"></div>
+  <h1>CRM</h1>
+  <div class="sp"><a class="btn ghost" href="/homecare-quotes">Nova cotação</a><button class="btn aq" id="newBtn" type="button">+ Novo cliente</button></div>
+</div>
+<div class="wrap">
+  <div id="warn"></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar2">
+    <input id="q" type="search" placeholder="Buscar por nome, contato, telefone, endereço…" aria-label="Buscar">
+    <div class="seg" id="fMode"><button type="button" data-f="all" aria-pressed="true">Todos</button><button type="button" data-f="res">Residencial</button><button type="button" data-f="com">Comercial</button></div>
+    <div class="seg" id="fView"><button type="button" data-v="board" aria-pressed="true">Quadro</button><button type="button" data-v="list">Lista</button></div>
+  </div>
+  <div id="board"></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(16,42,75,.45);z-index:200;display:none}
+.ov.open{display:block}
+.drw{position:absolute;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);overflow-y:auto;box-shadow:-20px 0 60px -30px rgba(0,0,0,.5)}
+.dh{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;gap:10px;align-items:center;z-index:2}
+.dh h2{font-size:22px;flex:1}
+.dh select{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;font-weight:700;background:#fff}
+.db{padding:18px;display:grid;gap:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:17px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;gap:5px}.full{grid-column:1/-1}
+.f label{font-weight:700;font-size:14px}
+.f input,.f select,.f textarea{min-height:46px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;width:100%}
+.f textarea{min-height:80px;resize:vertical}
+.bigph{height:220px;border-radius:14px;background:#dfeef3 center/cover no-repeat;display:grid;place-items:center;color:var(--mute);margin-bottom:10px}
+.camBtn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
+.camBtn input{display:none}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days button{min-width:52px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.days button[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700}
+.vis{display:grid;gap:8px}
+.vi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.vi b{display:block}.vi small{color:var(--mute)}
+.vi .ac{display:flex;gap:6px;flex-wrap:wrap}
+.vi .ac button{min-height:40px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;font-size:14px}
+.sy{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.sy.ok{background:#effaf4;color:#0a8f5b}.sy.bad{background:#fdecec;color:#b42318}.sy.wait{background:#fff7dc;color:#5d4600}
+.msg{font-weight:700;margin-top:8px}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<div class="ov" id="ov">
+  <div class="drw" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="dh"><h2 id="dTitle">Cliente</h2><select id="dStage" aria-label="Etapa"></select><button class="btn ghost" id="dClose" type="button" aria-label="Fechar">✕</button></div>
+    <div class="db">
+      <div class="box"><h3>Fachada</h3><div class="bigph" id="dPh">Sem foto</div><label class="camBtn">📷 Trocar foto<input id="dPhoto" type="file" accept="image/*" capture="environment"></label></div>
+      <div class="box"><h3>Dados</h3>
+        <div class="g2">
+          <div class="f"><label for="d_name">Nome do cliente / local</label><input id="d_name"></div>
+          <div class="f"><label for="d_mode">Tipo</label><select id="d_mode"><option value="com">Comercial</option><option value="res">Residencial</option></select></div>
+          <div class="f"><label for="d_kind">Tipo de negócio</label><input id="d_kind"></div>
+          <div class="f"><label for="d_contact">Contato</label><input id="d_contact"></div>
+          <div class="f"><label for="d_role">Cargo</label><input id="d_role"></div>
+          <div class="f"><label for="d_phone">Telefone</label><input id="d_phone" type="tel"></div>
+          <div class="f"><label for="d_email">E-mail</label><input id="d_email" type="email"></div>
+          <div class="f full"><label for="d_addr">Endereço</label><input id="d_addr"></div>
+          <div class="f full"><label>Melhores dias</label><div class="days" id="d_days"></div></div>
+          <div class="f"><label for="d_tfrom">Melhor horário: das</label><input id="d_tfrom" type="time"></div>
+          <div class="f"><label for="d_tto">até</label><input id="d_tto" type="time"></div>
+          <div class="f full"><label for="d_access">Acesso e observações para a equipe</label><textarea id="d_access"></textarea></div>
+          <div class="f full"><label for="d_notes">Notas internas</label><textarea id="d_notes"></textarea></div>
+        </div>
+      </div>
+      <div class="box"><h3>Plano e proposta</h3><dl class="kv" id="dPlan"></dl></div>
+      <div class="box"><h3>Visitas na Agenda</h3>
+        <div class="vis" id="dVis"></div>
+        <div class="g2" style="margin-top:12px">
+          <div class="f"><label for="v_date">Data</label><input id="v_date" type="date"></div>
+          <div class="f"><label for="v_time">Hora</label><input id="v_time" type="time"></div>
+          <div class="f"><label for="v_dur">Duração</label><select id="v_dur"><option value="60">1 h</option><option value="90" selected>1 h 30</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option></select></div>
+          <div class="f"><label for="v_kind">Tipo</label><select id="v_kind"><option value="cleaning">Limpeza</option><option value="first">1ª limpeza</option><option value="visit">Visita</option></select></div>
+          <div class="f full"><label for="v_notes">Observação da visita</label><input id="v_notes"></div>
+        </div>
+        <div style="margin-top:10px"><button class="btn aq" id="v_add" type="button">Agendar visita</button></div>
+        <p class="msg" id="vMsg"></p>
+      </div>
+      <div class="foot"><button class="btn red" id="dDel" type="button">Excluir cliente</button><button class="btn" id="dSave" type="button">Salvar alterações</button></div>
+      <p class="msg" id="dMsg"></p>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+const SUPABASE_URL = 'https://jpbpzlpvhdwgbmljqfyd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function init() {
+  const { data:{session} } = await db.auth.getSession();
+  if (!session) { window.location.href='/'; return; }
+  const { data:prof } = await db.from('user_profiles').select('status,role,full_name').eq('id',session.user.id).single();
+  if (!prof || (prof.status!=='approved' && prof.role!=='admin')) { window.location.href='/pending'; return; }
+  if (prof.role==='admin') { const u=document.getElementById('nav-users'); if(u) u.style.display='flex'; }
+  const name = prof.full_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Usuário';
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('user-role').textContent = prof.role==='admin'?'Administrador':'Usuário';
+}
+db.auth.onAuthStateChange((e,s)=>{ if(e==='SIGNED_OUT') window.location.href='/'; });
+async function logout() { await db.auth.signOut(); }
+init();
+</script>
+<script>
+{
+const LOGO=`<svg viewBox="0 0 1743 517" role="img" aria-label="Fine Touch Home Care" style="height:40px;width:auto;display:block"><defs><clipPath id="cc"><circle cx="254" cy="258" r="254"/></clipPath></defs><g clip-path="url(#cc)"><circle cx="254" cy="258" r="254" fill="#102a4b"/><g fill="#fff"><rect x="112" y="0" width="22" height="517"/><rect x="112" y="40" width="330" height="18"/><rect x="112" y="226" width="400" height="22"/><rect x="262" y="226" width="22" height="300"/><rect x="438" y="214" width="16" height="44"/></g></g><text x="580" y="300" font-family="Saira,sans-serif" font-weight="500" font-size="400" fill="#102a4b" textLength="842" lengthAdjust="spacingAndGlyphs">FINE</text><text x="580" y="512" font-family="Saira,sans-serif" font-weight="600" font-size="262" fill="#00aec4" textLength="842" lengthAdjust="spacingAndGlyphs">TOUCH</text><text x="1488" y="418" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="255" lengthAdjust="spacingAndGlyphs">HOME</text><text x="1488" y="502" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="210" lengthAdjust="spacingAndGlyphs">CARE</text></svg>`;
+const STAGES=[["lead","Novo lead","#94a3b8"],["proposal","Proposta enviada","#f59e0b"],["approved","Aprovado","#00aec4"],["active","Ativo","#0a8f5b"],["paused","Pausado","#64748b"],["lost","Perdido","#b42318"]];
+const DAYS=[["mon","Seg"],["tue","Ter"],["wed","Qua"],["thu","Qui"],["fri","Sex"],["sat","Sáb"],["sun","Dom"]];
+const VK={first:"1ª limpeza",cleaning:"Limpeza",visit:"Visita"};
+const MISSING="O CRM da Home Care ainda não está no banco: falta aplicar db/ft018-homecare-crm.sql no Supabase.";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const m0=n=>n==null?"—":"$"+Math.round(+n).toLocaleString("en-US");
+const isMissing=e=>/PGRST20[45]|42P01|schema cache|does not exist/i.test(String((e&&(e.message||e.code))||""));
+const TZ="America/New_York";
+let rows=[],visits=[],thumbs={},filt="all",view="board",cur=null,curDays=[],pendingPhoto=null,delArm=false;
+try{view=localStorage.getItem("hc-crm-view")||"board";}catch(e){}
+
+function nyToUtc(ymd,hm){const[y,mo,d]=ymd.split("-").map(Number),[h,mi]=hm.split(":").map(Number),want=Date.UTC(y,mo-1,d,h,mi);let t=want;
+  const fmt=new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  for(let i=0;i<2;i++){const p={};fmt.formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);t+=want-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);}return new Date(t).toISOString();}
+const fmtDt=iso=>new Date(iso).toLocaleString("pt-BR",{timeZone:TZ,weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const nyYmd=d=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(d);
+
+async function load(){
+  const r=await db.from("homecare_clients").select("*").order("updated_at",{ascending:false});
+  if(r.error){$("warn").innerHTML=`<div class="warn">${esc(isMissing(r.error)?MISSING:"Erro ao carregar: "+r.error.message)}</div>`;rows=[];render();return;}
+  $("warn").innerHTML="";rows=r.data||[];
+  const v=await db.from("homecare_visits").select("*").order("starts_at",{ascending:true});visits=v.error?[]:(v.data||[]);
+  const paths=rows.map(x=>x.facade_photo_path).filter(Boolean);
+  if(paths.length){const s=await db.storage.from("homecare-photos").createSignedUrls(paths,3600);(s.data||[]).forEach(x=>{if(x.signedUrl)thumbs[x.path]=x.signedUrl;});}
+  render();
+  const id=new URLSearchParams(location.search).get("id");if(id&&rows.some(x=>x.id===id)&&!cur)openC(id);
+}
+function nextVisit(cid){const now=Date.now();return visits.find(v=>v.client_id===cid&&v.status==="scheduled"&&new Date(v.ends_at).getTime()>=now);}
+function shown(){const q=$("q").value.trim().toLowerCase();return rows.filter(r=>(filt==="all"||r.mode===filt)&&(!q||[r.name,r.contact_name,r.phone,r.email,r.address,r.kind].join(" ").toLowerCase().includes(q)));}
+function render(){
+  const live=rows.filter(r=>r.stage==="approved"||r.stage==="active");
+  const in7=visits.filter(v=>v.status==="scheduled"&&new Date(v.starts_at)>=new Date()&&new Date(v.starts_at)<=new Date(Date.now()+7*864e5)).length;
+  $("stats").innerHTML=[["Clientes ativos",rows.filter(r=>r.stage==="active").length,""],["Receita mensal recorrente",m0(live.reduce((a,r)=>a+(+r.price_month||0),0)),"aq"],["Aguardando 1ª limpeza",rows.filter(r=>r.stage==="approved").length,""],["Visitas nos próximos 7 dias",in7,""]].map(x=>`<div><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join("");
+  document.querySelectorAll("#fMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filt));
+  document.querySelectorAll("#fView button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+  const list=shown();
+  if(view==="list"){
+    $("board").innerHTML=`<div style="overflow-x:auto"><table class="lst"><thead><tr><th>Cliente</th><th>Etapa</th><th>Plano</th><th>Mensal</th><th>Próxima visita</th><th>Telefone</th></tr></thead><tbody>${list.map(r=>{const n=nextVisit(r.id);return`<tr data-open="${r.id}"><td><b>${esc(r.name)}</b><br><small>${r.mode==="res"?"Residencial":"Comercial"}${r.kind&&r.mode==="com"?" · "+esc(r.kind):""}</small></td><td>${esc((STAGES.find(s=>s[0]===r.stage)||[])[1])}</td><td>${esc(r.plan_name||"—")}</td><td>${m0(r.price_month)}</td><td>${n?fmtDt(n.starts_at):"—"}</td><td>${esc(r.phone||"")}</td></tr>`;}).join("")||`<tr><td colspan="6" class="empty">Nenhum cliente.</td></tr>`}</tbody></table></div>`;
+    return;
+  }
+  $("board").innerHTML=`<div class="board">${STAGES.map(s=>{const cs=list.filter(r=>r.stage===s[0]);return`<div class="col"><h3><span><i style="background:${s[2]}"></i>${s[1]}</span><small>${cs.length}</small></h3>${cs.map(card).join("")||'<div class="empty">—</div>'}</div>`;}).join("")}</div>`;
+}
+function card(r){
+  const u=r.facade_photo_path&&thumbs[r.facade_photo_path],n=nextVisit(r.id);
+  const days=(r.best_days||[]).map(d=>(DAYS.find(x=>x[0]===d)||[])[1]).filter(Boolean).join(", ");
+  return`<button type="button" class="cc" data-open="${r.id}"><div class="ph" style="${u?`background-image:url('${u}')`:""}">${u?"":"Sem foto"}</div><b>${esc(r.name)}</b><div class="tg"><span>${r.mode==="res"?"Residencial":"Comercial"}</span>${r.kind&&r.mode==="com"?`<span>${esc(r.kind)}</span>`:""}${r.plan_name?`<span>${esc(r.plan_name)}</span>`:""}</div>${r.price_month?`<div class="mo">${m0(r.price_month)}/mês · ${m0(r.price_visit)}/visita</div>`:""}<div class="nx">${n?"Próxima: "+fmtDt(n.starts_at):"Sem visita marcada"}${days?" · "+days:""}</div></button>`;
+}
+function openC(id){
+  cur=rows.find(r=>r.id===id);if(!cur)return;pendingPhoto=null;delArm=false;curDays=[...(cur.best_days||[])];
+  history.replaceState(null,"","/homecare-crm?id="+id);
+  $("dTitle").textContent=cur.name;
+  $("dStage").innerHTML=STAGES.map(s=>`<option value="${s[0]}"${s[0]===cur.stage?" selected":""}>${s[1]}</option>`).join("");
+  const u=cur.facade_photo_path&&thumbs[cur.facade_photo_path];$("dPh").style.backgroundImage=u?`url('${u}')`:"";$("dPh").textContent=u?"":"Sem foto";
+  [["d_name","name"],["d_mode","mode"],["d_kind","kind"],["d_contact","contact_name"],["d_role","contact_role"],["d_phone","phone"],["d_email","email"],["d_addr","address"],["d_access","access_notes"],["d_notes","notes"]].forEach(([i,k])=>$(i).value=cur[k]||"");
+  $("d_mode").value=cur.mode;$("d_tfrom").value=(cur.best_time_from||"").slice(0,5);$("d_tto").value=(cur.best_time_to||"").slice(0,5);
+  renderDays();renderPlan();renderVisits();
+  $("dMsg").textContent="";$("vMsg").textContent="";$("dDel").textContent="Excluir cliente";
+  $("ov").classList.add("open");
+}
+function renderDays(){$("d_days").innerHTML=DAYS.map(d=>`<button type="button" data-day="${d[0]}" aria-pressed="${curDays.includes(d[0])}">${d[1]}</button>`).join("");}
+function renderPlan(){
+  const q=cur.quote||{},sl=Array.isArray(q.service_lines)?q.service_lines:[],ex=Array.isArray(q.extras)?q.extras:[];
+  const kv=[["Plano",cur.plan_name||"—"],["Por visita",m0(cur.price_visit)],["Por mês",m0(cur.price_month)],["Por ano",m0(cur.price_year)],["Avulso (referência)",m0(cur.one_time_price)],["Aprovado por",cur.approved_by?esc(cur.approved_by)+" · "+new Date(cur.approved_at).toLocaleDateString("pt-BR"):"—"]];
+  $("dPlan").innerHTML=kv.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")+(sl.length?`<dt>Serviço</dt><dd>${sl.map(esc).join("<br>")}</dd>`:"")+(ex.length?`<dt>Extras (1ª visita)</dt><dd>${ex.map(x=>esc(x[0])+" "+m0(x[2])).join("<br>")}</dd>`:"");
+}
+function renderVisits(){
+  const vs=visits.filter(v=>v.client_id===cur.id);
+  $("dVis").innerHTML=vs.length?vs.map(v=>{const sy=v.sync_status==="synced"?'<span class="sy ok">No Google</span>':v.sync_status==="error"?`<span class="sy bad" title="${esc(v.sync_error)}">Google com erro</span>`:'<span class="sy wait">Só no ERP</span>';
+    return`<div class="vi"><div><b>${esc(VK[v.kind]||"Limpeza")} · ${fmtDt(v.starts_at)}</b><small>${v.status==="done"?"✓ Feita":"Agendada"} · ${sy}${v.notes?" · "+esc(v.notes):""}</small></div><div class="ac">${v.status==="scheduled"?`<button type="button" data-vdone="${v.id}">Feita</button>`:""}${v.sync_status!=="synced"?`<button type="button" data-vpush="${v.id}">Enviar ao Google</button>`:""}<button type="button" data-vdel="${v.id}">Remover</button></div></div>`;}).join(""):'<div class="empty" style="text-align:left;padding:0">Nenhuma visita marcada.</div>';
+  // sugere a próxima data pelo plano
+  const last=vs.length?vs[vs.length-1]:null,step=cur.visits_per_year?Math.round(365/cur.visits_per_year):14;
+  const base=last?new Date(new Date(last.starts_at).getTime()+step*864e5):new Date(Date.now()+2*864e5);
+  $("v_date").value=nyYmd(base);
+  $("v_time").value=last?new Date(last.starts_at).toLocaleTimeString("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}):((cur.best_time_from||"08:00").slice(0,5));
+  $("v_kind").value=vs.length?"cleaning":"first";$("v_notes").value="";
+}
+async function push(task,id){
+  try{const{data:{session}}=await db.auth.getSession();if(!session)return{ok:false,error:"Sessão expirada — entre de novo."};
+    const res=await fetch("/api/marketing-sync?task="+task,{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({id})});
+    const d=await res.json().catch(()=>({}));return res.ok&&d.ok!==false?d:{ok:false,error:d.error||"Falha ao falar com o Google."};
+  }catch(e){return{ok:false,error:"Sem conexão com o servidor."};}
+}
+function shrink(file,max=1600){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):bad(new Error("foto")),"image/jpeg",.85);};im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error("Não consegui ler a foto."));};im.src=u;});}
+async function saveC(){
+  const msg=$("dMsg"),say=(t,ok)=>{msg.textContent=t;msg.style.color=ok?"var(--ok)":"#b42318";};
+  const name=$("d_name").value.trim();if(!name){say("Informe o nome.");return;}
+  $("dSave").disabled=true;say("Salvando…",true);
+  try{
+    const upd={name,mode:$("d_mode").value,stage:$("dStage").value,kind:$("d_kind").value.trim()||null,contact_name:$("d_contact").value.trim()||null,contact_role:$("d_role").value.trim()||null,phone:$("d_phone").value.trim()||null,email:$("d_email").value.trim()||null,address:$("d_addr").value.trim()||null,best_days:curDays,best_time_from:$("d_tfrom").value||null,best_time_to:$("d_tto").value||null,access_notes:$("d_access").value.trim()||null,notes:$("d_notes").value.trim()||null};
+    if(pendingPhoto){const blob=await shrink(pendingPhoto),path=`${cur.id}/facade-${Date.now()}.jpg`;const up=await db.storage.from("homecare-photos").upload(path,blob,{contentType:"image/jpeg",upsert:false});if(up.error){say("A foto não subiu: "+up.error.message);return;}upd.facade_photo_path=path;pendingPhoto=null;}
+    const r=await db.from("homecare_clients").update(upd).eq("id",cur.id);
+    if(r.error){say("Erro: "+r.error.message);return;}
+    // atualiza os eventos futuros no Google com os dados novos
+    const fut=visits.filter(v=>v.client_id===cur.id&&v.status==="scheduled"&&v.google_event_id);let gErr="";
+    for(const v of fut){const g=await push("calendar-hc-push",v.id);if(!g.ok)gErr=g.error;}
+    const id=cur.id;await load();openC(id);say(gErr?"Salvo. O Google não atualizou: "+gErr:"✓ Salvo"+(fut.length?" e Agenda atualizada.":"."),!gErr);
+  }catch(e){say("Erro: "+(e.message||e));}finally{$("dSave").disabled=false;}
+}
+async function addVisit(){
+  const msg=$("vMsg"),say=(t,ok)=>{msg.textContent=t;msg.style.color=ok?"var(--ok)":"#b42318";};
+  const d=$("v_date").value,t=$("v_time").value;if(!d||!t){say("Informe data e hora.");return;}
+  const starts=nyToUtc(d,t),ends=new Date(new Date(starts).getTime()+(+$("v_dur").value)*60000).toISOString();
+  $("v_add").disabled=true;say("Agendando…",true);
+  const r=await db.from("homecare_visits").insert({client_id:cur.id,kind:$("v_kind").value,starts_at:starts,ends_at:ends,notes:$("v_notes").value.trim()||cur.access_notes||null,sync_status:"pending"}).select("id").single();
+  if(r.error||!r.data){$("v_add").disabled=false;say(isMissing(r.error)?MISSING:"Erro: "+((r.error&&r.error.message)||""));return;}
+  const g=await push("calendar-hc-push",r.data.id);
+  if(cur.stage==="lead"||cur.stage==="proposal")await db.from("homecare_clients").update({stage:"approved"}).eq("id",cur.id);
+  const id=cur.id;await load();openC(id);$("v_add").disabled=false;
+  say(g.ok?"✓ Visita na Agenda do ERP e no Google.":"Visita salva na Agenda do ERP. O Google não atualizou: "+g.error,g.ok);
+}
+async function visitAction(kind,id){
+  const say=(t,ok)=>{$("vMsg").textContent=t;$("vMsg").style.color=ok?"var(--ok)":"#b42318";};
+  if(kind==="done"){const r=await db.from("homecare_visits").update({status:"done"}).eq("id",id);if(r.error){say("Erro: "+r.error.message);return;}
+    if(cur.stage==="approved")await db.from("homecare_clients").update({stage:"active"}).eq("id",cur.id);}
+  if(kind==="push"){const g=await push("calendar-hc-push",id);if(!g.ok){say(g.error);}}
+  if(kind==="del"){const g=await push("calendar-hc-remove",id);if(!g.ok){say("Não removi: "+g.error);return;}}
+  const cid=cur.id;await load();openC(cid);if(kind==="done")say("✓ Visita marcada como feita.",true);if(kind==="del")say("✓ Visita removida da Agenda e do Google.",true);
+}
+async function delC(){
+  if(!delArm){delArm=true;$("dDel").textContent="Toque de novo para excluir de vez";return;}
+  const vs=visits.filter(v=>v.client_id===cur.id&&(v.google_event_id||v.sync_status==="synced"));
+  for(const v of vs){const g=await push("calendar-hc-remove",v.id);if(!g.ok){$("dMsg").textContent="Não consegui tirar a visita do Google: "+g.error;$("dMsg").style.color="#b42318";delArm=false;$("dDel").textContent="Excluir cliente";return;}}
+  if(cur.facade_photo_path)await db.storage.from("homecare-photos").remove([cur.facade_photo_path]);
+  const r=await db.from("homecare_clients").delete().eq("id",cur.id);
+  if(r.error){$("dMsg").textContent="Erro: "+r.error.message;return;}
+  closeC();await load();
+}
+function closeC(){$("ov").classList.remove("open");cur=null;history.replaceState(null,"","/homecare-crm");}
+async function newC(){
+  const r=await db.from("homecare_clients").insert({name:"Novo cliente",mode:"com",stage:"lead",source:"manual"}).select("id").single();
+  if(r.error){$("warn").innerHTML=`<div class="warn">${esc(isMissing(r.error)?MISSING:"Erro: "+r.error.message)}</div>`;return;}
+  await load();openC(r.data.id);$("d_name").select();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,tr[data-open]");if(!b)return;const d=b.dataset;
+  if(d.open){openC(d.open);return;}
+  if(d.f){filt=d.f;render();return;}
+  if(d.v){view=d.v;try{localStorage.setItem("hc-crm-view",view);}catch(x){}render();return;}
+  if(d.day){curDays=curDays.includes(d.day)?curDays.filter(x=>x!==d.day):curDays.concat(d.day);renderDays();return;}
+  if(d.vdone){visitAction("done",d.vdone);return;}
+  if(d.vpush){visitAction("push",d.vpush);return;}
+  if(d.vdel){visitAction("del",d.vdel);return;}
+  if(b.id==="dClose"){closeC();return;}
+  if(b.id==="dSave"){saveC();return;}
+  if(b.id==="dDel"){delC();return;}
+  if(b.id==="v_add"){addVisit();return;}
+  if(b.id==="newBtn"){newC();return;}
+});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeC();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)closeC();});
+$("q").addEventListener("input",render);
+$("dPhoto").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;pendingPhoto=f;$("dPh").style.backgroundImage=`url(${URL.createObjectURL(f)})`;$("dPh").textContent="";$("dMsg").textContent="Foto nova pronta. Toque em Salvar alterações.";$("dMsg").style.color="var(--mute)";});
+$("logoBox").innerHTML=LOGO;
+window.hcCrmStart=()=>{if(typeof db!=="undefined"&&db&&db.from)load();else render();};
+}
+
+window.hcCrmStart();
+</script>
+</body>
+</html>
