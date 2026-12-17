@@ -28,6 +28,16 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 
 ## Tarefas ativas
 
+### FT-017 — Home Care: secao no menu e tela de Cotacoes (proposta comercial no iPad)
+Status: AGUARDANDO merge (PR aberto pelo Claude)
+Prioridade: MEDIA
+Responsável: Claude
+Solicitado por: Fabinho
+Criado em: 2026-12-16
+Arquivos/sistemas: homecare-quotes.html (novo), vercel.json (so o rewrite /homecare-quotes), e 2 linhas no menu lateral de analytics, capture, dashboard, financial, financial2, financial3, financial-demo, finetouch_crm_app, invoices, marketing, pendencias, projects, proposal-bundles, proposals, purchases, quotes, reports, services, tasks, users. Nenhuma tabela, nenhum SQL, nenhuma API.
+Objetivo: Comecar o perfil da Fine Touch Home Care dentro do ERP. Primeira tela: Cotacoes para limpeza de vidros comercial (medir vidros no local, mostrar proposta ao dono no iPad com planos semanal, quinzenal e mensal, aceite).
+Resultado: Ver AI-HANDOFF.md de 2026-12-16. Fase 1 salva so no aparelho (localStorage). Proxima fase: tabela no Supabase para as propostas da Home Care, ligada ao futuro CRM e Financeiro da Home Care.
+
 ### FT-016 — Programação do blog na Agenda
 Status: CONCLUIDO (PR #5 mergeado; sem SQL)
 Prioridade: MEDIA
