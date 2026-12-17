@@ -114,3 +114,9 @@ test('sem a tabela, avisa para aplicar o ft018', async () => {
   assert.equal(r.body.code, 'migration_required');
   assert.ok(r.body.error.includes('ft018-homecare-crm.sql'));
 });
+
+test('residencial: plano mostra entrada + parcelas', () => {
+  const client = Object.assign({}, CLIENT_ROW, { mode: 'res', kind: null, plan_name: 'Trimestral', price_visit: 210, price_month: 70, quote: { service_lines: ['22 janelas comuns'], billing: { entry: 200, installments: 11, installment: 58.18 } } });
+  const b = cal.hcEventBody({ id: VISIT, client_id: CLIENT, kind: 'first', starts_at: '2026-12-21T12:00:00.000Z', ends_at: '2026-12-21T13:00:00.000Z' }, client);
+  assert.ok(b.description.includes('Plano: Trimestral · $210/visita · entrada $200 + 11x $58.18'), b.description);
+});
