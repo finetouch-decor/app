@@ -10,6 +10,11 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care: PDF da proposta para o cliente
+Status: CONCLUIDO (pedido do Fabinho). So homecare-quotes.html. Nenhum SQL.
+Resumo: Na aba Proposta, botao "PDF para o cliente" abre a previa do documento (mesmo metodo das propostas da Decor: window.print e Salvar como PDF; tamanho Carta, 1 pagina). Conteudo no idioma escolhido (EN/PT): logo da Home Care, data, Preparada para (local, endereco, contato), escopo (comercial: tabela de vidros com medidas, quantidade, lados e area; residencial: janelas e servicos de toda visita), os 3 planos com preco por visita, por mes, por ano, economia, beneficios, Escolhido e Recomendado, preco avulso, extras da 1a visita, condicoes e linha de assinatura (ou "Aceita por" se ja aceita). Nome do arquivo comeca pelo cliente: "<Cliente> - Home Care Proposal". Rodape configuravel em Precos > Rodape do PDF (vazio por padrao; contatos da empresa so entram quando o Fabinho preencher).
+Teste: Playwright, PDF Carta comercial e residencial com 1 pagina cada, sem erro.
+
 ### 2026-12-17 — Claude — Vercel sem comentarios no GitHub
 Status: CONCLUIDO. vercel.json: "github": { "silent": true }. O robo da Vercel parou de comentar em cada PR/commit, o que gerava e-mail do GitHub para o Fabinho a cada alteracao (pedido dele). Deploy continua igual.
 
