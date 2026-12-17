@@ -10,6 +10,12 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care: Tabela de preços central (FT-019) + tabela comercial nova
+- Nova tela `/homecare-prices` (`homecare-prices.html`, item "💲 Tabela de preços" na seção Home Care do menu): abas Residencial, Comercial e "PDF e geral" (rodapé do PDF). Salva no Supabase em `homecare_settings` (id `pricing`, jsonb), vale para todos os aparelhos. SQL em `db/ft019-homecare-pricing.sql` (precisa estar aplicado; sem ele a tela mostra aviso e as cotações usam a tabela padrão).
+- Tabela padrão e lista de campos em `homecare-pricing.js` (`window.HC_PRICING`), usado pela Cotação e pela Tabela de preços. A aba ⚙ da Cotação virou "Ajustes" (link para a tabela + logo); os preços não ficam mais no aparelho.
+- Comercial (regra do Fabinho): fora $0,30/sq ft; dentro+fora $0,50/sq ft (total); porta +$6; acesso elevado +30%; avulso +30% com mínimo $120; planos Mensal 0% / Quinzenal 20% / Semanal 10%; mínimo aplicado DEPOIS do desconto, por tipo de atendimento (rota $65/$85, deslocamento exclusivo $75/$95; exterior / interior+exterior). Sem acréscimo na 1ª limpeza do contrato. Extras com valor editável por cliente na cotação (`S.cxp`). Propostas antigas reabertas mantêm a regra antiga (preço travado sem `v:2`).
+- Stripe (cobrança mensal recorrente) ainda não integrado: etapa futura.
+
 ### 2026-12-17 — Claude — Home Care residencial: entrada de $200 + saldo do ano em 11x
 Status: CONCLUIDO (regra do Fabinho). Nenhum SQL.
 Arquivos: homecare-quotes.html, lib/calendar-sync.js (so a linha "Plano" do evento), test/homecare-calendar.test.js (+1 teste).

@@ -28,6 +28,9 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 
 ## Tarefas ativas
 
+### FT-019 — Home Care: Tabela de preços central e editável + tabela comercial nova
+Status: feito (2026-12-17). Pendente: aplicar `db/ft019-homecare-pricing.sql` no Supabase se ainda não estiver; integração Stripe para a cobrança mensal recorrente (futuro).
+
 ### FT-018 — Home Care: CRM, aceite gera o card, foto da fachada e visita na Agenda
 Status: CONCLUIDO (PR #10 mergeado e no ar; SQL aplicado pelo Claude via MCP em 2026-12-17 a pedido do Fabinho)
 Prioridade: ALTA

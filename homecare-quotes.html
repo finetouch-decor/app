@@ -245,6 +245,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </style>
 <link rel="stylesheet" href="/mobile.css">
 <script src="/mobile.js" defer></script>
+<script src="/homecare-pricing.js"></script>
 </head>
 <body>
 
@@ -283,6 +284,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
     <a class="nav-item" href="/homecare-proposals"><span class="icon">📄</span>Propostas</a>
     <a class="nav-item" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
     <a class="nav-item" href="/agenda?hc=1"><span class="icon">📅</span>Agenda</a>
+    <a class="nav-item" href="/homecare-prices"><span class="icon">💲</span>Tabela de preços</a>
     <div class="nav-section">Admin</div>
     <a class="nav-item" id="nav-users" href="/users" style="display:none"><span class="icon">👥</span>Usuários</a>
   
@@ -305,7 +307,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
     <button class="tab" data-go="site" type="button">1 · Cliente</button>
     <button class="tab" data-go="meas" type="button">2 · Serviços</button>
     <button class="tab" data-go="prop" type="button">3 · Proposta</button>
-    <button class="tab icon" data-go="cfg" type="button" aria-label="Configurações">⚙ Preços</button>
+    <button class="tab icon" data-go="cfg" type="button" aria-label="Ajustes">⚙ Ajustes</button>
   </nav>
 </div>
 
@@ -404,6 +406,8 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
       <div class="items" id="items"></div>
       <h3 class="sub3">Outros serviços (avulsos, cobrados uma vez)</h3>
       <div class="lst" id="comExtras"></div>
+      <h3 class="sub3">Atendimento</h3>
+      <div class="lst" id="comTrip" style="grid-template-columns:minmax(0,1fr)"></div>
     </div>
   </div>
   <div id="resMeas">
@@ -539,17 +543,10 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .cfgTabs{display:flex;gap:8px;margin-bottom:6px}
 </style>
 <section id="v_cfg" class="hide">
-  <div class="h"><div><h2>Preços e textos</h2><p>Valores de exemplo para você ajustar. Ficam salvos neste aparelho.</p></div><button class="btn ghost" id="resetCfg" type="button">Voltar ao padrão</button></div>
+  <div class="h"><div><h2>Ajustes</h2><p>A tabela de preços, os benefícios, as condições e o rodapé do PDF ficam no ERP e valem para todos os aparelhos.</p></div></div>
   <div class="card">
-    <div class="cfgTabs chips" role="group" aria-label="Tabela"><button type="button" class="chip" data-cfg="res">Residencial</button><button type="button" class="chip" data-cfg="com">Comercial</button></div>
-    <div class="note" id="cfgNote" style="margin-top:12px"></div>
-    <div class="sec"><h3>Preço base</h3><div class="cfg" id="cfgP"></div></div>
-    <div class="sec"><h3>Outros serviços (avulsos)</h3><div class="cfg" id="cfgX"></div></div>
-    <div class="sec"><h3 id="cfgDT">Planos</h3><div class="cfg" id="cfgD"></div></div>
-    <div class="sec"><h3>Benefícios de cada plano (uma linha por benefício)</h3><div class="bens" id="cfgB"></div></div>
-    <div class="sec"><h3>Condições do contrato</h3><div class="g2"><div class="f"><label for="t_en">Inglês</label><textarea id="t_en"></textarea></div><div class="f"><label for="t_pt">Português</label><textarea id="t_pt"></textarea></div></div></div>
-    <div class="sec"><h3>Rodapé do PDF</h3><p style="margin:0 0 10px;color:var(--mute)">Contato da Home Care que aparece no pé do PDF (telefone, e-mail, site). Vale para residencial e comercial.</p><div class="f"><label for="pdfFoot">Texto do rodapé</label><input id="pdfFoot" placeholder="Ex.: (407) 000-0000 · contato@… · finetouchhomecare.com"></div></div>
-    <div class="sec"><h3>Logo</h3><p style="margin:0 0 10px;color:var(--mute)">A logo mostrada é uma recriação. Para usar o arquivo original, escolha o PNG da logo aqui.</p><div class="row"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button class="btn ghost" id="logoReset" type="button">Usar a recriação</button></div></div>
+    <div class="sec" style="margin-top:0"><h3>Tabela de preços</h3><p style="margin:0 0 12px;color:var(--mute)" id="cfgInfo">Carregando…</p><a class="btn" href="/homecare-prices" style="display:inline-flex;align-items:center;text-decoration:none">Abrir Tabela de preços</a></div>
+    <div class="sec"><h3>Logo</h3><p style="margin:0 0 10px;color:var(--mute)">A logo mostrada é uma recriação. Para usar o arquivo original, escolha o PNG da logo aqui (fica salvo neste aparelho).</p><div class="row"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button class="btn ghost" id="logoReset" type="button">Usar a recriação</button></div></div>
     <div class="sec row" style="justify-content:space-between"><button class="btn ghost" id="newProp" type="button">Nova proposta (limpar cliente e serviços)</button><button class="btn" data-go="meas" type="button">Voltar aos serviços</button></div>
   </div>
 </section>
@@ -591,20 +588,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* Preços padrão. Comercial: o Mensal é o preço cheio por visita; Semanal e Quinzenal têm desconto sobre ele,
    e o Quinzenal (do meio) tem o maior desconto. Residencial: segue os planos do site (dólares de desconto por visita). */
-const C0={
- com:{out:.30,both:.20,door:6,high:1.3,minVisit:65,onePrem:30,minOne:120,dW:10,dB:20,dM:0,xWalk:149,xSign:49,xAwn:99,xHard:8,
-  ben:{w:{en:"Same day and time every week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months",pt:"Mesmo dia e horário toda semana, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses"},
-   b:{en:"Same day every other week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months\nPriority booking for extra cleanings",pt:"Mesmo dia a cada duas semanas, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses\nPrioridade para limpezas extras"},
-   m:{en:"Same day every month\nEntrance doors and handles detailed every visit",pt:"Mesmo dia todo mês\nPortas de entrada e puxadores detalhados em toda visita"}},
-  terms:{en:"Billed monthly by card. No long-term commitment: cancel any time with 30 days' notice. Glass more than 12 ft high and paint or construction residue are quoted separately.",pt:"Cobrança mensal no cartão. Sem fidelidade: cancele quando quiser com 30 dias de aviso. Vidros acima de 3,5 m e resíduo de tinta ou obra são orçados à parte."}},
- /* Tabela residencial definida pelo Fabinho em 2026-12-17 (precos-base da 1a limpeza, sem desconto de plano). */
- res:{win:11,winOut:7,upper:1.25,big:18,slide:15,french:4,screen:3,track:4,hard:8,coat:3,memberFree:1,minOne:150,minPlan:99,offS:50,offQ:100,offM:150,entry:200,instN:11,
-  gut1:149,gut2:199,solar:9,solarMin:149,pwDrive:149,pwLanai:149,soft1:349,soft2:449,
-  ben:{s:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"},
-   q:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"},
-   m:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"}},
-  terms:{en:"Membership is billed in easy monthly payments. Extra services are charged once, on the first visit.",pt:"O plano é cobrado em parcelas mensais. Os serviços extras são cobrados uma vez, na primeira visita."}}
-};
+const C0=window.HC_PRICING.defaults; /* tabela padrao em /homecare-pricing.js; a tabela em uso vem do Supabase */
 const PLANS={
  com:[["w","Weekly","Semanal",52,"dW"],["b","Every 2 weeks","Quinzenal",26,"dB"],["m","Monthly","Mensal",12,"dM"]],
  res:[["s","Twice a year","Semestral",2,"offS"],["q","Every 3 months","Trimestral",4,"offQ"],["m","Monthly","Mensal",12,"offM"]]};
@@ -617,15 +601,11 @@ const L={en:{entry:"First payment (today)",then:n=>`Then ${n} monthly payments o
 
 const KEY="fthc_field_v2";
 const blank=()=>({view:"site",mode:"com",cfgTab:"com",biz:"",kind:"Restaurante",owner:"",role:"",phone:"",email:"",addr:"",notes:"",
- items:[],cx:{walk:false,sign:false,awn:false,hard:false},
+ items:[],cx:{walk:false,sign:false,awn:false,hard:false},cxp:{},trip:"route",
  r:{win:22,win2:6,big:2,slide:1,french:0,side:"both",screens:false,tracks:false,hard:false,coat:true,gut:0,solar:0,drive:false,lanai:false,soft:0},
  plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,crm:{id:null,stage:"",err:"",days:[],tfrom:"",tto:"",access:"",date:"",time:"",dur:90,photo:"",visitId:null},C:clone(C0),logo:""});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S={...S,...d,r:{...S.r,...d.r},cx:{...S.cx,...d.cx},plan:{...S.plan,...d.plan},C:{com:{...clone(C0.com),...(d.C?.com||{})},res:{...clone(C0.res),...(d.C?.res||{})}}};}catch(e){}
-/* Tabela residencial nova (v2): troca so os precos residenciais salvos no aparelho; beneficios, condicoes,
-   descontos dos planos e a tabela comercial ficam como estao. Propostas ja salvas usam os precos delas (S.lock). */
-const RES_PRICE_VER=2,RES_KEYS=["win","winOut","upper","big","slide","french","screen","track","coat","hard","minOne","gut1","gut2","solar","solarMin","pwDrive","pwLanai","soft1","soft2"];
-if((S.resPriceVer||0)<RES_PRICE_VER){RES_KEYS.forEach(k=>{S.C.res[k]=C0.res[k];});S.resPriceVer=RES_PRICE_VER;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 S.crm={...blank().crm,...(S.crm||{})};
 if(S.crm.id&&!S.crm.stage)S.crm.stage=S.accepted?"approved":"proposal";
 if(!S.items.length&&!S.biz){S.biz="Plant Street Bistro";S.items=[{t:"store",w:72,h:96,q:4,s:"out",a:"ground"},{t:"door",w:36,h:84,q:2,s:"both",a:"ground"},{t:"window",w:36,h:48,q:3,s:"out",a:"ground"},{t:"transom",w:36,h:18,q:2,s:"out",a:"ground"}];}
@@ -638,16 +618,23 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}windo
 /* Proposta reaberta da lista usa os precos guardados nela (S.lock), para o PDF sair igual ao enviado. */
 const PC=m=>(S.lock&&S.lock.mode===m&&S.lock.prices)?S.lock.prices:S.C[m];
 function calcCom(){
-  const C=PC("com");let sq=0,pieces=0,doors=0,base=0,anyBoth=false,allBoth=true;
+  /* Regras comerciais (tabela de 2026-12-17): preco por sq ft (fora, ou dentro+fora total), porta +$, acesso elevado +%;
+     plano = base com desconto, depois o minimo recorrente (rota ou deslocamento exclusivo; exterior ou interior+exterior);
+     avulso = base + acrescimo %, com minimo; sem acrescimo na 1a limpeza do contrato recorrente.
+     Proposta antiga reaberta (S.lock sem v:2) usa a regra antiga para o PDF sair igual ao enviado. */
+  const C=PC("com"),v2=C.v===2;let sq=0,pieces=0,doors=0,base=0,anyBoth=false,allBoth=true;
   S.items.forEach(i=>{const a=i.w*i.h/144*i.q;sq+=a;pieces+=i.q;if(i.t==="door")doors+=i.q;
-    let p=a*C.out+(i.s==="both"?a*C.both:0);if(i.t==="door")p+=C.door*i.q;if(i.a==="high")p*=C.high;base+=p;
+    let p=i.s==="both"?a*(v2?C.both:C.out+C.both):a*C.out;if(i.t==="door")p+=C.door*i.q;if(i.a==="high")p*=C.high;base+=p;
     if(i.s==="both")anyBoth=true;else allBoth=false;});
-  const full=Math.max(C.minVisit,base);
-  const one=Math.max(C.minOne,full*(1+C.onePrem/100));
-  const ex=COMX.filter(x=>S.cx[x[0]]).map(x=>[x[2],x[3],C[x[1]]]);
-  if(S.cx.hard)ex.push(["Remoção de manchas de água dura","Hard water stain removal",Math.max(49,pieces*C.xHard)]);
-  const plans=PLANS.com.map(p=>{const v=full*(1-C[p[4]]/100);return{id:p[0],en:p[1],pt:p[2],py:p[3],v,mo:v*p[3]/12,yr:v*p[3],save:Math.max(0,Math.round((1-v/one)*100))};});
-  return{mode:"com",one,plans,ex,g:[pieces,Math.round(sq),doors],scope:!S.items.length?"out":allBoth?"both":anyBoth?"mix":"out",units:{sq,pieces,base}};
+  const trip=S.trip==="exclusive";
+  const minV=v2?(trip?(anyBoth?C.minTripBoth:C.minTripOut):(anyBoth?C.minRouteBoth:C.minRouteOut)):C.minVisit;
+  const one=v2?Math.max(C.minOne,base*(1+C.onePrem/100)):Math.max(C.minOne,Math.max(C.minVisit,base)*(1+C.onePrem/100));
+  const px=(k,d)=>{const o=+((S.cxp||{})[k]);return o>0?o:d;};
+  const ex=COMX.filter(x=>S.cx[x[0]]).map(x=>[x[2],x[3],px(x[0],C[x[1]])]);
+  if(S.cx.hard)ex.push(["Remoção de manchas de água dura","Hard water stain removal",px("hard",Math.max(v2?C.xHardMin:49,pieces*C.xHard))]);
+  const plans=PLANS.com.map(p=>{const d=C[p[4]]/100,v=v2?Math.max(minV,base*(1-d)):Math.max(C.minVisit,base)*(1-d);
+    return{id:p[0],en:p[1],pt:p[2],py:p[3],v,mo:v*p[3]/12,yr:v*p[3],save:Math.max(0,Math.round((1-v/one)*100))};});
+  return{mode:"com",one,plans,ex,g:[pieces,Math.round(sq),doors],scope:!S.items.length?"out":allBoth?"both":anyBoth?"mix":"out",units:{sq,pieces,base,minV}};
 }
 function calcRes(){
   const C=PC("res"),r=S.r,both=r.side==="both";
@@ -669,6 +656,7 @@ function calcRes(){
   return{mode:"res",one,plans,ex,g:[r.win+r.big,r.slide,ex.length],scope:both?"both":"out",units:{wins,rec,perks}};
 }
 const calc=()=>S.mode==="com"?calcCom():calcRes();
+window.__hcDebug={calc:()=>calc(),get S(){return S;},save:()=>save(),renderMeas:()=>renderMeas()}; /* usado pelos testes de navegador */
 
 function go(v){S.view=v;["site","meas","prop","cfg"].forEach(x=>$("v_"+x).classList.toggle("hide",x!==v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.go===v));
   if(v==="meas")renderMeas();if(v==="prop")renderProp();if(v==="cfg")renderCfg();save();scrollTo({top:0});}
@@ -695,7 +683,10 @@ function renderMeas(){
   if(com){
     $("presets").innerHTML=`<span style="align-self:center;color:var(--mute);font-weight:600">Atalhos:</span>`+PRESETS.map((p,i)=>`<button type="button" data-pre="${i}">${p[3]}</button>`).join("");
     $("items").innerHTML=S.items.length?S.items.map((i,n)=>{const a=i.w*i.h/144*i.q;return`<div class="it"><div><b>${i.q}× ${TYP[i.t][0]} · ${i.w}×${i.h} in</b><small>${i.s==="both"?"Dentro e fora":"Só por fora"} · ${i.a==="high"?"Escada / haste":"Do chão"}</small></div><div class="sq">${a.toFixed(1)} pés²</div><button class="x" type="button" data-del="${n}" aria-label="Remover">×</button></div>`;}).join(""):`<div class="empty">Nenhum vidro ainda. Use os campos acima ou os atalhos.</div>`;
-    $("comExtras").innerHTML=COMX.map(x=>tg(S.cx,x[0],x[2],m0(C[x[1]]),"data-cx")).join("")+tg(S.cx,"hard","Remoção de manchas de água dura",`${m0(C.xHard)} por vidro`,"data-cx");
+    const exRow=(k,lab,sub)=>{const def=Math.round(k==="hard"?Math.max(C.xHardMin||49,c.g[0]*C.xHard):C[{walk:"xWalk",sign:"xSign",awn:"xAwn"}[k]]);
+      return`<div class="ln2"><label>${lab}<small>${sub}${S.cx[k]?" · valor deste cliente ao lado":""}</small></label><div style="display:flex;align-items:center;gap:10px">${S.cx[k]?`<input id="cxp_${k}" aria-label="Valor de ${lab} para este cliente" title="Ajuste conforme tamanho, altura, acesso e complexidade" type="number" inputmode="decimal" min="0" step="1" placeholder="${def}" value="${S.cxp&&S.cxp[k]?S.cxp[k]:""}" style="width:96px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;text-align:right;font-weight:800">`:""}<button type="button" class="tog" data-cx="${k}" aria-pressed="${!!S.cx[k]}" aria-label="${lab}"></button></div></div>`;};
+    $("comTrip").innerHTML=`<div class="ln2"><label>Tipo de atendimento<small>Define o mínimo por visita: ${m0(C.minRouteOut)}/${m0(C.minRouteBoth)} na rota · ${m0(C.minTripOut)}/${m0(C.minTripBoth)} exclusivo (exterior / interior+exterior)</small></label><div class="seg"><button type="button" data-trip="route" aria-pressed="${S.trip!=="exclusive"}">Dentro de rota</button><button type="button" data-trip="exclusive" aria-pressed="${S.trip==="exclusive"}">Deslocamento exclusivo</button></div></div>`;
+    $("comExtras").innerHTML=COMX.map(x=>exRow(x[0],x[2],"a partir de "+m0(C[x[1]]))).join("")+exRow("hard","Remoção de manchas de água dura",`${m0(C.xHard)} por vidro · mínimo ${m0(C.xHardMin||49)}`);
     $("tot").innerHTML=[["Vidros",c.g[0]],["Pés² de vidro",c.g[1]],["Mensal / visita (cheio)",m0(c.plans[2].v)],["Quinzenal / visita",m0(c.plans[1].v)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
   }else{
     $("resWin").innerHTML=stp("win","Janelas comuns","Single e double-hung")+stp("win2","Dessas, no 2º andar ou acima","Mais caras por precisar de escada")+stp("big","Janelas grandes (picture)","Vidro fixo grande")+stp("slide","Portas de vidro de correr","")+stp("french","Janelas com grade (francesas)","Adicional por janela")+seg("side",[["both","Dentro e fora"],["out","Só por fora"]],"Lados","");
@@ -731,25 +722,8 @@ function renderProp(){
   $("undoAcc").classList.toggle("hide",S.crm.stage==="approved");
   renderCrm();
 }
-const CF={com:{P:[["out","Fora, por pé² ($)"],["both","Adicional dentro, por pé² ($)"],["door","Por porta, detalhe ($)"],["high","Multiplicador escada/haste (×)"],["minVisit","Mínimo por visita ($)"],["onePrem","Avulso: acréscimo sobre o mensal (%)"],["minOne","Mínimo avulso ($)"]],
-  X:[["xWalk","Calçada / entrada ($)"],["xSign","Letreiro ($)"],["xAwn","Toldo ($)"],["xHard","Água dura, por vidro ($)"]],
-  D:[["dW","Semanal: desconto (%)"],["dB","Quinzenal: desconto (%)"],["dM","Mensal: desconto (%)"]],DT:"Planos: desconto sobre o preço mensal (o mensal é o preço cheio)",
-  B:[["w","Semanal"],["b","Quinzenal"],["m","Mensal"]],
-  note:"Comercial: o preço por visita sai da área de vidro (pés²). Calibrei para uma loja pequena cair na faixa de mercado de lojas (≈US$40–150 por visita só por fora). O Mensal é o preço cheio; o Quinzenal tem o maior desconto e fica como a melhor opção."},
- res:{P:[["win","Janela, dentro e fora ($)"],["winOut","Janela, só por fora ($)"],["upper","Multiplicador 2º andar (×)"],["big","Janela grande ($)"],["slide","Porta de correr ($)"],["french","Adicional janela com grade ($)"],["screen","Tela ($)"],["track","Trilho/parapeito ($)"],["coat","Coating, por vidro ($)"],["hard","Água dura, por vidro ($)"],["memberFree","Coating e água dura grátis no plano (1=sim, 0=não)"],["minOne","Mínimo avulso ($)"],["minPlan","Mínimo por visita no plano ($)"]],
-  X:[["gut1","Calhas 1 andar ($)"],["gut2","Calhas 2 andares ($)"],["solar","Painel solar, por placa ($)"],["solarMin","Painéis: mínimo ($)"],["pwDrive","PW garagem/entrada ($)"],["pwLanai","PW pátio/lanai ($)"],["soft1","Soft wash 1 andar ($)"],["soft2","Soft wash 2 andares ($)"]],
-  D:[["offS","Semestral: $ de desconto por visita"],["offQ","Trimestral: $ de desconto por visita"],["offM","Mensal: $ de desconto por visita"],["entry","Entrada / 1ª cobrança ($)"],["instN","Parcelas do saldo do ano (nº)"]],DT:"Planos: dólares de desconto por visita (igual ao site) e pagamento: entrada + saldo do ano parcelado",
-  B:[["s","Semestral"],["q","Trimestral"],["m","Mensal"]],
-  note:"Residencial: tabela definida por você em 17/12/2026 (preços-base da 1ª limpeza, sem desconto de plano). Os descontos dos planos ($50 / $100 / $150 por visita) e os benefícios continuam os do site."}};
-function renderCfg(){
-  const t=S.cfgTab,C=S.C[t],F=CF[t];
-  document.querySelectorAll("[data-cfg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cfg===t));
-  $("cfgNote").textContent=F.note;$("cfgDT").textContent=F.DT;
-  const inp=a=>a.map(p=>`<div class="f"><label for="c_${p[0]}">${p[1]}</label><input id="c_${p[0]}" type="number" step="any" inputmode="decimal" value="${C[p[0]]}"></div>`).join("");
-  $("cfgP").innerHTML=inp(F.P);$("cfgX").innerHTML=inp(F.X);$("cfgD").innerHTML=inp(F.D);
-  $("cfgB").innerHTML=F.B.map(p=>`<div><b>${p[1]}</b><div class="f" style="margin-top:6px"><label for="b_${p[0]}_en">Inglês</label><textarea id="b_${p[0]}_en">${esc(C.ben[p[0]].en)}</textarea></div><div class="f" style="margin-top:6px"><label for="b_${p[0]}_pt">Português</label><textarea id="b_${p[0]}_pt">${esc(C.ben[p[0]].pt)}</textarea></div></div>`).join("");
-  $("t_en").value=C.terms.en;$("t_pt").value=C.terms.pt;$("pdfFoot").value=S.pdfFoot||"";
-}
+let pricingInfo="Usando a tabela padrão.";
+function renderCfg(){$("cfgInfo").textContent=pricingInfo;}
 /* ---- CRM da Home Care (FT-018) ---- */
 let pendingPhoto=null;
 const HC_DAYS=[["mon","Seg"],["tue","Ter"],["wed","Qua"],["thu","Qui"],["fri","Sex"],["sat","Sáb"],["sun","Dom"]];
@@ -767,7 +741,7 @@ function crmPayload(stage){
   return{mode:S.mode,stage:stage||"approved",name:(S.biz||S.owner||"Cliente").trim(),kind:com?S.kind:null,contact_name:S.owner||null,contact_role:com?(S.role||null):null,
     phone:S.phone||null,email:S.email||null,address:S.addr||null,notes:S.notes||null,plan_id:sel.id,plan_name:sel.pt,visits_per_year:sel.py,
     price_visit:r2(sel.v),price_month:r2(sel.mo),price_year:r2(sel.yr),one_time_price:r2(c.one),extras_total:r2(c.ex.reduce((a,x)=>a+x[2],0)),
-    quote:{v:1,mode:S.mode,lang:S.lang,plan:sel.id,billing:sel.entry!=null?{entry:Math.round(sel.entry*100)/100,installments:sel.n,installment:Math.round(sel.inst*100)/100}:null,items:com?S.items:null,r:com?null:S.r,cx:com?S.cx:null,extras:c.ex,g:c.g,scope:c.scope,service_lines:serviceLines(),prices:PC(S.mode)},
+    quote:{v:1,mode:S.mode,lang:S.lang,plan:sel.id,billing:sel.entry!=null?{entry:Math.round(sel.entry*100)/100,installments:sel.n,installment:Math.round(sel.inst*100)/100}:null,items:com?S.items:null,r:com?null:S.r,cx:com?S.cx:null,cxp:com?(S.cxp||{}):null,trip:com?(S.trip||"route"):null,extras:c.ex,g:c.g,scope:c.scope,service_lines:serviceLines(),prices:PC(S.mode)},
     approved_by:stage==="proposal"?null:(S.signed||null),approved_at:stage==="proposal"?null:new Date().toISOString(),source:"field"};
 }
 async function saveProposal(){
@@ -863,7 +837,7 @@ function pdfHtml(){
   <div class="sec"><h2>${P.plans}</h2><div class="pls">${plans}</div><div class="one">${sel.entry!=null?`<b>${P.pay} (${esc(sel[S.lang])}):</b> ${T.payL(m0(sel.entry),sel.n,m2(sel.inst))}. `:""}${P.one(m0(c.one))}</div></div>
   ${ex}
   <div class="sec"><h2>${P.terms}</h2><div class="terms">${esc(PC(S.mode).terms[S.lang])}</div>${acc}</div>
-  <div class="ft"><span>Fine Touch Home Care</span><span>${esc(S.pdfFoot||"")}</span></div>`;
+  <div class="ft"><span>Fine Touch Home Care</span><span>${esc(S.C.foot||"")}</span></div>`;
 }
 let titleBefore=document.title;
 function openPdf(){$("pdfDoc").innerHTML=pdfHtml();$("pdfOv").classList.add("open");document.body.classList.add("pdfmode");
@@ -886,6 +860,7 @@ document.addEventListener("click",e=>{
   if(d.pre){const p=PRESETS[+d.pre];$("mType").value=p[0];$("mW").value=p[1];$("mH").value=p[2];$("mQ").focus();return;}
   if(d.del){S.items.splice(+d.del,1);renderMeas();save();return;}
   if(d.cx){S.cx[d.cx]=!S.cx[d.cx];renderMeas();save();return;}
+  if(d.trip){S.trip=d.trip;renderMeas();save();return;}
   if(d.rt){S.r[d.rt]=!S.r[d.rt];renderMeas();save();return;}
   if(d.rg){const v=d.v;S.r[d.rg]=isNaN(+v)?v:+v;renderMeas();save();return;}
   if(d.rs){const k=d.rs;S.r[k]=Math.max(0,(+S.r[k]||0)+(+d.d));if(k==="win"&&S.r.win2>S.r.win)S.r.win2=S.r.win;if(k==="win2")S.r.win2=Math.min(S.r.win2,S.r.win);renderMeas();save();return;}
@@ -911,6 +886,7 @@ document.addEventListener("input",e=>{
   const t=e.target,id=t.id;
   if(["biz","owner","role","phone","email","addr","notes"].includes(id)){S[id]=t.value;save();return;}
   if(id==="signName"){S.signed=t.value;save();return;}
+  if(id.startsWith("cxp_")){S.cxp=S.cxp||{};const v=parseFloat(t.value);S.cxp[id.slice(4)]=v>0?v:"";save();return;}
   if(id==="pdfFoot"){S.pdfFoot=t.value;save();return;}
   const KMAP={k_biz:"biz",k_owner:"owner",k_phone:"phone",k_email:"email",k_addr:"addr"};
   if(KMAP[id]){S[KMAP[id]]=t.value;save();return;}
@@ -921,7 +897,7 @@ document.addEventListener("input",e=>{
   if(id.startsWith("b_")){const [,p,l]=id.split("_");S.C[S.cfgTab].ben[p][l]=t.value;save();return;}
   if(id==="t_en"||id==="t_pt"){S.C[S.cfgTab].terms[id.slice(2)]=t.value;save();return;}
 });
-document.addEventListener("change",e=>{if(e.target.id.startsWith("r_"))renderMeas();});
+document.addEventListener("change",e=>{if(e.target.id.startsWith("r_")||e.target.id.startsWith("cxp_"))renderMeas();});
 $("k_photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;pendingPhoto=f;const pv=$("k_pv");pv.style.backgroundImage=`url(${URL.createObjectURL(f)})`;pv.textContent="";$("k_msg").textContent="Foto pronta. Toque em Salvar para enviar.";$("k_msg").style.color="var(--mute)";});
 $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;renderLogo();save();};r.readAsDataURL(f);});
 
@@ -933,14 +909,21 @@ async function loadFromDb(id,pdf){
   const c=r.data,q=c.quote||{},keep={C:S.C,logo:S.logo,pdfFoot:S.pdfFoot,cfgTab:S.cfgTab,resPriceVer:S.resPriceVer};
   pendingPhoto=null;S={...blank(),...keep};
   S.mode=c.mode;S.biz=c.name||"";S.kind=c.kind||S.kind;S.owner=c.contact_name||"";S.role=c.contact_role||"";S.phone=c.phone||"";S.email=c.email||"";S.addr=c.address||"";S.notes=c.notes||"";
-  if(q.items)S.items=q.items;if(q.r)S.r={...S.r,...q.r};if(q.cx)S.cx={...S.cx,...q.cx};if(q.plan)S.plan[c.mode]=q.plan;if(q.lang)S.lang=q.lang;
+  if(q.items)S.items=q.items;if(q.r)S.r={...S.r,...q.r};if(q.cx)S.cx={...S.cx,...q.cx};if(q.cxp)S.cxp=q.cxp;if(q.trip)S.trip=q.trip;if(q.plan)S.plan[c.mode]=q.plan;if(q.lang)S.lang=q.lang;
   if(q.prices)S.lock={mode:c.mode,prices:q.prices};
   const approved=!["lead","proposal"].includes(c.stage);
   S.crm={...blank().crm,id:c.id,stage:approved?"approved":"proposal",days:c.best_days||[],tfrom:(c.best_time_from||"").slice(0,5),tto:(c.best_time_to||"").slice(0,5),access:c.access_notes||"",photo:c.facade_photo_path||""};
   S.accepted=approved;S.signed=c.approved_by||"";
   save();renderSite();go("prop");if(pdf)openPdf();
 }
-function start(d){if(d&&d.r)S={...S,...d};renderLogo();renderSite();
+async function loadPricing(){
+  if(!hasDb())return;
+  const r=await window.HC_PRICING.load(db);
+  if(r.data){S.C=window.HC_PRICING.effective(r.data);pricingInfo="Tabela de preços do ERP, atualizada em "+new Date(r.updated_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".";}
+  else{S.C=window.HC_PRICING.effective(null);pricingInfo=r.error&&/homecare_settings/.test(String(r.error.message||""))?"Tabela de preços do ERP ainda não criada no banco (db/ft019-homecare-pricing.sql). Usando a tabela padrão.":"Usando a tabela padrão (nenhuma alteração salva ainda).";}
+  save();if(S.view==="meas")renderMeas();if(S.view==="prop")renderProp();if(S.view==="cfg")renderCfg();
+}
+function start(d){if(d&&d.r)S={...S,...d};S.C=window.HC_PRICING.effective(null);renderLogo();renderSite();loadPricing();
   const u=new URLSearchParams(location.search),id=u.get("id");
   if(u.get("new")){const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot,resPriceVer:S.resPriceVer};pendingPhoto=null;S={...blank(),...keep};renderSite();go("site");history.replaceState(null,"","/homecare-quotes");return;}
   if(id&&/^[0-9a-f-]{36}$/i.test(id)){history.replaceState(null,"","/homecare-quotes");loadFromDb(id,u.get("pdf")==="1").catch(()=>go(S.view||"site"));return;}
