@@ -29,7 +29,7 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 ## Tarefas ativas
 
 ### FT-018 — Home Care: CRM, aceite gera o card, foto da fachada e visita na Agenda
-Status: AGUARDANDO merge + SQL (db/ft018-homecare-crm.sql ainda nao aplicado)
+Status: CONCLUIDO (PR #10 mergeado e no ar; SQL aplicado pelo Claude via MCP em 2026-12-17 a pedido do Fabinho)
 Prioridade: ALTA
 Responsável: Claude
 Solicitado por: Fabinho

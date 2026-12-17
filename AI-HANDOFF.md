@@ -11,7 +11,7 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 
 
 ### 2026-12-17 — Claude — CRM da Home Care + aceite gera card + visita na Agenda (FT-018)
-Status: AGUARDANDO merge e SQL. Ordem: publicar o codigo (as telas avisam que a tabela falta) e aplicar db/ft018-homecare-crm.sql no Supabase.
+Status: CONCLUIDO. PR #10 no ar; db/ft018-homecare-crm.sql aplicado no Supabase (migration ft018_homecare_crm) e conferido: 2 tabelas, bucket privado, 6 politicas.
 Arquivos: ver FT-018 no AI-TASKS.md.
 Resumo:
 - Banco (db/ft018-homecare-crm.sql, idempotente): homecare_clients (um card por cliente; etapas lead, proposal, approved, active, paused, lost; plano e precos; proposta aceita inteira em quote jsonb com service_lines; foto em facade_photo_path; best_days, best_time_from/to, access_notes) e homecare_visits (first/cleaning/visit; scheduled/done/canceled; mesmas colunas de sync do Google que project_appointments). RLS so equipe aprovada (is_approved_user). Bucket privado homecare-photos, path {client_id}/facade-{timestamp}.jpg, politicas so para aprovados. Conferi antes: is_approved_user existe; tabelas e bucket ainda nao existiam.
