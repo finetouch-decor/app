@@ -60,6 +60,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .tab{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;color:var(--mute)}
 .tab[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .tab.icon{padding:0 12px}
+.modeTag{font-weight:800;font-size:14px;color:#006b7a;background:var(--mist);border-radius:999px;padding:4px 12px}
 
 
 .wrap{max-width:1180px;margin:0 auto;padding:24px max(3vw,16px) 60px}
@@ -77,6 +78,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.mode{display:flex;align-items:center;gap:16px;text-align:left;min-height:96px;padding:16px 20px;border-radius:18px;border:3px solid var(--line);background:#fff;cursor:pointer}
+.mode b{display:block;font-size:22px}.mode small{color:var(--mute);font-size:14px}
+.mode svg{flex:none}
+.mode[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
 .btn{min-height:52px;padding:0 22px;border-radius:14px;border:0;font-weight:800;cursor:pointer;background:var(--navy);color:#fff}
 .btn.aq{background:var(--aqua);color:var(--navy)}
 .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
@@ -90,15 +96,29 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .pre button{min-height:44px;padding:0 14px;border-radius:10px;border:2px dashed var(--line);background:#fff;font-weight:600;cursor:pointer}
 .items{margin-top:18px;display:grid;gap:10px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.it b{display:block}.it small{color:var(--mute)}
+.it b{display:block}.it small{color:var(--mute);display:block}
 .it .sq{font-weight:800;text-align:right;white-space:nowrap}
 .it .x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
 .tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
 @media(max-width:700px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tot div{background:var(--mist);border-radius:14px;padding:12px 14px}
 .tot b{display:block;font-size:26px;font-weight:800}
-.tot span{font-size:14px;color:var(--mute)}
+.tot span{font-size:14px;color:var(--mute);display:block}
 .empty{padding:26px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.sub3{font-size:18px;margin:22px 0 4px}
+.lst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+@media(max-width:800px){.lst{grid-template-columns:minmax(0,1fr)}}
+.ln2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln2 label{font-weight:700}.ln2 label small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.stp{display:flex;align-items:center;gap:6px;flex:none}
+.stp button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800;font-size:18px}
+.stp input{width:64px;height:44px;text-align:center;border:2px solid var(--line);border-radius:10px;font-weight:800}
+.tog{width:56px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-pressed=true]{background:var(--aqua)}.tog[aria-pressed=true]::after{left:28px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.seg button{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
 
 
 #v_prop{max-width:1100px;margin:0 auto}
@@ -106,12 +126,12 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .lang{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{min-height:40px;padding:0 14px;border:0;background:#fff;font-weight:800;cursor:pointer;color:var(--mute)}
 .lang button[aria-pressed=true]{background:var(--navy);color:#fff}
-.hero{background:var(--navy);color:#fff;border-radius:22px;padding:clamp(22px,3.5vw,40px);margin-top:16px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;position:relative;overflow:hidden}
+.hero{background:var(--navy);color:#fff;border-radius:22px;padding:clamp(22px,3.5vw,40px);margin-top:16px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
 .hero h1{font-size:clamp(30px,4vw,46px)}
 .hero p{color:#b8d4e3;margin:10px 0 0}
 .hero .for{color:var(--aqua);font-weight:800;margin:0 0 8px}
-.glass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative}
+.glass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .glass div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px}
 .glass b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;color:#fff}
 .glass span{font-size:14px;color:#b8d4e3}
@@ -119,34 +139,39 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 @media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
 .plan{position:relative;text-align:left;border:3px solid var(--line);background:#fff;border-radius:20px;padding:18px 18px 16px;cursor:pointer;min-height:150px}
 .plan[aria-pressed=true]{border-color:var(--aqua);box-shadow:0 18px 40px -22px rgba(0,174,196,.7)}
+.plan.best{background:linear-gradient(180deg,var(--mist),#fff 55%)}
 .plan .nm{font-weight:800;font-size:20px}
+.plan .fq{color:var(--mute);font-size:14px}
 .plan .pv{font-size:clamp(34px,4vw,44px);font-weight:800;line-height:1;margin-top:10px}
 .plan .pv small{font-size:16px;font-weight:600;color:var(--mute)}
+.plan .mo{color:var(--mute);font-weight:600;font-size:15px;margin-top:4px}
 .plan .sv{display:inline-block;margin-top:10px;background:var(--mist);color:#006b7a;font-weight:800;border-radius:999px;padding:4px 10px;font-size:14px}
 .plan .tag{position:absolute;top:-13px;right:16px;background:var(--aqua);color:var(--navy);font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}
 .det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 @media(max-width:800px){.det{grid-template-columns:minmax(0,1fr)}}
-.sum dl{margin:0;display:grid;gap:0}
+.sum dl{margin:0}
 .sum .ln{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .sum .ln dt{color:var(--mute)}.sum .ln dd{margin:0;font-weight:800;text-align:right}
 .sum .big{font-size:30px;color:var(--navy)}
+.sum .sec2{font-weight:800;margin-top:16px;color:var(--navy)}
 .strike{text-decoration:line-through;color:var(--mute);font-weight:600}
 .ben ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .ben li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
 .ben li::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--aqua) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23102a4b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;margin-top:2px}
 .terms{font-size:14px;color:var(--mute);margin-top:14px}
-.acc{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
 @media(max-width:600px){.acc{grid-template-columns:minmax(0,1fr)}}
 .done{border:3px solid var(--ok);background:#effaf4}
 .done h3{color:var(--ok);font-size:26px}
 
 
-.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px}
 .cfg .f input{text-align:right}
 .bens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:900px){.bens{grid-template-columns:minmax(0,1fr)}}
 .sec{margin-top:22px}
 .sec h3{font-size:20px;margin-bottom:10px}
+.cfgTabs{display:flex;gap:8px;margin-bottom:6px}
 
 .top{z-index:50}
 .f label,.h p{margin:0}
@@ -206,9 +231,10 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <div class="main">
 <div class="top" id="top">
   <div class="logo" id="logoBox"></div>
+  <span class="modeTag" id="modeTag"></span>
   <nav class="tabs" aria-label="Etapas">
-    <button class="tab" data-go="site" type="button">1 · Local</button>
-    <button class="tab" data-go="meas" type="button">2 · Medidas</button>
+    <button class="tab" data-go="site" type="button">1 · Cliente</button>
+    <button class="tab" data-go="meas" type="button">2 · Serviços</button>
     <button class="tab" data-go="prop" type="button">3 · Proposta</button>
     <button class="tab icon" data-go="cfg" type="button" aria-label="Configurações">⚙ Preços</button>
   </nav>
@@ -230,6 +256,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.mode{display:flex;align-items:center;gap:16px;text-align:left;min-height:96px;padding:16px 20px;border-radius:18px;border:3px solid var(--line);background:#fff;cursor:pointer}
+.mode b{display:block;font-size:22px}.mode small{color:var(--mute);font-size:14px}
+.mode svg{flex:none}
+.mode[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
 .btn{min-height:52px;padding:0 22px;border-radius:14px;border:0;font-weight:800;cursor:pointer;background:var(--navy);color:#fff}
 .btn.aq{background:var(--aqua);color:var(--navy)}
 .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
@@ -239,17 +270,20 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <main class="wrap">
 
 <section id="v_site">
-  <div class="h"><div><h2>Dados do local</h2><p>Preencha na chegada, antes de entrar.</p></div></div>
+  <div class="modes" role="group" aria-label="Tipo de cliente">
+    <button class="mode" type="button" data-mode="res"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 23L24 8l18 15v19H6z" fill="#e6fafa" stroke="#102a4b" stroke-width="2.5"/><rect x="12" y="25" width="9" height="9" fill="#00aec4"/><rect x="27" y="28" width="9" height="14" fill="#102a4b"/></svg><span><b>Residencial</b><small>Casas, townhomes, condomínios</small></span></button>
+    <button class="mode" type="button" data-mode="com"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9h38l-4 9H9z" fill="#00aec4"/><rect x="8" y="18" width="32" height="24" fill="#e6fafa" stroke="#102a4b" stroke-width="2.5"/><path d="M24 18v24M8 30h16" stroke="#102a4b" stroke-width="2.5"/></svg><span><b>Comercial</b><small>Lojas, restaurantes, escritórios</small></span></button>
+  </div>
   <div class="card g2">
-    <div class="f"><label for="biz">Nome do estabelecimento</label><input id="biz" placeholder="Ex.: Plant Street Bistro"></div>
-    <div class="f"><label>Tipo de negócio</label><div class="chips" id="kindChips"></div></div>
-    <div class="f"><label for="owner">Nome do dono / gerente</label><input id="owner"></div>
-    <div class="f"><label for="role">Cargo</label><input id="role" placeholder="Owner, Manager…"></div>
+    <div class="f"><label for="biz" id="bizL">Nome do estabelecimento</label><input id="biz"></div>
+    <div class="f" id="kindBox"><label>Tipo de negócio</label><div class="chips" id="kindChips"></div></div>
+    <div class="f"><label for="owner" id="ownerL">Nome do dono / gerente</label><input id="owner"></div>
+    <div class="f" id="roleBox"><label for="role">Cargo</label><input id="role" placeholder="Owner, Manager…"></div>
     <div class="f"><label for="phone">Telefone</label><input id="phone" type="tel"></div>
     <div class="f"><label for="email">E-mail</label><input id="email" type="email"></div>
     <div class="f full"><label for="addr">Endereço</label><input id="addr"></div>
-    <div class="f full"><label for="notes">Observações (só para você)</label><textarea id="notes" placeholder="Horário de abertura, quem decide, concorrente atual, estado dos vidros…"></textarea></div>
-    <div class="full row" style="justify-content:flex-end"><button class="btn" data-go="meas" type="button">Próximo: medidas →</button></div>
+    <div class="f full"><label for="notes">Observações (só para você)</label><textarea id="notes" placeholder="Quem decide, concorrente atual, estado dos vidros, acesso, cachorro…"></textarea></div>
+    <div class="full row" style="justify-content:flex-end"><button class="btn" data-go="meas" type="button">Próximo: serviços →</button></div>
   </div>
 </section>
 
@@ -260,33 +294,64 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .pre button{min-height:44px;padding:0 14px;border-radius:10px;border:2px dashed var(--line);background:#fff;font-weight:600;cursor:pointer}
 .items{margin-top:18px;display:grid;gap:10px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.it b{display:block}.it small{color:var(--mute)}
+.it b{display:block}.it small{color:var(--mute);display:block}
 .it .sq{font-weight:800;text-align:right;white-space:nowrap}
 .it .x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
 .tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
 @media(max-width:700px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tot div{background:var(--mist);border-radius:14px;padding:12px 14px}
 .tot b{display:block;font-size:26px;font-weight:800}
-.tot span{font-size:14px;color:var(--mute)}
+.tot span{font-size:14px;color:var(--mute);display:block}
 .empty{padding:26px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.sub3{font-size:18px;margin:22px 0 4px}
+.lst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+@media(max-width:800px){.lst{grid-template-columns:minmax(0,1fr)}}
+.ln2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln2 label{font-weight:700}.ln2 label small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.stp{display:flex;align-items:center;gap:6px;flex:none}
+.stp button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800;font-size:18px}
+.stp input{width:64px;height:44px;text-align:center;border:2px solid var(--line);border-radius:10px;font-weight:800}
+.tog{width:56px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-pressed=true]{background:var(--aqua)}.tog[aria-pressed=true]::after{left:28px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.seg button{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
 </style>
 <section id="v_meas" class="hide">
-  <div class="h"><div><h2>Medidas dos vidros</h2><p>Meça por fora. Medidas em polegadas (largura × altura de cada vidro).</p></div></div>
-  <div class="card">
-    <div class="add">
-      <div class="f"><label for="mType">Tipo</label><select id="mType"><option value="window">Janela</option><option value="door">Porta de vidro</option><option value="store">Vitrine / painel fixo</option><option value="transom">Bandeira (acima da porta)</option></select></div>
-      <div class="f"><label for="mW">Largura (in)</label><input id="mW" type="number" inputmode="decimal" min="1" placeholder="36"></div>
-      <div class="f"><label for="mH">Altura (in)</label><input id="mH" type="number" inputmode="decimal" min="1" placeholder="48"></div>
-      <div class="f"><label for="mQ">Qtd.</label><input id="mQ" type="number" inputmode="numeric" min="1" value="1"></div>
-      <div class="f"><label for="mSide">Lados</label><select id="mSide"><option value="out">Só por fora</option><option value="both">Dentro e fora</option></select></div>
-      <div class="f"><label for="mAcc">Acesso</label><select id="mAcc"><option value="ground">Do chão</option><option value="high">Escada / haste</option></select></div>
-      <button class="btn aq" id="addBtn" type="button">+ Adicionar</button>
+  <div id="comMeas">
+    <div class="h"><div><h2>Vidros e serviços (comercial)</h2><p>Meça por fora. Medidas em polegadas (largura × altura de cada vidro).</p></div></div>
+    <div class="card">
+      <div class="add">
+        <div class="f"><label for="mType">Tipo</label><select id="mType"><option value="window">Janela</option><option value="door">Porta de vidro</option><option value="store">Vitrine / painel fixo</option><option value="transom">Bandeira (acima da porta)</option></select></div>
+        <div class="f"><label for="mW">Largura (in)</label><input id="mW" type="number" inputmode="decimal" min="1" placeholder="36"></div>
+        <div class="f"><label for="mH">Altura (in)</label><input id="mH" type="number" inputmode="decimal" min="1" placeholder="48"></div>
+        <div class="f"><label for="mQ">Qtd.</label><input id="mQ" type="number" inputmode="numeric" min="1" value="1"></div>
+        <div class="f"><label for="mSide">Lados</label><select id="mSide"><option value="out">Só por fora</option><option value="both">Dentro e fora</option></select></div>
+        <div class="f"><label for="mAcc">Acesso</label><select id="mAcc"><option value="ground">Do chão</option><option value="high">Escada / haste</option></select></div>
+        <button class="btn aq" id="addBtn" type="button">+ Adicionar</button>
+      </div>
+      <div class="pre" id="presets"></div>
+      <div class="items" id="items"></div>
+      <h3 class="sub3">Outros serviços (avulsos, cobrados uma vez)</h3>
+      <div class="lst" id="comExtras"></div>
     </div>
-    <div class="pre" id="presets"></div>
-    <div class="items" id="items"></div>
+  </div>
+  <div id="resMeas">
+    <div class="h"><div><h2>Janelas e serviços (residencial)</h2><p>Conte as janelas da casa. Cada janela conta uma vez, mesmo com vários vidros.</p></div></div>
+    <div class="card">
+      <h3 class="sub3" style="margin-top:0">Janelas</h3>
+      <div class="lst" id="resWin"></div>
+      <h3 class="sub3">Em toda visita</h3>
+      <div class="lst" id="resRec"></div>
+      <h3 class="sub3">Outros serviços (avulsos, cobrados uma vez)</h3>
+      <div class="lst" id="resExtras"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
     <div class="tot" id="tot"></div>
     <div class="row" style="justify-content:space-between;margin-top:20px">
-      <button class="btn ghost" data-go="site" type="button">← Local</button>
+      <button class="btn ghost" data-go="site" type="button">← Cliente</button>
       <button class="btn" data-go="prop" type="button">Mostrar proposta ao cliente →</button>
     </div>
   </div>
@@ -298,12 +363,12 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .lang{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{min-height:40px;padding:0 14px;border:0;background:#fff;font-weight:800;cursor:pointer;color:var(--mute)}
 .lang button[aria-pressed=true]{background:var(--navy);color:#fff}
-.hero{background:var(--navy);color:#fff;border-radius:22px;padding:clamp(22px,3.5vw,40px);margin-top:16px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;position:relative;overflow:hidden}
+.hero{background:var(--navy);color:#fff;border-radius:22px;padding:clamp(22px,3.5vw,40px);margin-top:16px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
 .hero h1{font-size:clamp(30px,4vw,46px)}
 .hero p{color:#b8d4e3;margin:10px 0 0}
 .hero .for{color:var(--aqua);font-weight:800;margin:0 0 8px}
-.glass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative}
+.glass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .glass div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px}
 .glass b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;color:#fff}
 .glass span{font-size:14px;color:#b8d4e3}
@@ -311,23 +376,27 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 @media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
 .plan{position:relative;text-align:left;border:3px solid var(--line);background:#fff;border-radius:20px;padding:18px 18px 16px;cursor:pointer;min-height:150px}
 .plan[aria-pressed=true]{border-color:var(--aqua);box-shadow:0 18px 40px -22px rgba(0,174,196,.7)}
+.plan.best{background:linear-gradient(180deg,var(--mist),#fff 55%)}
 .plan .nm{font-weight:800;font-size:20px}
+.plan .fq{color:var(--mute);font-size:14px}
 .plan .pv{font-size:clamp(34px,4vw,44px);font-weight:800;line-height:1;margin-top:10px}
 .plan .pv small{font-size:16px;font-weight:600;color:var(--mute)}
+.plan .mo{color:var(--mute);font-weight:600;font-size:15px;margin-top:4px}
 .plan .sv{display:inline-block;margin-top:10px;background:var(--mist);color:#006b7a;font-weight:800;border-radius:999px;padding:4px 10px;font-size:14px}
 .plan .tag{position:absolute;top:-13px;right:16px;background:var(--aqua);color:var(--navy);font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}
 .det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 @media(max-width:800px){.det{grid-template-columns:minmax(0,1fr)}}
-.sum dl{margin:0;display:grid;gap:0}
+.sum dl{margin:0}
 .sum .ln{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .sum .ln dt{color:var(--mute)}.sum .ln dd{margin:0;font-weight:800;text-align:right}
 .sum .big{font-size:30px;color:var(--navy)}
+.sum .sec2{font-weight:800;margin-top:16px;color:var(--navy)}
 .strike{text-decoration:line-through;color:var(--mute);font-weight:600}
 .ben ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .ben li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
 .ben li::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--aqua) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23102a4b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;margin-top:2px}
 .terms{font-size:14px;color:var(--mute);margin-top:14px}
-.acc{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
 @media(max-width:600px){.acc{grid-template-columns:minmax(0,1fr)}}
 .done{border:3px solid var(--ok);background:#effaf4}
 .done h3{color:var(--ok);font-size:26px}
@@ -364,23 +433,26 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </section>
 
 <style>
-.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px}
 .cfg .f input{text-align:right}
 .bens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:900px){.bens{grid-template-columns:minmax(0,1fr)}}
 .sec{margin-top:22px}
 .sec h3{font-size:20px;margin-bottom:10px}
+.cfgTabs{display:flex;gap:8px;margin-bottom:6px}
 </style>
 <section id="v_cfg" class="hide">
   <div class="h"><div><h2>Preços e textos</h2><p>Valores de exemplo para você ajustar. Ficam salvos neste aparelho.</p></div><button class="btn ghost" id="resetCfg" type="button">Voltar ao padrão</button></div>
   <div class="card">
-    <div class="note">Preços de partida baseados nas médias de Orlando para lojas (cerca de US$40–150 por visita). Ajuste com o que você aprender nas primeiras visitas.</div>
-    <div class="sec"><h3>Preço base (limpeza avulsa)</h3><div class="cfg" id="cfgP"></div></div>
-    <div class="sec"><h3>Descontos dos planos (sobre o avulso)</h3><div class="cfg" id="cfgD"></div></div>
-    <div class="sec"><h3>Benefícios de cada plano (uma linha por benefício)</h3><div class="note" style="margin-bottom:12px">Benefícios de exemplo: revise antes de mostrar ao cliente e mantenha só o que você realmente vai cumprir.</div><div class="bens" id="cfgB"></div></div>
+    <div class="cfgTabs chips" role="group" aria-label="Tabela"><button type="button" class="chip" data-cfg="res">Residencial</button><button type="button" class="chip" data-cfg="com">Comercial</button></div>
+    <div class="note" id="cfgNote" style="margin-top:12px"></div>
+    <div class="sec"><h3>Preço base</h3><div class="cfg" id="cfgP"></div></div>
+    <div class="sec"><h3>Outros serviços (avulsos)</h3><div class="cfg" id="cfgX"></div></div>
+    <div class="sec"><h3 id="cfgDT">Planos</h3><div class="cfg" id="cfgD"></div></div>
+    <div class="sec"><h3>Benefícios de cada plano (uma linha por benefício)</h3><div class="bens" id="cfgB"></div></div>
     <div class="sec"><h3>Condições do contrato</h3><div class="g2"><div class="f"><label for="t_en">Inglês</label><textarea id="t_en"></textarea></div><div class="f"><label for="t_pt">Português</label><textarea id="t_pt"></textarea></div></div></div>
     <div class="sec"><h3>Logo</h3><p style="margin:0 0 10px;color:var(--mute)">A logo mostrada é uma recriação. Para usar o arquivo original, escolha o PNG da logo aqui.</p><div class="row"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button class="btn ghost" id="logoReset" type="button">Usar a recriação</button></div></div>
-    <div class="sec row" style="justify-content:space-between"><button class="btn ghost" id="newProp" type="button">Nova proposta (limpar local e medidas)</button><button class="btn" data-go="meas" type="button">Voltar às medidas</button></div>
+    <div class="sec row" style="justify-content:space-between"><button class="btn ghost" id="newProp" type="button">Nova proposta (limpar cliente e serviços)</button><button class="btn" data-go="meas" type="button">Voltar aos serviços</button></div>
   </div>
 </section>
 </main>
@@ -411,117 +483,201 @@ init();
 {
 const LOGO=`<svg viewBox="0 0 1743 517" role="img" aria-label="Fine Touch Home Care" style="height:44px;width:auto;display:block"><defs><clipPath id="cc"><circle cx="254" cy="258" r="254"/></clipPath></defs><g clip-path="url(#cc)"><circle cx="254" cy="258" r="254" fill="#102a4b"/><g fill="#fff"><rect x="112" y="0" width="22" height="517"/><rect x="112" y="40" width="330" height="18"/><rect x="112" y="226" width="400" height="22"/><rect x="262" y="226" width="22" height="300"/><rect x="438" y="214" width="16" height="44"/></g></g><text x="580" y="300" font-family="Saira,sans-serif" font-weight="500" font-size="400" fill="#102a4b" textLength="842" lengthAdjust="spacingAndGlyphs">FINE</text><text x="580" y="512" font-family="Saira,sans-serif" font-weight="600" font-size="262" fill="#00aec4" textLength="842" lengthAdjust="spacingAndGlyphs">TOUCH</text><text x="1488" y="418" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="255" lengthAdjust="spacingAndGlyphs">HOME</text><text x="1488" y="502" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="210" lengthAdjust="spacingAndGlyphs">CARE</text></svg>`;
 const KINDS=["Restaurante","Loja","Escritório","Clínica / dentista","Salão / barbearia","Academia","Imobiliária","Outro"];
-const KEN={"Restaurante":"restaurant","Loja":"store","Escritório":"office","Clínica / dentista":"clinic","Salão / barbearia":"salon","Academia":"gym","Imobiliária":"real estate office","Outro":"business"};
-const TYP={window:["Janela","window","windows","janelas"],door:["Porta de vidro","glass door","glass doors","portas"],store:["Vitrine / painel","storefront panel","storefront panels","vitrines"],transom:["Bandeira","transom","transoms","bandeiras"]};
+const TYP={window:["Janela"],door:["Porta de vidro"],store:["Vitrine / painel"],transom:["Bandeira"]};
 const PRESETS=[["door",36,84,"Porta 36×84"],["door",72,84,"Porta dupla 72×84"],["store",72,96,"Vitrine 72×96"],["store",48,96,"Vitrine 48×96"],["window",36,48,"Janela 36×48"],["transom",36,18,"Bandeira 36×18"]];
-const C0={out:.30,both:.20,door:6,high:1.3,minOne:120,minPlan:65,dW:20,dB:15,dM:10,
- ben:{w:{en:"Same day and time every week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months\nPriority booking for extra cleanings",pt:"Mesmo dia e horário toda semana, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses\nPrioridade para limpezas extras"},
-  b:{en:"Same day every other week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months",pt:"Mesmo dia a cada duas semanas, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses"},
-  m:{en:"Same day every month\nEntrance doors and handles detailed every visit\nPrice locked for 12 months",pt:"Mesmo dia todo mês\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses"}},
- terms:{en:"Billed monthly by card. No long-term commitment: cancel any time with 30 days' notice. Glass more than 12 ft high, paint or construction residue and hard water stain removal are quoted separately.",pt:"Cobrança mensal no cartão. Sem fidelidade: cancele quando quiser com 30 dias de aviso. Vidros acima de 3,5 m, resíduo de tinta ou obra e remoção de manchas de água dura são orçados à parte."}};
-const PL=[["w","Weekly","Semanal",52/12,"dW","Cleanest look","Vidro sempre limpo"],["b","Every 2 weeks","Quinzenal",26/12,"dB","Most popular","Mais escolhido"],["m","Monthly","Mensal",1,"dM","",""]];
-const L={en:{for:"Proposal for",title:"Window cleaning plan",sub:n=>`Prepared for ${n}. Choose how often you'd like your glass cleaned.`,panes:"glass pieces",sqft:"sq ft of glass",doors:"glass doors",perv:"/ visit",save:p=>`Save ${p}% vs. one-time`,sumT:"Your contract",one:"One-time cleaning",visit:"Price per visit",vpm:"Visits per month",month:"Monthly contract",year:"Per year",scope:"Scope",out:"Outside",both:"Inside & outside",mix:"Outside (some inside & out)",benT:"Included in this plan",sign:"Name of the person approving",accept:"Accept this proposal",doneT:"Proposal accepted",doneP:(n,p,mo)=>`${n} chose the ${p} plan: ${mo} per month. We'll confirm the first visit by text.`,date:"Date"},
- pt:{for:"Proposta para",title:"Plano de limpeza de vidros",sub:n=>`Preparada para ${n}. Escolha com que frequência quer seus vidros limpos.`,panes:"vidros",sqft:"pés² de vidro",doors:"portas de vidro",perv:"/ visita",save:p=>`Economia de ${p}% sobre o avulso`,sumT:"Seu contrato",one:"Limpeza avulsa",visit:"Preço por visita",vpm:"Visitas por mês",month:"Contrato mensal",year:"Por ano",scope:"Escopo",out:"Por fora",both:"Dentro e fora",mix:"Por fora (alguns dentro e fora)",benT:"Incluído neste plano",sign:"Nome de quem aprova",accept:"Aceitar proposta",doneT:"Proposta aceita",doneP:(n,p,mo)=>`${n} escolheu o plano ${p}: ${mo} por mês. Confirmamos a primeira visita por mensagem.`,date:"Data"}};
+const clone=o=>JSON.parse(JSON.stringify(o));
 
-const KEY="fthc_field_v1";
-const blank=()=>({view:"site",biz:"Plant Street Bistro",kind:"Restaurante",owner:"",role:"",phone:"",email:"",addr:"",notes:"",items:[{t:"store",w:72,h:96,q:4,s:"out",a:"ground"},{t:"door",w:36,h:84,q:2,s:"both",a:"ground"},{t:"window",w:36,h:48,q:3,s:"out",a:"ground"},{t:"transom",w:36,h:18,q:2,s:"out",a:"ground"}],plan:"b",lang:"en",signed:"",accepted:false,C:JSON.parse(JSON.stringify(C0)),logo:""});
+/* Preços padrão. Comercial: o Mensal é o preço cheio por visita; Semanal e Quinzenal têm desconto sobre ele,
+   e o Quinzenal (do meio) tem o maior desconto. Residencial: segue os planos do site (dólares de desconto por visita). */
+const C0={
+ com:{out:.30,both:.20,door:6,high:1.3,minVisit:65,onePrem:30,minOne:120,dW:10,dB:20,dM:0,xWalk:149,xSign:49,xAwn:99,xHard:8,
+  ben:{w:{en:"Same day and time every week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months",pt:"Mesmo dia e horário toda semana, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses"},
+   b:{en:"Same day every other week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months\nPriority booking for extra cleanings",pt:"Mesmo dia a cada duas semanas, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses\nPrioridade para limpezas extras"},
+   m:{en:"Same day every month\nEntrance doors and handles detailed every visit",pt:"Mesmo dia todo mês\nPortas de entrada e puxadores detalhados em toda visita"}},
+  terms:{en:"Billed monthly by card. No long-term commitment: cancel any time with 30 days' notice. Glass more than 12 ft high and paint or construction residue are quoted separately.",pt:"Cobrança mensal no cartão. Sem fidelidade: cancele quando quiser com 30 dias de aviso. Vidros acima de 3,5 m e resíduo de tinta ou obra são orçados à parte."}},
+ res:{win:9,winOut:5,upper:1.25,big:14,slide:10,french:4,screen:3,track:3,hard:8,coat:3,memberFree:1,minOne:150,minPlan:99,offS:50,offQ:100,offM:150,
+  gut1:149,gut2:199,solar:8,solarMin:99,pwDrive:149,pwLanai:99,soft1:349,soft2:449,
+  ben:{s:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"},
+   q:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"},
+   m:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"}},
+  terms:{en:"Membership is billed in easy monthly payments. Extra services are charged once, on the first visit.",pt:"O plano é cobrado em parcelas mensais. Os serviços extras são cobrados uma vez, na primeira visita."}}
+};
+const PLANS={
+ com:[["w","Weekly","Semanal",52,"dW"],["b","Every 2 weeks","Quinzenal",26,"dB"],["m","Monthly","Mensal",12,"dM"]],
+ res:[["s","Twice a year","Semestral",2,"offS"],["q","Every 3 months","Trimestral",4,"offQ"],["m","Monthly","Mensal",12,"offM"]]};
+const BEST={com:"b",res:"q"};
+const COMX=[["walk","xWalk","Lavagem da calçada / entrada (pressure wash)","Sidewalk & entrance pressure wash"],["sign","xSign","Limpeza do letreiro / placa","Sign cleaning"],["awn","xAwn","Limpeza do toldo","Awning cleaning"]];
+const RESX=[["gut","Limpeza de calhas","Gutter cleaning"],["solar","Painéis solares","Solar panel cleaning"],["drive","Pressure wash: garagem / entrada","Driveway pressure wash"],["lanai","Pressure wash: pátio / lanai","Patio / lanai pressure wash"],["soft","Soft wash da casa","House soft wash"]];
+
+const L={en:{for:"Proposal for",tCom:"Window cleaning plan",tRes:"Window cleaning membership",sub:n=>`Prepared for ${n}. Choose how often you'd like your glass cleaned.`,perv:"/ visit",permo:"/ month",save:p=>`Save ${p}% vs. one-time`,best:"Best value",sumT:"Your plan",one:"One-time cleaning",visit:"Price per visit",vpy:"Cleanings per year",month:"Monthly payment",year:"Per year",scope:"Scope",out:"Outside",both:"Inside & outside",mix:"Outside (some inside & out)",extras:"Extra services (first visit, one time)",first:"First visit total",benT:"Included in this plan",sign:"Name of the person approving",accept:"Accept this proposal",doneT:"Proposal accepted",doneP:(n,p,mo)=>`${n} chose the ${p} plan: ${mo} per month. We'll confirm the first visit by text.`,date:"Date",g1c:"glass pieces",g2c:"sq ft of glass",g3c:"glass doors",g1r:"windows",g2r:"sliding doors",g3r:"extra services"},
+ pt:{for:"Proposta para",tCom:"Plano de limpeza de vidros",tRes:"Plano de limpeza de janelas",sub:n=>`Preparada para ${n}. Escolha com que frequência quer seus vidros limpos.`,perv:"/ visita",permo:"/ mês",save:p=>`Economia de ${p}% sobre o avulso`,best:"Melhor custo-benefício",sumT:"Seu plano",one:"Limpeza avulsa",visit:"Preço por visita",vpy:"Limpezas por ano",month:"Parcela mensal",year:"Por ano",scope:"Escopo",out:"Por fora",both:"Dentro e fora",mix:"Por fora (alguns dentro e fora)",extras:"Serviços extras (na 1ª visita, uma vez)",first:"Total da 1ª visita",benT:"Incluído neste plano",sign:"Nome de quem aprova",accept:"Aceitar proposta",doneT:"Proposta aceita",doneP:(n,p,mo)=>`${n} escolheu o plano ${p}: ${mo} por mês. Confirmamos a primeira visita por mensagem.`,date:"Data",g1c:"vidros",g2c:"pés² de vidro",g3c:"portas de vidro",g1r:"janelas",g2r:"portas de correr",g3r:"serviços extras"}};
+
+const KEY="fthc_field_v2";
+const blank=()=>({view:"site",mode:"com",cfgTab:"com",biz:"",kind:"Restaurante",owner:"",role:"",phone:"",email:"",addr:"",notes:"",
+ items:[],cx:{walk:false,sign:false,awn:false,hard:false},
+ r:{win:22,win2:6,big:2,slide:1,french:0,side:"both",screens:false,tracks:false,hard:false,coat:true,gut:0,solar:0,drive:false,lanai:false,soft:0},
+ plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,C:clone(C0),logo:""});
 let S=blank();
-try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S={...S,...d,C:{...JSON.parse(JSON.stringify(C0)),...d.C}};}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S={...S,...d,r:{...S.r,...d.r},cx:{...S.cx,...d.cx},plan:{...S.plan,...d.plan},C:{com:{...clone(C0.com),...(d.C?.com||{})},res:{...clone(C0.res),...(d.C?.res||{})}}};}catch(e){}
+if(!S.items.length&&!S.biz){S.biz="Plant Street Bistro";S.items=[{t:"store",w:72,h:96,q:4,s:"out",a:"ground"},{t:"door",w:36,h:84,q:2,s:"both",a:"ground"},{t:"window",w:36,h:48,q:3,s:"out",a:"ground"},{t:"transom",w:36,h:18,q:2,s:"out",a:"ground"}];}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const m=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const m0=n=>"$"+Math.round(n).toLocaleString("en-US");
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}window.claude?.hot?.snapshot?.(()=>S);}
 
-function calc(){
-  const C=S.C;let sq=0,pieces=0,doors=0,base=0,anyBoth=false,allBoth=true;
+function calcCom(){
+  const C=S.C.com;let sq=0,pieces=0,doors=0,base=0,anyBoth=false,allBoth=true;
   S.items.forEach(i=>{const a=i.w*i.h/144*i.q;sq+=a;pieces+=i.q;if(i.t==="door")doors+=i.q;
     let p=a*C.out+(i.s==="both"?a*C.both:0);if(i.t==="door")p+=C.door*i.q;if(i.a==="high")p*=C.high;base+=p;
     if(i.s==="both")anyBoth=true;else allBoth=false;});
-  const one=Math.max(C.minOne,base);
-  const plans=PL.map(p=>{const v=Math.max(C.minPlan,base*(1-C[p[4]]/100));return{id:p[0],en:p[1],pt:p[2],vpm:p[3],v,mo:v*p[3],yr:v*p[3]*12,save:Math.max(0,Math.round((1-v/one)*100)),tag:{en:p[5],pt:p[6]}};});
-  return{sq,pieces,doors,base,one,plans,scope:!S.items.length?"out":allBoth?"both":anyBoth?"mix":"out"};
+  const full=Math.max(C.minVisit,base);
+  const one=Math.max(C.minOne,full*(1+C.onePrem/100));
+  const ex=COMX.filter(x=>S.cx[x[0]]).map(x=>[x[2],x[3],C[x[1]]]);
+  if(S.cx.hard)ex.push(["Remoção de manchas de água dura","Hard water stain removal",Math.max(49,pieces*C.xHard)]);
+  const plans=PLANS.com.map(p=>{const v=full*(1-C[p[4]]/100);return{id:p[0],en:p[1],pt:p[2],py:p[3],v,mo:v*p[3]/12,yr:v*p[3],save:Math.max(0,Math.round((1-v/one)*100))};});
+  return{mode:"com",one,plans,ex,g:[pieces,Math.round(sq),doors],scope:!S.items.length?"out":allBoth?"both":anyBoth?"mix":"out",units:{sq,pieces,base}};
 }
+function calcRes(){
+  const C=S.C.res,r=S.r,both=r.side==="both";
+  const per=both?C.win:C.winOut,low=Math.max(0,r.win-r.win2);
+  let wins=low*per+r.win2*per*C.upper+r.big*C.big*(both?1:.6)+r.slide*C.slide*(both?1:.6)+r.french*C.french;
+  const glass=r.win+r.big;
+  const rec=(r.screens?glass*C.screen:0)+(r.tracks?(r.win+r.slide)*C.track:0);
+  const perks=(r.hard?(glass+r.slide)*C.hard:0)+(r.coat?(glass+r.slide)*C.coat:0);
+  const one=Math.max(C.minOne,wins+rec+perks);
+  const memberPerks=C.memberFree?0:perks;
+  const ex=[];
+  if(r.gut)ex.push(["Limpeza de calhas","Gutter cleaning",r.gut===2?C.gut2:C.gut1]);
+  if(r.solar)ex.push([`Painéis solares (${r.solar})`,`Solar panels (${r.solar})`,Math.max(C.solarMin,r.solar*C.solar)]);
+  if(r.drive)ex.push(["Pressure wash: garagem / entrada","Driveway pressure wash",C.pwDrive]);
+  if(r.lanai)ex.push(["Pressure wash: pátio / lanai","Patio / lanai pressure wash",C.pwLanai]);
+  if(r.soft)ex.push(["Soft wash da casa","House soft wash",r.soft===2?C.soft2:C.soft1]);
+  const plans=PLANS.res.map(p=>{const v=Math.max(C.minPlan,wins+rec-C[p[4]])+memberPerks;return{id:p[0],en:p[1],pt:p[2],py:p[3],v,mo:v*p[3]/12,yr:v*p[3],save:Math.max(0,Math.round((1-v/one)*100))};});
+  return{mode:"res",one,plans,ex,g:[r.win+r.big,r.slide,ex.length],scope:both?"both":"out",units:{wins,rec,perks}};
+}
+const calc=()=>S.mode==="com"?calcCom():calcRes();
 
 function go(v){S.view=v;["site","meas","prop","cfg"].forEach(x=>$("v_"+x).classList.toggle("hide",x!==v));document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.go===v));
   if(v==="meas")renderMeas();if(v==="prop")renderProp();if(v==="cfg")renderCfg();save();scrollTo({top:0});}
-
 function renderLogo(){$("logoBox").innerHTML=S.logo?`<img src="${S.logo}" alt="Fine Touch Home Care">`:LOGO;}
-
+function renderMode(){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode));
+  $("modeTag").textContent=S.mode==="com"?"Comercial":"Residencial";
+  const com=S.mode==="com";
+  $("kindBox").classList.toggle("hide",!com);$("roleBox").classList.toggle("hide",!com);
+  $("bizL").textContent=com?"Nome do estabelecimento":"Nome do cliente / família";
+  $("ownerL").textContent=com?"Nome do dono / gerente":"Quem vai decidir";
+}
 function renderSite(){
   ["biz","owner","role","phone","email","addr","notes"].forEach(k=>$(k).value=S[k]);
   $("kindChips").innerHTML=KINDS.map(k=>`<button type="button" class="chip" data-kind="${k}" aria-pressed="${S.kind===k}">${k}</button>`).join("");
+  renderMode();
 }
-
+const stp=(k,lab,sub)=>`<div class="ln2"><label for="r_${k}">${lab}${sub?`<small>${sub}</small>`:""}</label><div class="stp"><button type="button" data-rs="${k}" data-d="-1" aria-label="Menos">−</button><input id="r_${k}" type="number" inputmode="numeric" min="0" value="${S.r[k]}"><button type="button" data-rs="${k}" data-d="1" aria-label="Mais">+</button></div></div>`;
+const tg=(o,k,lab,sub,attr)=>`<div class="ln2"><label>${lab}${sub?`<small>${sub}</small>`:""}</label><button type="button" class="tog" ${attr}="${k}" aria-pressed="${!!o[k]}" aria-label="${lab}"></button></div>`;
+const seg=(k,opts,lab,sub)=>`<div class="ln2"><label>${lab}${sub?`<small>${sub}</small>`:""}</label><div class="seg">${opts.map(o=>`<button type="button" data-rg="${k}" data-v="${o[0]}" aria-pressed="${String(S.r[k])===String(o[0])}">${o[1]}</button>`).join("")}</div></div>`;
 function renderMeas(){
-  const c=calc();
-  $("presets").innerHTML=`<span style="align-self:center;color:var(--mute);font-weight:600">Atalhos:</span>`+PRESETS.map((p,i)=>`<button type="button" data-pre="${i}">${p[3]}</button>`).join("");
-  $("items").innerHTML=S.items.length?S.items.map((i,n)=>{const a=i.w*i.h/144*i.q;return`<div class="it"><div><b>${i.q}× ${TYP[i.t][0]} · ${i.w}×${i.h} in</b><small>${i.s==="both"?"Dentro e fora":"Só por fora"} · ${i.a==="high"?"Escada / haste":"Do chão"}</small></div><div class="sq">${a.toFixed(1)} pés²</div><button class="x" type="button" data-del="${n}" aria-label="Remover">×</button></div>`;}).join(""):`<div class="empty">Nenhum vidro ainda. Use os campos acima ou os atalhos.</div>`;
-  $("tot").innerHTML=[["Vidros",c.pieces],["Pés² de vidro",Math.round(c.sq)],["Avulso (para você)",m0(c.one)],["Quinzenal / visita",m0(c.plans[1].v)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  const com=S.mode==="com",c=calc(),C=S.C[S.mode];
+  $("comMeas").classList.toggle("hide",!com);$("resMeas").classList.toggle("hide",com);
+  if(com){
+    $("presets").innerHTML=`<span style="align-self:center;color:var(--mute);font-weight:600">Atalhos:</span>`+PRESETS.map((p,i)=>`<button type="button" data-pre="${i}">${p[3]}</button>`).join("");
+    $("items").innerHTML=S.items.length?S.items.map((i,n)=>{const a=i.w*i.h/144*i.q;return`<div class="it"><div><b>${i.q}× ${TYP[i.t][0]} · ${i.w}×${i.h} in</b><small>${i.s==="both"?"Dentro e fora":"Só por fora"} · ${i.a==="high"?"Escada / haste":"Do chão"}</small></div><div class="sq">${a.toFixed(1)} pés²</div><button class="x" type="button" data-del="${n}" aria-label="Remover">×</button></div>`;}).join(""):`<div class="empty">Nenhum vidro ainda. Use os campos acima ou os atalhos.</div>`;
+    $("comExtras").innerHTML=COMX.map(x=>tg(S.cx,x[0],x[2],m0(C[x[1]]),"data-cx")).join("")+tg(S.cx,"hard","Remoção de manchas de água dura",`${m0(C.xHard)} por vidro`,"data-cx");
+    $("tot").innerHTML=[["Vidros",c.g[0]],["Pés² de vidro",c.g[1]],["Mensal / visita (cheio)",m0(c.plans[2].v)],["Quinzenal / visita",m0(c.plans[1].v)]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  }else{
+    $("resWin").innerHTML=stp("win","Janelas comuns","Single e double-hung")+stp("win2","Dessas, no 2º andar ou acima","Mais caras por precisar de escada")+stp("big","Janelas grandes (picture)","Vidro fixo grande")+stp("slide","Portas de vidro de correr","")+stp("french","Janelas com grade (francesas)","Adicional por janela")+seg("side",[["both","Dentro e fora"],["out","Só por fora"]],"Lados","");
+    $("resRec").innerHTML=tg(S.r,"screens","Limpeza das telas",`${m0(C.screen)} por tela`,"data-rt")+tg(S.r,"tracks","Trilhos e parapeitos",`${m0(C.track)} por janela/porta`,"data-rt")+tg(S.r,"coat","Proteção do vidro (coating)",C.memberFree?"Grátis no plano":`${m0(C.coat)} por vidro`,"data-rt")+tg(S.r,"hard","Remoção de manchas de água dura",C.memberFree?"Grátis no plano":`${m0(C.hard)} por vidro`,"data-rt");
+    $("resExtras").innerHTML=seg("gut",[[0,"Não"],[1,"1 andar"],[2,"2 andares"]],"Limpeza de calhas","")+stp("solar","Painéis solares","Quantidade de placas")+tg(S.r,"drive","Pressure wash: garagem / entrada",m0(C.pwDrive),"data-rt")+tg(S.r,"lanai","Pressure wash: pátio / lanai",m0(C.pwLanai),"data-rt")+seg("soft",[[0,"Não"],[1,"1 andar"],[2,"2 andares"]],"Soft wash da casa","");
+    $("tot").innerHTML=[["Janelas",c.g[0]],["Avulso",m0(c.one)],["Trimestral / visita",m0(c.plans[1].v)],["Extras (1 vez)",m0(c.ex.reduce((a,x)=>a+x[2],0))]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  }
 }
-
 function renderProp(){
-  const c=calc(),T=L[S.lang],sel=c.plans.find(p=>p.id===S.plan)||c.plans[1],nm=S.biz||"your business";
+  const c=calc(),T=L[S.lang],sel=c.plans.find(p=>p.id===S.plan[S.mode])||c.plans[1],nm=S.biz||(S.mode==="com"?"your business":"your home"),best=BEST[S.mode];
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang));
   $("pDate").textContent=T.date+": "+new Date().toLocaleDateString(S.lang==="en"?"en-US":"pt-BR",{month:"long",day:"numeric",year:"numeric"});
   $("pFor").textContent=T.for+" "+nm;
-  $("pTitle").textContent=T.title;
+  $("pTitle").textContent=S.mode==="com"?T.tCom:T.tRes;
   $("pSub").textContent=T.sub((S.owner?S.owner+", ":"")+nm);
-  $("pGlass").innerHTML=[[c.pieces,T.panes],[Math.round(c.sq),T.sqft],[c.doors,T.doors]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
-  $("plans").innerHTML=c.plans.map(p=>`<button type="button" class="plan" data-plan="${p.id}" aria-pressed="${p.id===sel.id}">${p.tag[S.lang]?`<span class="tag">${p.tag[S.lang]}</span>`:""}<div class="nm">${p[S.lang]}</div><div class="pv">${m0(p.v)} <small>${T.perv}</small></div>${p.save?`<span class="sv">${T.save(p.save)}</span>`:""}</button>`).join("");
-  const scope=T[c.scope];
+  const gl=S.mode==="com"?[T.g1c,T.g2c,T.g3c]:[T.g1r,T.g2r,T.g3r];
+  $("pGlass").innerHTML=c.g.map((v,i)=>`<div><b>${v}</b><span>${gl[i]}</span></div>`).join("");
+  $("plans").innerHTML=c.plans.map(p=>`<button type="button" class="plan${p.id===best?" best":""}" data-plan="${p.id}" aria-pressed="${p.id===sel.id}">${p.id===best?`<span class="tag">${T.best}</span>`:""}<div class="nm">${p[S.lang]}</div><div class="pv">${m0(p.v)} <small>${T.perv}</small></div><div class="mo">${m0(p.mo)} ${T.permo}</div>${p.save?`<span class="sv">${T.save(p.save)}</span>`:""}</button>`).join("");
   $("pSumT").textContent=T.sumT+" · "+sel[S.lang];
-  $("pSum").innerHTML=[[T.scope,scope],[T.one,`<span class="strike">${m0(c.one)}</span>`],[T.visit,m0(sel.v)],[T.vpm,sel.vpm===1?"1":sel.vpm.toFixed(1).replace(".",S.lang==="pt"?",":".")],[T.month,`<span class="big">${m0(sel.mo)}</span>`],[T.year,m0(sel.yr)]].map(x=>`<div class="ln"><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");
+  const exT=c.ex.reduce((a,x)=>a+x[2],0);
+  let rows=[[T.scope,T[c.scope]],[T.one,`<span class="strike">${m0(c.one)}</span>`],[T.visit,m0(sel.v)],[T.vpy,sel.py],[T.month,`<span class="big">${m0(sel.mo)}</span>`],[T.year,m0(sel.yr)]];
+  let html=rows.map(x=>`<div class="ln"><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");
+  if(c.ex.length){html+=`<div class="sec2">${T.extras}</div>`+c.ex.map(x=>`<div class="ln"><dt>${esc(S.lang==="en"?x[1]:x[0])}</dt><dd>${m0(x[2])}</dd></div>`).join("")+`<div class="ln"><dt>${T.first}</dt><dd>${m0(sel.v+exT)}</dd></div>`;}
+  $("pSum").innerHTML=html;
   $("pBenT").textContent=T.benT;
-  $("pBen").innerHTML=(S.C.ben[sel.id][S.lang]||"").split("\n").filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join("");
-  $("pTerms").textContent=S.C.terms[S.lang];
+  $("pBen").innerHTML=(S.C[S.mode].ben[sel.id][S.lang]||"").split("\n").filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join("");
+  $("pTerms").textContent=S.C[S.mode].terms[S.lang];
   $("signL").textContent=T.sign;$("acceptBtn").textContent=T.accept;$("signName").value=S.signed;
   $("accBox").classList.toggle("hide",S.accepted);$("doneBox").classList.toggle("hide",!S.accepted);
   if(S.accepted){$("doneT").textContent=T.doneT;$("doneP").textContent=T.doneP(S.signed,sel[S.lang],m0(sel.mo));}
 }
-
+const CF={com:{P:[["out","Fora, por pé² ($)"],["both","Adicional dentro, por pé² ($)"],["door","Por porta, detalhe ($)"],["high","Multiplicador escada/haste (×)"],["minVisit","Mínimo por visita ($)"],["onePrem","Avulso: acréscimo sobre o mensal (%)"],["minOne","Mínimo avulso ($)"]],
+  X:[["xWalk","Calçada / entrada ($)"],["xSign","Letreiro ($)"],["xAwn","Toldo ($)"],["xHard","Água dura, por vidro ($)"]],
+  D:[["dW","Semanal: desconto (%)"],["dB","Quinzenal: desconto (%)"],["dM","Mensal: desconto (%)"]],DT:"Planos: desconto sobre o preço mensal (o mensal é o preço cheio)",
+  B:[["w","Semanal"],["b","Quinzenal"],["m","Mensal"]],
+  note:"Comercial: o preço por visita sai da área de vidro (pés²). Calibrei para uma loja pequena cair na faixa de mercado de lojas (≈US$40–150 por visita só por fora). O Mensal é o preço cheio; o Quinzenal tem o maior desconto e fica como a melhor opção."},
+ res:{P:[["win","Janela, dentro e fora ($)"],["winOut","Janela, só por fora ($)"],["upper","Multiplicador 2º andar (×)"],["big","Janela grande ($)"],["slide","Porta de correr ($)"],["french","Adicional janela com grade ($)"],["screen","Tela ($)"],["track","Trilho/parapeito ($)"],["coat","Coating, por vidro ($)"],["hard","Água dura, por vidro ($)"],["memberFree","Coating e água dura grátis no plano (1=sim, 0=não)"],["minOne","Mínimo avulso ($)"],["minPlan","Mínimo por visita no plano ($)"]],
+  X:[["gut1","Calhas 1 andar ($)"],["gut2","Calhas 2 andares ($)"],["solar","Painel solar, por placa ($)"],["solarMin","Painéis: mínimo ($)"],["pwDrive","PW garagem/entrada ($)"],["pwLanai","PW pátio/lanai ($)"],["soft1","Soft wash 1 andar ($)"],["soft2","Soft wash 2 andares ($)"]],
+  D:[["offS","Semestral: $ de desconto por visita"],["offQ","Trimestral: $ de desconto por visita"],["offM","Mensal: $ de desconto por visita"]],DT:"Planos: dólares de desconto por visita (igual ao site)",
+  B:[["s","Semestral"],["q","Trimestral"],["m","Mensal"]],
+  note:"Residencial: preço por janela baseado na média de Orlando (US$10–20 por janela dentro e fora; casa média ≈US$210). Os descontos ($50 / $100 / $150 por visita) e os benefícios são os mesmos do teu site, que vieram da MiNT. Os preços dos serviços extras são estimativas para você ajustar."}};
 function renderCfg(){
-  const C=S.C;
-  const P=[["out","Fora, por pé² ($)"],["both","Adicional dentro, por pé² ($)"],["door","Por porta, detalhe ($)"],["high","Multiplicador escada/haste (×)"],["minOne","Mínimo avulso ($)"],["minPlan","Mínimo por visita no plano ($)"]];
-  $("cfgP").innerHTML=P.map(p=>`<div class="f"><label for="c_${p[0]}">${p[1]}</label><input id="c_${p[0]}" type="number" step="any" inputmode="decimal" value="${C[p[0]]}"></div>`).join("");
-  $("cfgD").innerHTML=[["dW","Semanal (%)"],["dB","Quinzenal (%)"],["dM","Mensal (%)"]].map(p=>`<div class="f"><label for="c_${p[0]}">${p[1]}</label><input id="c_${p[0]}" type="number" step="any" inputmode="decimal" value="${C[p[0]]}"></div>`).join("");
-  $("cfgB").innerHTML=[["w","Semanal"],["b","Quinzenal"],["m","Mensal"]].map(p=>`<div><b>${p[1]}</b><div class="f" style="margin-top:6px"><label for="b_${p[0]}_en">Inglês</label><textarea id="b_${p[0]}_en">${esc(C.ben[p[0]].en)}</textarea></div><div class="f" style="margin-top:6px"><label for="b_${p[0]}_pt">Português</label><textarea id="b_${p[0]}_pt">${esc(C.ben[p[0]].pt)}</textarea></div></div>`).join("");
+  const t=S.cfgTab,C=S.C[t],F=CF[t];
+  document.querySelectorAll("[data-cfg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cfg===t));
+  $("cfgNote").textContent=F.note;$("cfgDT").textContent=F.DT;
+  const inp=a=>a.map(p=>`<div class="f"><label for="c_${p[0]}">${p[1]}</label><input id="c_${p[0]}" type="number" step="any" inputmode="decimal" value="${C[p[0]]}"></div>`).join("");
+  $("cfgP").innerHTML=inp(F.P);$("cfgX").innerHTML=inp(F.X);$("cfgD").innerHTML=inp(F.D);
+  $("cfgB").innerHTML=F.B.map(p=>`<div><b>${p[1]}</b><div class="f" style="margin-top:6px"><label for="b_${p[0]}_en">Inglês</label><textarea id="b_${p[0]}_en">${esc(C.ben[p[0]].en)}</textarea></div><div class="f" style="margin-top:6px"><label for="b_${p[0]}_pt">Português</label><textarea id="b_${p[0]}_pt">${esc(C.ben[p[0]].pt)}</textarea></div></div>`).join("");
   $("t_en").value=C.terms.en;$("t_pt").value=C.terms.pt;
 }
-
-function summary(){const c=calc(),sel=c.plans.find(p=>p.id===S.plan);
-  return [`PROPOSTA ACEITA — Fine Touch Home Care`,`Local: ${S.biz} (${S.kind})`,`Contato: ${S.owner}${S.role?" — "+S.role:""} · ${S.phone} · ${S.email}`,`Endereço: ${S.addr}`,`Aprovado por: ${S.signed} em ${new Date().toLocaleDateString("pt-BR")}`,`Plano: ${sel.pt} · ${m0(sel.v)}/visita · ${m0(sel.mo)}/mês · ${m0(sel.yr)}/ano`,`Avulso de referência: ${m0(c.one)}`,`Vidros: ${c.pieces} peças, ${Math.round(c.sq)} pés²`,...S.items.map(i=>`- ${i.q}× ${TYP[i.t][0]} ${i.w}×${i.h} in, ${i.s==="both"?"dentro e fora":"só fora"}${i.a==="high"?", escada/haste":""}`),`Obs.: ${S.notes}`].join("\n");}
+function summary(){const c=calc(),sel=c.plans.find(p=>p.id===S.plan[S.mode]),com=S.mode==="com";
+  const lines=[`PROPOSTA ACEITA — Fine Touch Home Care (${com?"Comercial":"Residencial"})`,`Cliente: ${S.biz}${com?" ("+S.kind+")":""}`,`Contato: ${S.owner}${S.role&&com?" — "+S.role:""} · ${S.phone} · ${S.email}`,`Endereço: ${S.addr}`,`Aprovado por: ${S.signed} em ${new Date().toLocaleDateString("pt-BR")}`,`Plano: ${sel.pt} · ${m0(sel.v)}/visita · ${m0(sel.mo)}/mês · ${m0(sel.yr)}/ano`,`Avulso de referência: ${m0(c.one)}`];
+  if(com){lines.push(`Vidros: ${c.g[0]} peças, ${c.g[1]} pés²`,...S.items.map(i=>`- ${i.q}× ${TYP[i.t][0]} ${i.w}×${i.h} in, ${i.s==="both"?"dentro e fora":"só fora"}${i.a==="high"?", escada/haste":""}`));}
+  else{const r=S.r;lines.push(`Janelas: ${r.win} comuns (${r.win2} no 2º andar+), ${r.big} grandes, ${r.slide} portas de correr, ${r.french} com grade · ${r.side==="both"?"dentro e fora":"só fora"}`,`Em toda visita: ${[r.screens&&"telas",r.tracks&&"trilhos",r.coat&&"coating",r.hard&&"água dura"].filter(Boolean).join(", ")||"—"}`);}
+  if(c.ex.length)lines.push("Extras (1ª visita): "+c.ex.map(x=>`${x[0]} ${m0(x[2])}`).join("; "));
+  lines.push(`Obs.: ${S.notes}`);return lines.join("\n");}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.go){go(d.go);return;}
+  if(d.mode){S.mode=d.mode;S.cfgTab=d.mode;S.accepted=false;renderMode();save();return;}
   if(d.kind){S.kind=d.kind;renderSite();save();return;}
   if(d.pre){const p=PRESETS[+d.pre];$("mType").value=p[0];$("mW").value=p[1];$("mH").value=p[2];$("mQ").focus();return;}
   if(d.del){S.items.splice(+d.del,1);renderMeas();save();return;}
-  if(d.plan){S.plan=d.plan;renderProp();save();return;}
+  if(d.cx){S.cx[d.cx]=!S.cx[d.cx];renderMeas();save();return;}
+  if(d.rt){S.r[d.rt]=!S.r[d.rt];renderMeas();save();return;}
+  if(d.rg){const v=d.v;S.r[d.rg]=isNaN(+v)?v:+v;renderMeas();save();return;}
+  if(d.rs){const k=d.rs;S.r[k]=Math.max(0,(+S.r[k]||0)+(+d.d));if(k==="win"&&S.r.win2>S.r.win)S.r.win2=S.r.win;if(k==="win2")S.r.win2=Math.min(S.r.win2,S.r.win);renderMeas();save();return;}
+  if(d.plan){S.plan[S.mode]=d.plan;renderProp();save();return;}
   if(d.lang){S.lang=d.lang;renderProp();save();return;}
+  if(d.cfg){S.cfgTab=d.cfg;renderCfg();save();return;}
   if(b.id==="addBtn"){const w=parseFloat($("mW").value),h=parseFloat($("mH").value),q=parseInt($("mQ").value)||1;
     if(!(w>0&&h>0)){$("mW").focus();return;}
     S.items.push({t:$("mType").value,w,h,q,s:$("mSide").value,a:$("mAcc").value});$("mW").value="";$("mH").value="";$("mQ").value=1;renderMeas();save();$("mW").focus();return;}
   if(b.id==="acceptBtn"){const n=$("signName").value.trim();if(!n){$("signName").focus();return;}S.signed=n;S.accepted=true;renderProp();save();return;}
   if(b.id==="undoAcc"){S.accepted=false;renderProp();save();return;}
   if(b.id==="copyBtn"){navigator.clipboard?.writeText(summary()).then(()=>$("copyMsg").textContent="Copiado!",()=>$("copyMsg").textContent="Não foi possível copiar neste navegador.");return;}
-  if(b.id==="resetCfg"){S.C=JSON.parse(JSON.stringify(C0));renderCfg();save();return;}
+  if(b.id==="resetCfg"){S.C[S.cfgTab]=clone(C0[S.cfgTab]);renderCfg();save();return;}
   if(b.id==="logoReset"){S.logo="";renderLogo();save();return;}
-  if(b.id==="newProp"){const keep={C:S.C,logo:S.logo,lang:S.lang};S={...blank(),...keep,biz:"",items:[]};renderSite();go("site");return;}
+  if(b.id==="newProp"){const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab};S={...blank(),...keep};renderSite();go("site");return;}
 });
 document.addEventListener("input",e=>{
   const t=e.target,id=t.id;
   if(["biz","owner","role","phone","email","addr","notes"].includes(id)){S[id]=t.value;save();return;}
   if(id==="signName"){S.signed=t.value;save();return;}
-  if(id.startsWith("c_")){const v=parseFloat(t.value);if(!isNaN(v)){S.C[id.slice(2)]=v;save();}return;}
-  if(id.startsWith("b_")){const [,p,l]=id.split("_");S.C.ben[p][l]=t.value;save();return;}
-  if(id==="t_en"||id==="t_pt"){S.C.terms[id.slice(2)]=t.value;save();return;}
+  if(id.startsWith("r_")){const k=id.slice(2);S.r[k]=Math.max(0,parseInt(t.value)||0);if(S.r.win2>S.r.win)S.r.win2=S.r.win;save();return;}
+  if(id.startsWith("c_")){const v=parseFloat(t.value);if(!isNaN(v)){S.C[S.cfgTab][id.slice(2)]=v;save();}return;}
+  if(id.startsWith("b_")){const [,p,l]=id.split("_");S.C[S.cfgTab].ben[p][l]=t.value;save();return;}
+  if(id==="t_en"||id==="t_pt"){S.C[S.cfgTab].terms[id.slice(2)]=t.value;save();return;}
 });
+document.addEventListener("change",e=>{if(e.target.id.startsWith("r_"))renderMeas();});
 $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;renderLogo();save();};r.readAsDataURL(f);});
 
 document.getElementById("presentBtn").addEventListener("click",()=>{document.body.classList.toggle("present");$("presentBtn").textContent=document.body.classList.contains("present")?"Sair da tela cheia":"⛶ Tela cheia";});
-function start(d){if(d&&d.items)S={...S,...d};renderLogo();renderSite();go(S.view||"site");}
+function start(d){if(d&&d.r)S={...S,...d};renderLogo();renderSite();go(S.view||"site");}
 window.hcStart=()=>start(null);
 }
 
