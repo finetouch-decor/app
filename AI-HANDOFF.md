@@ -10,6 +10,9 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Corrige menu da tela Cotacoes (Home Care)
+Status: CONCLUIDO. So homecare-quotes.html: faltavam os itens CRM e Agenda da secao Home Care no menu dessa pagina (a insercao anterior pulou a pagina porque o botao "Abrir no CRM" ja tinha href="/homecare-crm"). Conferido: todas as paginas com menu tem Cotacoes, CRM e Agenda na secao Home Care.
+
 ### 2026-12-17 — Claude — Home Care: link da Agenda no menu (FT-018, ajuste)
 Status: CONCLUIDO (pedido do Fabinho). Nenhum SQL.
 Arquivos: so o menu lateral das paginas com a secao Home Care (1 linha "Agenda" -> /agenda?hc=1, depois de CRM). Abre a mesma Agenda (projects.html); o ?hc=1 so evita que markAgendaNav destaque este link junto com o Agenda de Execucao. Nada mudou na logica. Junto: a Agenda abre sempre no Mes (agendaMode inicial 'month' em projects.html); o botao Semana continua.
