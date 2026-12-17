@@ -10,6 +10,12 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-16 — Claude — Cotacoes Home Care: residencial + comercial, regra dos planos (FT-017, ajuste)
+Status: AGUARDANDO merge. Nenhum SQL. Nada no banco.
+Arquivos: homecare-quotes.html (so esta pagina). Menu e vercel.json nao mudaram.
+Resumo: Primeira escolha da tela agora e Residencial x Comercial, cada um com regra propria. Comercial: medidas em polegadas como antes; o Mensal e o preco cheio por visita (minimo $65 aplicado ANTES do desconto, o que corrige o bug de os 3 planos darem $65 iguais); Quinzenal tem o maior desconto (20%) e aparece como Melhor custo-beneficio; Semanal 10%; avulso = mensal +30% (min $120); extras avulsos: calcada, letreiro, toldo, agua dura. Residencial: contagem de janelas (comuns, no 2o andar, grandes, portas de correr, com grade, lados), em toda visita (telas, trilhos, coating, agua dura) e extras avulsos na 1a visita (calhas, paineis solares, pressure wash garagem e patio, soft wash). Planos Semestral / Trimestral (Melhor custo-beneficio) / Mensal com os mesmos $ de desconto e beneficios do site da Home Care (src/lib/membership-plans.ts no Lovable: $50/$100/$150, coating, agua dura gratis, prioridade). Precos residenciais sao estimativas a partir da media de Orlando. Chave do localStorage mudou para fthc_field_v2 (a v1 fica ignorada).
+Teste: Playwright 1180x820 com Supabase bloqueado. Comercial exemplo: semanal $94, quinzenal $83, mensal $104; servico pequeno (1 porta): $59 / $52 / $65. Residencial exemplo: $200 / $150 / $100 por visita, extras na 1a visita. Sem erro de script.
+
 ### 2026-12-16 — Claude — Home Care no menu + tela de Cotacoes (FT-017)
 Status: CONCLUIDO (PR #8 mergeado; deploy de producao OK na Vercel). Nenhum SQL. Nada no banco.
 Arquivos: homecare-quotes.html (novo), vercel.json (rewrite /homecare-quotes), AI-TASKS.md, e no menu lateral das 20 paginas com menu: uma divisoria + titulo "Home Care" (cor aqua #00aec4, estilo inline, sem mexer no CSS de cada pagina) e o item "Cotações" (/homecare-quotes), logo depois de Pendências/Melhorias e antes de Admin. Nao mexi em logica, API, convite, SMS, numeracao, agenda nem Google.
