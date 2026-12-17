@@ -10,6 +10,12 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care: tabela de precos residencial definida pelo Fabinho
+Status: CONCLUIDO. Nenhum SQL. So homecare-quotes.html (C0.res).
+Valores (precos-base da 1a limpeza, sem desconto de plano): janela so fora $7; dentro e fora $11; picture window $18; porta de correr $15; 2o andar +25%; French window +$4; tela $3; trilho/parapeito $4 por janela; coating $3 por vidro; agua dura $8 por vidro; minimo avulso $150; calhas 1 andar $149 / 2 andares $199; painel solar $9 por placa, minimo $149; pressure wash garagem $149 e patio/lanai $149; soft wash 1 andar $349 / 2 andares $449.
+Como os precos ficam salvos em cada aparelho (localStorage), entrou uma migracao (resPriceVer 2): na primeira abertura troca so esses precos residenciais; descontos dos planos, beneficios, condicoes, tabela comercial e propostas ja salvas (S.lock) nao mudam. Edicoes feitas depois em Precos continuam valendo.
+Teste: Playwright com precos antigos salvos -> tabela nova aplicada, comercial/beneficios/descontos mantidos, edicao posterior mantida.
+
 ### 2026-12-17 — Claude — Home Care na mesma escala do ERP
 Status: CONCLUIDO (pedido do Fabinho: fonte da Home Care maior que o resto). Nenhum SQL.
 Arquivos: homecare-quotes.html, homecare-crm.html, homecare-proposals.html (so CSS). Telas internas com zoom .8 (Cotacoes: cabecalho, Cliente, Servicos, Precos; CRM e Propostas: pagina e ficha). A aba Proposta (tela do cliente no iPad) e o PDF continuam no tamanho cheio. Menu lateral dessas paginas com line-height normal, igual ao Dashboard (antes herdava 1.5 da Home Care e ficava mais espacado).

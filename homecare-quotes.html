@@ -597,8 +597,9 @@ const C0={
    b:{en:"Same day every other week, before you open\nEntrance doors and handles detailed every visit\nPrice locked for 12 months\nPriority booking for extra cleanings",pt:"Mesmo dia a cada duas semanas, antes de abrir\nPortas de entrada e puxadores detalhados em toda visita\nPreço travado por 12 meses\nPrioridade para limpezas extras"},
    m:{en:"Same day every month\nEntrance doors and handles detailed every visit",pt:"Mesmo dia todo mês\nPortas de entrada e puxadores detalhados em toda visita"}},
   terms:{en:"Billed monthly by card. No long-term commitment: cancel any time with 30 days' notice. Glass more than 12 ft high and paint or construction residue are quoted separately.",pt:"Cobrança mensal no cartão. Sem fidelidade: cancele quando quiser com 30 dias de aviso. Vidros acima de 3,5 m e resíduo de tinta ou obra são orçados à parte."}},
- res:{win:9,winOut:5,upper:1.25,big:14,slide:10,french:4,screen:3,track:3,hard:8,coat:3,memberFree:1,minOne:150,minPlan:99,offS:50,offQ:100,offM:150,
-  gut1:149,gut2:199,solar:8,solarMin:99,pwDrive:149,pwLanai:99,soft1:349,soft2:449,
+ /* Tabela residencial definida pelo Fabinho em 2026-12-17 (precos-base da 1a limpeza, sem desconto de plano). */
+ res:{win:11,winOut:7,upper:1.25,big:18,slide:15,french:4,screen:3,track:4,hard:8,coat:3,memberFree:1,minOne:150,minPlan:99,offS:50,offQ:100,offM:150,
+  gut1:149,gut2:199,solar:9,solarMin:149,pwDrive:149,pwLanai:149,soft1:349,soft2:449,
   ben:{s:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"},
    q:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"},
    m:{en:"Protective glass coating at every visit\nFree hard water stain removal\nPriority scheduling",pt:"Proteção do vidro (coating) em toda visita\nRemoção de manchas de água dura grátis\nPrioridade no agendamento"}},
@@ -621,6 +622,10 @@ const blank=()=>({view:"site",mode:"com",cfgTab:"com",biz:"",kind:"Restaurante",
  plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,crm:{id:null,stage:"",err:"",days:[],tfrom:"",tto:"",access:"",date:"",time:"",dur:90,photo:"",visitId:null},C:clone(C0),logo:""});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S={...S,...d,r:{...S.r,...d.r},cx:{...S.cx,...d.cx},plan:{...S.plan,...d.plan},C:{com:{...clone(C0.com),...(d.C?.com||{})},res:{...clone(C0.res),...(d.C?.res||{})}}};}catch(e){}
+/* Tabela residencial nova (v2): troca so os precos residenciais salvos no aparelho; beneficios, condicoes,
+   descontos dos planos e a tabela comercial ficam como estao. Propostas ja salvas usam os precos delas (S.lock). */
+const RES_PRICE_VER=2,RES_KEYS=["win","winOut","upper","big","slide","french","screen","track","coat","hard","minOne","gut1","gut2","solar","solarMin","pwDrive","pwLanai","soft1","soft2"];
+if((S.resPriceVer||0)<RES_PRICE_VER){RES_KEYS.forEach(k=>{S.C.res[k]=C0.res[k];});S.resPriceVer=RES_PRICE_VER;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 S.crm={...blank().crm,...(S.crm||{})};
 if(S.crm.id&&!S.crm.stage)S.crm.stage=S.accepted?"approved":"proposal";
 if(!S.items.length&&!S.biz){S.biz="Plant Street Bistro";S.items=[{t:"store",w:72,h:96,q:4,s:"out",a:"ground"},{t:"door",w:36,h:84,q:2,s:"both",a:"ground"},{t:"window",w:36,h:48,q:3,s:"out",a:"ground"},{t:"transom",w:36,h:18,q:2,s:"out",a:"ground"}];}
@@ -731,7 +736,7 @@ const CF={com:{P:[["out","Fora, por pé² ($)"],["both","Adicional dentro, por p
   X:[["gut1","Calhas 1 andar ($)"],["gut2","Calhas 2 andares ($)"],["solar","Painel solar, por placa ($)"],["solarMin","Painéis: mínimo ($)"],["pwDrive","PW garagem/entrada ($)"],["pwLanai","PW pátio/lanai ($)"],["soft1","Soft wash 1 andar ($)"],["soft2","Soft wash 2 andares ($)"]],
   D:[["offS","Semestral: $ de desconto por visita"],["offQ","Trimestral: $ de desconto por visita"],["offM","Mensal: $ de desconto por visita"]],DT:"Planos: dólares de desconto por visita (igual ao site)",
   B:[["s","Semestral"],["q","Trimestral"],["m","Mensal"]],
-  note:"Residencial: preço por janela baseado na média de Orlando (US$10–20 por janela dentro e fora; casa média ≈US$210). Os descontos ($50 / $100 / $150 por visita) e os benefícios são os mesmos do teu site, que vieram da MiNT. Os preços dos serviços extras são estimativas para você ajustar."}};
+  note:"Residencial: tabela definida por você em 17/12/2026 (preços-base da 1ª limpeza, sem desconto de plano). Os descontos dos planos ($50 / $100 / $150 por visita) e os benefícios continuam os do site."}};
 function renderCfg(){
   const t=S.cfgTab,C=S.C[t],F=CF[t];
   document.querySelectorAll("[data-cfg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cfg===t));
@@ -896,7 +901,7 @@ document.addEventListener("click",e=>{
   if(b.id==="pdfBtn"){openPdf();return;}
   if(b.id==="pdfPrint"){printPdf();return;}
   if(b.id==="pdfClose"){closePdf();return;}
-  if(b.id==="newProp"){pendingPhoto=null;const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot};S={...blank(),...keep};renderSite();go("site");return;}
+  if(b.id==="newProp"){pendingPhoto=null;const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot,resPriceVer:S.resPriceVer};S={...blank(),...keep};renderSite();go("site");return;}
 });
 document.addEventListener("input",e=>{
   const t=e.target,id=t.id;
@@ -921,7 +926,7 @@ async function loadFromDb(id,pdf){
   if(!hasDb())return;
   const r=await db.from("homecare_clients").select("*").eq("id",id).single();
   if(r.error||!r.data)return;
-  const c=r.data,q=c.quote||{},keep={C:S.C,logo:S.logo,pdfFoot:S.pdfFoot,cfgTab:S.cfgTab};
+  const c=r.data,q=c.quote||{},keep={C:S.C,logo:S.logo,pdfFoot:S.pdfFoot,cfgTab:S.cfgTab,resPriceVer:S.resPriceVer};
   pendingPhoto=null;S={...blank(),...keep};
   S.mode=c.mode;S.biz=c.name||"";S.kind=c.kind||S.kind;S.owner=c.contact_name||"";S.role=c.contact_role||"";S.phone=c.phone||"";S.email=c.email||"";S.addr=c.address||"";S.notes=c.notes||"";
   if(q.items)S.items=q.items;if(q.r)S.r={...S.r,...q.r};if(q.cx)S.cx={...S.cx,...q.cx};if(q.plan)S.plan[c.mode]=q.plan;if(q.lang)S.lang=q.lang;
@@ -933,7 +938,7 @@ async function loadFromDb(id,pdf){
 }
 function start(d){if(d&&d.r)S={...S,...d};renderLogo();renderSite();
   const u=new URLSearchParams(location.search),id=u.get("id");
-  if(u.get("new")){const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot};pendingPhoto=null;S={...blank(),...keep};renderSite();go("site");history.replaceState(null,"","/homecare-quotes");return;}
+  if(u.get("new")){const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot,resPriceVer:S.resPriceVer};pendingPhoto=null;S={...blank(),...keep};renderSite();go("site");history.replaceState(null,"","/homecare-quotes");return;}
   if(id&&/^[0-9a-f-]{36}$/i.test(id)){history.replaceState(null,"","/homecare-quotes");loadFromDb(id,u.get("pdf")==="1").catch(()=>go(S.view||"site"));return;}
   go(S.view||"site");}
 window.hcStart=()=>start(null);
