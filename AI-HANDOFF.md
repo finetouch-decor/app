@@ -10,6 +10,9 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Vercel sem comentarios no GitHub
+Status: CONCLUIDO. vercel.json: "github": { "silent": true }. O robo da Vercel parou de comentar em cada PR/commit, o que gerava e-mail do GitHub para o Fabinho a cada alteracao (pedido dele). Deploy continua igual.
+
 ### 2026-12-17 — Claude — Corrige menu da tela Cotacoes (Home Care)
 Status: CONCLUIDO. So homecare-quotes.html: faltavam os itens CRM e Agenda da secao Home Care no menu dessa pagina (a insercao anterior pulou a pagina porque o botao "Abrir no CRM" ja tinha href="/homecare-crm"). Conferido: todas as paginas com menu tem Cotacoes, CRM e Agenda na secao Home Care.
 

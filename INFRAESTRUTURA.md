@@ -17,6 +17,7 @@ O sistema tem 2 pernas principais:
 
 - **GitHub**: `https://github.com/finetouch-decor/app.git` — único repo, contém TODO o ERP (páginas HTML/JS em multi-page, sem build step) E as serverless functions em `/api/*.js`.
 - **Vercel**: time `finetouch` (`team_JvquXNUc6vGGUruLBJXnZtzF`), projeto `app` (id `prj_YEb27h1ukfV8Gya0ufublpmgd1dP`) — é o deploy desse mesmo repo. Outros projetos Vercel do time: `paige-winterpark` (site de cliente específico), `finetouch-catalog` (catálogo público).
+- **Vercel silenciosa no GitHub** (`vercel.json` → `github.silent: true`, desde 2026-12-17): o robô da Vercel não comenta em PR/commit, para não gerar e-mail ao dono a cada alteração.
 - **Rotas do ERP** (ver `vercel.json`): `/dashboard`, `/app` (CRM/Leads), `/quotes` (Orçamentos), `/proposals` (Propostas), `/invoices`, `/projects` (Obras), `/purchases` (Compras), `/financial`, `/reports`, `/marketing`, `/services`, `/tasks`, `/users`.
 - **Push no GitHub**: preciso de um Personal Access Token do usuário a cada sessão (não persiste) — peço um "fine-grained token" com "Contents: Read and write" no repo `finetouch-decor/app`, uso uma vez no `git push` embutido na URL, nunca salvo.
 - **⚠️ Clonagem**: o sandbox de bash (`mcp__workspace__bash`) É PERSISTENTE dentro da mesma sessão, mas reseta entre sessões novas ou após compactação de contexto — sempre reclone antes de assumir que `/tmp/ft-repos/app` existe.
