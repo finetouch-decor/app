@@ -195,12 +195,12 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .pdfBar .go{background:var(--aqua);color:var(--navy)}.pdfBar .cl{background:rgba(255,255,255,.12);color:#fff}
 .doc{width:8.5in;min-height:11in;margin:20px auto;background:#fff;color:#102a4b;font:13px/1.42 "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);position:relative;padding:0 0 .6in}
 .doc .band{height:12px;background:linear-gradient(90deg,#102a4b 0 70%,#00aec4 70%)}
-.doc .hd{display:flex;justify-content:space-between;align-items:flex-start;padding:.32in .55in .1in}
+.doc .hd{display:flex;justify-content:space-between;align-items:flex-start;padding:.28in .55in .06in}
 .doc .hd .lg svg,.doc .hd .lg img{height:50px;width:auto}
 .doc .hd .tt{text-align:right}
 .doc .hd .tt b{display:block;font-size:30px;letter-spacing:.06em;color:#102a4b;line-height:1}
 .doc .hd .tt span{display:block;color:#475971;font-size:12.5px;margin-top:6px}
-.doc .sec{padding:0 .55in;margin-top:.15in}
+.doc .sec{padding:0 .55in;margin-top:.12in}
 .doc h2{font-size:11.5px;letter-spacing:.08em;color:#00879a;margin:0 0 6px;text-transform:uppercase}
 .doc .to{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;background:#f3fafb;border-radius:12px;padding:10px 14px}
 .doc .to b{font-size:17px;display:block}
@@ -224,7 +224,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .doc .pl li{margin:2px 0}
 .doc .one{margin-top:8px;color:#475971;font-size:12.5px}
 .doc .terms{font-size:12px;color:#475971}
-.doc .sign{display:grid;grid-template-columns:1.5fr 1.2fr .8fr;gap:22px;margin-top:30px}
+.doc .sign{display:grid;grid-template-columns:1.5fr 1.2fr .8fr;gap:22px;margin-top:22px}
 .doc .sign div{border-top:1.5px solid #102a4b;padding-top:6px;font-size:12px;color:#475971}
 .doc .acc{background:#effaf4;border:2px solid #0a8f5b;color:#0a6b46;border-radius:12px;padding:10px 14px;font-weight:700}
 .doc .ft{position:absolute;left:0;right:0;bottom:0;padding:.14in .55in;border-top:4px solid #00aec4;display:flex;justify-content:space-between;gap:16px;font-size:11.5px;color:#475971}
@@ -814,8 +814,8 @@ async function saveCrm(){
 }
 /* ---- PDF para o cliente ---- */
 const TYP_EN={window:"Window",door:"Glass door",store:"Storefront panel",transom:"Transom"};
-const PL_={en:{prop:"PROPOSAL",to:"Prepared for",svc:"Scope of service",glass:"Glass",size:"Size (in)",qty:"Qty",sides:"Sides",area:"Area (sq ft)",total:"Total",out:"Outside",both:"Inside & outside",plans:"Choose your plan",rec:"Recommended",you:"Selected",pv:"/ visit",pm:"/ month",py:"per year",save:p=>`Save ${p}% vs. one-time`,one:v=>`One-time cleaning, no plan: ${v} per visit.`,ex:"Extra services (first visit, one time)",terms:"Terms",sign:"Client signature",date:"Date",name:"Printed name",acc:(n,d)=>`Accepted by ${n} on ${d}.`,win:"Standard windows",up:"on 2nd floor or higher",big:"Picture windows",sl:"Sliding glass doors",fr:"French / grid windows",every:"Every visit",scr:"screen cleaning",trk:"tracks & sills",coat:"protective glass coating",hw:"hard water stain removal",item:"Item",price:"Price"},
- pt:{prop:"PROPOSTA",to:"Preparada para",svc:"Escopo do serviço",glass:"Vidro",size:"Medida (pol)",qty:"Qtd.",sides:"Lados",area:"Área (pés²)",total:"Total",out:"Por fora",both:"Dentro e fora",plans:"Escolha seu plano",rec:"Recomendado",you:"Escolhido",pv:"/ visita",pm:"/ mês",py:"por ano",save:p=>`Economia de ${p}% sobre o avulso`,one:v=>`Limpeza avulsa, sem plano: ${v} por visita.`,ex:"Serviços extras (na 1ª visita, uma vez)",terms:"Condições",sign:"Assinatura do cliente",date:"Data",name:"Nome legível",acc:(n,d)=>`Aceita por ${n} em ${d}.`,win:"Janelas comuns",up:"no 2º andar ou acima",big:"Janelas grandes",sl:"Portas de vidro de correr",fr:"Janelas com grade (francesas)",every:"Em toda visita",scr:"limpeza das telas",trk:"trilhos e parapeitos",coat:"proteção do vidro (coating)",hw:"remoção de manchas de água dura",item:"Item",price:"Valor"}};
+const PL_={en:{prop:"PROPOSAL",to:"Prepared for",svc:"Scope of service",glass:"Glass",size:"Size (in)",qty:"Qty",sides:"Sides",area:"Area (sq ft)",total:"Total",out:"Outside",both:"Inside & outside",plans:"Choose your plan",rec:"Recommended",you:"Selected",pv:"/ visit",pm:"/ month",py:"per year",save:p=>`Save ${p}% vs. one-time`,one:v=>`One-time cleaning, no plan: ${v} per visit.`,ex:"Extra services (first visit, one time)",terms:"Terms",sign:"Client signature",date:"Date",name:"Printed name",acc:(n,d)=>`Accepted by ${n} on ${d}.`,win:"Standard windows",up:"on 2nd floor or higher",big:"Picture windows",sl:"Sliding glass doors",fr:"French / grid windows",every:"Every visit",scr:"screen cleaning",trk:"tracks & sills",coat:"protective glass coating",hw:"hard water stain removal",item:"Item",price:"Price",exT:"Extras total (charged once)",first:p=>`First visit total (${p} visit + extras)`},
+ pt:{prop:"PROPOSTA",to:"Preparada para",svc:"Escopo do serviço",glass:"Vidro",size:"Medida (pol)",qty:"Qtd.",sides:"Lados",area:"Área (pés²)",total:"Total",out:"Por fora",both:"Dentro e fora",plans:"Escolha seu plano",rec:"Recomendado",you:"Escolhido",pv:"/ visita",pm:"/ mês",py:"por ano",save:p=>`Economia de ${p}% sobre o avulso`,one:v=>`Limpeza avulsa, sem plano: ${v} por visita.`,ex:"Serviços extras (na 1ª visita, uma vez)",terms:"Condições",sign:"Assinatura do cliente",date:"Data",name:"Nome legível",acc:(n,d)=>`Aceita por ${n} em ${d}.`,win:"Janelas comuns",up:"no 2º andar ou acima",big:"Janelas grandes",sl:"Portas de vidro de correr",fr:"Janelas com grade (francesas)",every:"Em toda visita",scr:"limpeza das telas",trk:"trilhos e parapeitos",coat:"proteção do vidro (coating)",hw:"remoção de manchas de água dura",item:"Item",price:"Valor",exT:"Total dos extras (cobrado uma vez)",first:p=>`Total da 1ª visita (visita ${p.toLowerCase()} + extras)`}};
 function pdfHtml(){
   const c=calc(),T=L[S.lang],P=PL_[S.lang],en=S.lang==="en",com=S.mode==="com",best=BEST[S.mode],sel=c.plans.find(p=>p.id===S.plan[S.mode])||c.plans[1];
   const loc=en?"en-US":"pt-BR",today=new Date().toLocaleDateString(loc,{month:"long",day:"numeric",year:"numeric"});
@@ -829,7 +829,7 @@ function pdfHtml(){
     scope=`<table><tbody>${rows.map(x=>`<tr><td>${x[0]}</td><td class="n" style="font-weight:700">${x[1]}</td></tr>`).join("")}</tbody></table>`;}
   const plans=c.plans.map(p=>{const ben=(S.C[S.mode].ben[p.id][S.lang]||"").split("\n").filter(x=>x.trim());
     return`<div class="pl${p.id===sel.id?" sel":""}">${p.id===sel.id?`<span class="tg you">${P.you}</span>`:""}${p.id===best?`<span class="tg">${P.rec}</span>`:""}<div class="nm">${p[S.lang]}</div><div class="pv">${m0(p.v)} <small>${P.pv}</small></div><div class="mo">${m0(p.mo)} ${P.pm} · ${m0(p.yr)} ${P.py}</div>${p.save?`<span class="sv">${P.save(p.save)}</span>`:""}<ul>${ben.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`;}).join("");
-  const ex=c.ex.length?`<div class="sec"><h2>${P.ex}</h2><table><thead><tr><th>${P.item}</th><th class="n">${P.price}</th></tr></thead><tbody>${c.ex.map(x=>`<tr><td>${esc(en?x[1]:x[0])}</td><td class="n">${m0(x[2])}</td></tr>`).join("")}<tr class="trow"><td>${P.total}</td><td class="n">${m0(c.ex.reduce((a,x)=>a+x[2],0))}</td></tr></tbody></table></div>`:"";
+  const ex=c.ex.length?`<div class="sec"><h2>${P.ex}</h2><table><thead><tr><th>${P.item}</th><th class="n">${P.price}</th></tr></thead><tbody>${c.ex.map(x=>`<tr><td>${esc(en?x[1]:x[0])}</td><td class="n">${m0(x[2])}</td></tr>`).join("")}<tr><td>${P.exT}</td><td class="n" style="font-weight:700">${m0(c.ex.reduce((a,x)=>a+x[2],0))}</td></tr><tr class="trow"><td>${P.first(sel[S.lang])}</td><td class="n">${m0(sel.v+c.ex.reduce((a,x)=>a+x[2],0))}</td></tr></tbody></table></div>`:"";
   const acc=S.accepted&&S.signed?`<div class="acc">${esc(P.acc(S.signed,today))}</div>`:`<div class="sign"><div>${P.sign}</div><div>${P.name}</div><div>${P.date}</div></div>`;
   return`<div class="band"></div><div class="hd"><div class="lg">${logo}</div><div class="tt"><b>${P.prop}</b><span>${esc(com?T.tCom:T.tRes)}</span><span>${today}</span></div></div>
   <div class="sec"><h2>${P.to}</h2><div class="to"><div><b>${esc(S.biz||(com?"—":""))}</b>${esc(S.addr)}</div><div>${who}</div></div></div>
