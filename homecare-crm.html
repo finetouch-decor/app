@@ -25,6 +25,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 .hide{display:none!important}
 .sidebar,.sidebar *{font-family:'Inter',sans-serif}
+.sidebar{line-height:normal;font-size:16px}
   /* ─── SIDEBAR ─────────────────────────────────────────── */
   .sidebar { width:var(--sidebar); background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
   .sidebar-logo { padding:22px 18px 18px; border-bottom:1px solid rgba(255,255,255,0.1); }
@@ -111,6 +112,8 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <style>
 .top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);flex-wrap:wrap}
 .top h1{font-size:24px}
+/* mesma escala do resto do ERP */
+.main>.top,.main>.wrap,.drw{zoom:.8}
 .top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .btn{min-height:48px;padding:0 18px;border-radius:12px;border:0;font-weight:800;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}
 .btn.aq{background:var(--aqua);color:var(--navy)}

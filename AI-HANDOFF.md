@@ -10,6 +10,10 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care na mesma escala do ERP
+Status: CONCLUIDO (pedido do Fabinho: fonte da Home Care maior que o resto). Nenhum SQL.
+Arquivos: homecare-quotes.html, homecare-crm.html, homecare-proposals.html (so CSS). Telas internas com zoom .8 (Cotacoes: cabecalho, Cliente, Servicos, Precos; CRM e Propostas: pagina e ficha). A aba Proposta (tela do cliente no iPad) e o PDF continuam no tamanho cheio. Menu lateral dessas paginas com line-height normal, igual ao Dashboard (antes herdava 1.5 da Home Care e ficava mais espacado).
+
 ### 2026-12-17 — Claude — Home Care: tela Propostas + proposta salva ao gerar o PDF
 Status: CONCLUIDO (pedido do Fabinho). Nenhum SQL (usa homecare_clients).
 Arquivos: homecare-proposals.html (novo, rota /homecare-proposals), homecare-quotes.html, homecare-crm.html (botoes "PDF da proposta" e "Abrir na Cotacao" na ficha), vercel.json (rewrite), menu lateral (item "Propostas" depois de Cotacoes, 23 paginas), INFRAESTRUTURA.md.
