@@ -10,6 +10,10 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care: link da Agenda no menu (FT-018, ajuste)
+Status: CONCLUIDO (pedido do Fabinho). Nenhum SQL.
+Arquivos: so o menu lateral das paginas com a secao Home Care (1 linha "Agenda" -> /agenda?hc=1, depois de CRM). Abre a mesma Agenda (projects.html); o ?hc=1 so evita que markAgendaNav destaque este link junto com o Agenda de Execucao. Nada mudou na logica. Junto: a Agenda abre sempre no Mes (agendaMode inicial 'month' em projects.html); o botao Semana continua.
+
 ### 2026-12-17 — Claude — CRM da Home Care + aceite gera card + visita na Agenda (FT-018)
 Status: CONCLUIDO. PR #10 no ar; db/ft018-homecare-crm.sql aplicado no Supabase (migration ft018_homecare_crm) e conferido: 2 tabelas, bucket privado, 6 politicas.
 Arquivos: ver FT-018 no AI-TASKS.md.
