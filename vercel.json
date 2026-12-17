@@ -26,7 +26,8 @@
     { "source": "/login",     "destination": "/login.html" },
     { "source": "/pending",   "destination": "/pending.html" },
     { "source": "/sort-photos", "destination": "/sort-photos.html" },
-    { "source": "/homecare-quotes", "destination": "/homecare-quotes.html" }
+    { "source": "/homecare-quotes", "destination": "/homecare-quotes.html" },
+    { "source": "/homecare-crm", "destination": "/homecare-crm.html" }
   ],
   "headers": [
     {

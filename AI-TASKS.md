@@ -28,6 +28,16 @@ Fila compartilhada de trabalho entre Fabinho, Maia (ChatGPT) e Claude.
 
 ## Tarefas ativas
 
+### FT-018 — Home Care: CRM, aceite gera o card, foto da fachada e visita na Agenda
+Status: AGUARDANDO merge + SQL (db/ft018-homecare-crm.sql ainda nao aplicado)
+Prioridade: ALTA
+Responsável: Claude
+Solicitado por: Fabinho
+Criado em: 2026-12-17
+Arquivos/sistemas: db/ft018-homecare-crm.sql (novo: tabelas homecare_clients e homecare_visits, bucket privado homecare-photos), homecare-crm.html (novo), homecare-quotes.html, lib/calendar-sync.js (so ACRESCENTA as tarefas calendar-hc-push e calendar-hc-remove; o fluxo das obras nao mudou), test/homecare-calendar.test.js (novo), projects.html (Agenda: le e mostra as limpezas da Home Care, so leitura, cor aqua; nada mudou na gravacao das obras), vercel.json (rewrite /homecare-crm), menu lateral (1 linha "CRM" na secao Home Care em 21 paginas), INFRAESTRUTURA.md.
+Objetivo: Cliente aceita a proposta no iPad -> card no CRM da Home Care (etapa Aprovado). Depois do aceite: dados do contato, foto da fachada, melhores dias e horario, acesso, e data/hora da 1a limpeza -> visita na Agenda do ERP e evento na agenda do Google da contact@ com todas as informacoes.
+Resultado: Ver AI-HANDOFF.md de 2026-12-17.
+
 ### FT-017 — Home Care: secao no menu e tela de Cotacoes (proposta comercial no iPad)
 Status: CONCLUIDO (PR #8 mergeado e no ar em 2026-12-16; fase 1 sem banco)
 Prioridade: MEDIA

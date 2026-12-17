@@ -161,6 +161,7 @@ textarea{resize:vertical;min-height:60px;}
 .cal-k-install{background:#dcfce7;color:#166534;border-color:#86efac;}
 .cal-k-other{background:#f1f5f9;color:#334155;border-color:#cbd5e1;}
 .cal-k-blog{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;}
+.cal-k-hc{background:#e6fafa;color:#006b7a;border-color:#7fd8e3;}
 .cal-bar.cal-k-blog{white-space:normal;display:flex;flex-direction:column;align-items:stretch;justify-content:center;line-height:1.15;gap:0;}
 .cal-blog-ti,.cal-blog-st{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .cal-blog-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;}
@@ -254,6 +255,7 @@ textarea{resize:vertical;min-height:60px;}
       <a class="nav-item" href="/pendencias"><span class="icon">🧩</span>Pendências/Melhorias</a>
     <div class="nav-section" style="margin:10px 16px 0;padding:14px 4px 6px;border-top:1px solid rgba(0,174,196,.4);color:#00aec4">Home Care</div>
     <a class="nav-item" href="/homecare-quotes"><span class="icon">🪟</span>Cotações</a>
+    <a class="nav-item" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
     <div class="nav-section">Admin</div>
     <a class="nav-item" id="nav-users" href="/users" style="display:none"><span class="icon">👥</span>Usuários</a>
   
@@ -330,9 +332,10 @@ textarea{resize:vertical;min-height:60px;}
         <span class="cal-k-install">Instalação</span>
         <span class="cal-k-other">Outro</span>
         <span class="cal-k-blog">Blog</span>
+        <span class="cal-k-hc">Home Care</span>
         <label class="cal-blog-toggle"><input type="checkbox" id="agenda-show-blog" checked onchange="setShowBlog(this.checked)"> Mostrar blog</label>
       </div>
-      <p class="agenda-hint">Posts do blog ficam só nesta agenda. Visita, medição e instalação continuam indo para o Google.</p>
+      <p class="agenda-hint">Posts do blog ficam só nesta agenda. Visita, medição e instalação continuam indo para o Google. Limpezas da Home Care (azul-claro) também vão para o Google e abrem no CRM da Home Care.</p>
       <div id="agenda-blog-note"></div>
       <div id="agenda-grid"></div>
       <div id="agenda-unscheduled"></div>
@@ -519,6 +522,7 @@ const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let allProjects = [], clients = [], editingId = null, fechId = null, editingOrigStatus = null;
 let allAppts = [];
+let hcAppts = []; // limpezas da Home Care (FT-018), só leitura aqui; abrem no CRM da Home Care
 let allBlog = [];
 let blogUnavailable = null;
 let showBlog = true;
@@ -1343,7 +1347,16 @@ function apptSyncLine(a) {
   if (a.sync_status === 'synced') return '<div class="sync-ok">Na agenda do Google</div>';
   return '<div class="sync-bad">Salvo na obra; ainda não confirmado no Google.</div>';
 }
+async function loadHcVisits() {
+  try {
+    const hv = await db.from('homecare_visits').select('id,client_id,kind,status,starts_at,ends_at,homecare_clients(name)').neq('status', 'canceled');
+    hcAppts = hv.error ? [] : (hv.data || []).map(v => ({ id: v.id, hc: true, client_id: v.client_id, kind: 'homecare', hcKind: v.kind, starts_at: v.starts_at, ends_at: v.ends_at, hcName: (v.homecare_clients && v.homecare_clients.name) || 'Cliente', done: v.status === 'done' }));
+  } catch (e) { hcAppts = []; }
+}
+function calAppts() { return allAppts.concat(hcAppts); }
+function hcOpen(clientId) { if (safeId(clientId)) window.location.href = '/homecare-crm?id=' + clientId; }
 async function loadAppointments() {
+  await loadHcVisits();
   const { data, error } = await db.from('project_appointments').select('*').order('starts_at', { ascending: true });
   if (error) {
     agendaUnavailable = isAgendaSchemaError(error)
@@ -1576,12 +1589,13 @@ function apptSpan(a) {
   return { start: s, end: e };
 }
 function apptLabel(a) {
+  if (a.hc) return 'Home Care · ' + (a.hcKind === 'first' ? '1ª limpeza' : a.hcKind === 'visit' ? 'Visita' : 'Limpeza') + ' · ' + a.hcName + (a.done ? ' ✓' : '');
   const p = allProjects.find(x => x.id === a.project_id);
   const client = (p && p.clients && p.clients.name) || '';
   const name = (p && p.name) || 'Obra';
   return kindLbl(a.kind) + (client ? ' · ' + client : '') + ' · ' + name;
 }
-function calKindClass(kind) { return 'cal-k-' + (KIND[kind] ? kind : 'other'); }
+function calKindClass(kind) { if (kind === 'homecare') return 'cal-k-hc'; return 'cal-k-' + (KIND[kind] ? kind : 'other'); }
 function monthCells(firstOfMonth) {
   const bounds = monthBounds(firstOfMonth);
   const start = sundayOf(bounds.from);
@@ -1725,6 +1739,10 @@ function barHtml(placed, extraClass) {
     return '<button type="button" class="' + cls + '" title="' + esc(label) + '" style="grid-column:' + placed.col + ' / span ' + placed.span + ';grid-row:' + (placed.lane + 1) + '" onclick="event.stopPropagation();openBlog(\'' + id + '\')"><span class="cal-blog-ti">' + esc(b.title) + '</span><span class="cal-blog-st">' + esc(b.statusLabel) + '</span></button>';
   }
   const a = placed.e.a;
+  if (a.hc) {
+    const hcls = 'cal-bar cal-k-hc' + (placed.contL ? ' cont-l' : '') + (placed.contR ? ' cont-r' : '') + (extraClass ? ' ' + extraClass : '');
+    return '<button type="button" class="' + hcls + '" style="grid-column:' + placed.col + ' / span ' + placed.span + ';grid-row:' + (placed.lane + 1) + '" onclick="event.stopPropagation();hcOpen(\'' + safeId(a.client_id) + '\')">' + esc(apptLabel(a)) + '</button>';
+  }
   const id = safeId(a.id);
   const pid = safeId(a.project_id);
   const cls = 'cal-bar ' + calKindClass(a.kind) + (placed.contL ? ' cont-l' : '') + (placed.contR ? ' cont-r' : '') + (extraClass ? ' ' + extraClass : '');
@@ -1743,7 +1761,7 @@ function renderMonthGrid(range) {
       const isToday = ymd === today ? ' cal-today' : '';
       return '<button type="button" class="cal-day' + out + isToday + '" onclick="startApptOnDay(\'' + ymd + '\')"><span class="cal-num">' + Number(ymd.slice(8)) + '</span></button>';
     }).join('');
-    const obras = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start <= week[6] && e.end >= week[0]);
+    const obras = calAppts().map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start <= week[6] && e.end >= week[0]);
     const blogs = blogEvents().filter(b => b.day >= week[0] && b.day <= week[6]).map(b => ({ blog: b, start: b.day, end: b.day }));
     const overlapping = obras.concat(blogs).sort(compareSpan);
     const placed = placeLanes(week, overlapping);
@@ -1774,7 +1792,7 @@ function renderWeekGrid(range) {
   for (let i = 0; i < 7; i++) days.push(addDaysYmd(range.from, i));
   let startH = 7;
   let endH = 19;
-  allAppts.forEach(a => {
+  calAppts().forEach(a => {
     const span = apptSpan(a);
     if (span.end < days[0] || span.start > days[6]) return;
     days.forEach(day => {
@@ -1790,7 +1808,7 @@ function renderWeekGrid(range) {
   const px = 46;
   const today = todayNy();
   const heads = days.map(d => '<button type="button" class="cal-whead' + (d === today ? ' cal-today' : '') + '" onclick="startApptOnDay(\'' + d + '\')"><span>' + CAL_DOW[ymdDow(d)] + '</span><strong>' + Number(d.slice(8)) + '</strong></button>').join('');
-  const multi = allAppts.map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start !== e.end && e.start <= days[6] && e.end >= days[0]);
+  const multi = calAppts().map(a => Object.assign({ a }, apptSpan(a))).filter(e => e.start !== e.end && e.start <= days[6] && e.end >= days[0]);
   const blogs = blogEvents().filter(b => b.day >= days[0] && b.day <= days[6]).map(b => ({ blog: b, start: b.day, end: b.day }));
   const spanBars = placeLanes(days, multi.concat(blogs).sort(compareSpan)).map(p => barHtml(p)).join('');
   const gutter = [];
@@ -1798,11 +1816,12 @@ function renderWeekGrid(range) {
   const cols = days.map(day => {
     let slots = '';
     for (let h = startH; h < endH; h++) slots += '<button type="button" class="cal-slot" style="height:' + px + 'px" onclick="startApptOnDay(\'' + day + '\',' + h + ')"></button>';
-    const blocks = allAppts.map(a => {
+    const blocks = calAppts().map(a => {
       const slice = daySlice(a, day);
       if (!slice) return '';
       const top = ((Math.max(slice.start, startH * 60) - startH * 60) / 60) * px;
       const height = Math.max(22, ((Math.min(slice.end, endH * 60) - Math.max(slice.start, startH * 60)) / 60) * px);
+      if (a.hc) return '<button type="button" class="cal-block cal-k-hc" style="top:' + top + 'px;height:' + height + 'px" onclick="event.stopPropagation();hcOpen(\'' + safeId(a.client_id) + '\')">' + esc(apptLabel(a)) + '</button>';
       const id = safeId(a.id);
       const pid = safeId(a.project_id);
       return '<button type="button" class="cal-block ' + calKindClass(a.kind) + '" style="top:' + top + 'px;height:' + height + 'px" onclick="event.stopPropagation();openAppt(\'' + pid + '\',\'' + id + '\')">' + esc(apptLabel(a)) + '</button>';

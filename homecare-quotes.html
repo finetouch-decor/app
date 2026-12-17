@@ -174,6 +174,17 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .cfgTabs{display:flex;gap:8px;margin-bottom:6px}
 
 .top{z-index:50}
+.crm h3{font-size:22px}
+.crm .st{border-radius:12px;padding:10px 14px;font-weight:700;margin:10px 0 4px}
+.crm .st.ok{background:#effaf4;color:var(--ok)}.crm .st.bad{background:#fdecec;color:#b42318}.crm .st.wait{background:var(--mist);color:#006b7a}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.days button{min-width:56px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.days button[aria-pressed=true]{border-color:var(--aqua);background:var(--mist)}
+.photo{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:600px){.photo{grid-template-columns:minmax(0,1fr)}}
+.photo .pv{width:160px;height:120px;border-radius:12px;border:2px dashed var(--line);background:#f8fbfc center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center}
+.camBtn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
+.camBtn input{display:none}
 .f label,.h p{margin:0}
 .it small,.tot span{display:block}
 </style>
@@ -430,6 +441,34 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
     <p id="doneP" style="margin:8px 0 14px"></p>
     <div class="row"><button class="btn" id="copyBtn" type="button">Copiar resumo para o CRM</button><button class="btn ghost" id="undoAcc" type="button">Desfazer aceite</button><span id="copyMsg" style="color:var(--ok);font-weight:700"></span></div>
   </div>
+  <div class="card crm hide" id="crmBox" style="margin-top:18px">
+    <h3>Depois do aceite: dados para a limpeza</h3>
+    <div class="st wait" id="crmSt">Salvando no CRM da Home Care…</div>
+    <div class="g2" style="margin-top:12px">
+      <div class="f"><label for="k_biz">Nome do cliente / local</label><input id="k_biz"></div>
+      <div class="f"><label for="k_owner">Contato</label><input id="k_owner"></div>
+      <div class="f"><label for="k_phone">Telefone</label><input id="k_phone" type="tel"></div>
+      <div class="f"><label for="k_email">E-mail</label><input id="k_email" type="email"></div>
+      <div class="f full"><label for="k_addr">Endereço</label><input id="k_addr"></div>
+      <div class="f full"><label>Foto da fachada</label>
+        <div class="photo"><div class="pv" id="k_pv">Sem foto</div>
+          <div><label class="camBtn">📷 Tirar / escolher foto<input id="k_photo" type="file" accept="image/*" capture="environment"></label><p style="margin:8px 0 0;color:var(--mute);font-size:14px">Para a equipe achar o lugar certo na hora da limpeza.</p></div></div></div>
+      <div class="f full"><label>Melhores dias para a limpeza</label><div class="days" id="k_days"></div></div>
+      <div class="f"><label for="k_tfrom">Melhor horário: das</label><input id="k_tfrom" type="time"></div>
+      <div class="f"><label for="k_tto">até</label><input id="k_tto" type="time"></div>
+      <div class="f full"><label for="k_access">Acesso e observações para a equipe</label><textarea id="k_access" placeholder="Ex.: chegar antes de abrir, chave com o gerente, portão, alarme, cachorro…"></textarea></div>
+      <div class="f"><label for="k_date">1ª limpeza: data</label><input id="k_date" type="date"></div>
+      <div class="row" style="gap:12px;align-items:end">
+        <div class="f" style="flex:1"><label for="k_time">Hora de início</label><input id="k_time" type="time"></div>
+        <div class="f" style="flex:1"><label for="k_dur">Duração</label><select id="k_dur"><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option><option value="240">4 h</option></select></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:18px;justify-content:space-between">
+      <a class="btn ghost" id="k_open" href="/homecare-crm" style="display:inline-flex;align-items:center;text-decoration:none">Abrir no CRM</a>
+      <button class="btn aq" id="k_save" type="button">Salvar e agendar na Agenda</button>
+    </div>
+    <p id="k_msg" style="margin:10px 0 0;font-weight:700"></p>
+  </div>
 </section>
 
 <style>
@@ -516,9 +555,10 @@ const KEY="fthc_field_v2";
 const blank=()=>({view:"site",mode:"com",cfgTab:"com",biz:"",kind:"Restaurante",owner:"",role:"",phone:"",email:"",addr:"",notes:"",
  items:[],cx:{walk:false,sign:false,awn:false,hard:false},
  r:{win:22,win2:6,big:2,slide:1,french:0,side:"both",screens:false,tracks:false,hard:false,coat:true,gut:0,solar:0,drive:false,lanai:false,soft:0},
- plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,C:clone(C0),logo:""});
+ plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,crm:{id:null,err:"",days:[],tfrom:"",tto:"",access:"",date:"",time:"",dur:90,photo:"",visitId:null},C:clone(C0),logo:""});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S={...S,...d,r:{...S.r,...d.r},cx:{...S.cx,...d.cx},plan:{...S.plan,...d.plan},C:{com:{...clone(C0.com),...(d.C?.com||{})},res:{...clone(C0.res),...(d.C?.res||{})}}};}catch(e){}
+S.crm={...blank().crm,...(S.crm||{})};
 if(!S.items.length&&!S.biz){S.biz="Plant Street Bistro";S.items=[{t:"store",w:72,h:96,q:4,s:"out",a:"ground"},{t:"door",w:36,h:84,q:2,s:"both",a:"ground"},{t:"window",w:36,h:48,q:3,s:"out",a:"ground"},{t:"transom",w:36,h:18,q:2,s:"out",a:"ground"}];}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -613,6 +653,8 @@ function renderProp(){
   $("signL").textContent=T.sign;$("acceptBtn").textContent=T.accept;$("signName").value=S.signed;
   $("accBox").classList.toggle("hide",S.accepted);$("doneBox").classList.toggle("hide",!S.accepted);
   if(S.accepted){$("doneT").textContent=T.doneT;$("doneP").textContent=T.doneP(S.signed,sel[S.lang],m0(sel.mo));}
+  $("undoAcc").classList.toggle("hide",!!S.crm.id);
+  renderCrm();
 }
 const CF={com:{P:[["out","Fora, por pé² ($)"],["both","Adicional dentro, por pé² ($)"],["door","Por porta, detalhe ($)"],["high","Multiplicador escada/haste (×)"],["minVisit","Mínimo por visita ($)"],["onePrem","Avulso: acréscimo sobre o mensal (%)"],["minOne","Mínimo avulso ($)"]],
   X:[["xWalk","Calçada / entrada ($)"],["xSign","Letreiro ($)"],["xAwn","Toldo ($)"],["xHard","Água dura, por vidro ($)"]],
@@ -632,6 +674,84 @@ function renderCfg(){
   $("cfgP").innerHTML=inp(F.P);$("cfgX").innerHTML=inp(F.X);$("cfgD").innerHTML=inp(F.D);
   $("cfgB").innerHTML=F.B.map(p=>`<div><b>${p[1]}</b><div class="f" style="margin-top:6px"><label for="b_${p[0]}_en">Inglês</label><textarea id="b_${p[0]}_en">${esc(C.ben[p[0]].en)}</textarea></div><div class="f" style="margin-top:6px"><label for="b_${p[0]}_pt">Português</label><textarea id="b_${p[0]}_pt">${esc(C.ben[p[0]].pt)}</textarea></div></div>`).join("");
   $("t_en").value=C.terms.en;$("t_pt").value=C.terms.pt;
+}
+/* ---- CRM da Home Care (FT-018) ---- */
+let pendingPhoto=null;
+const HC_DAYS=[["mon","Seg"],["tue","Ter"],["wed","Qua"],["thu","Qui"],["fri","Sex"],["sat","Sáb"],["sun","Dom"]];
+const hasDb=()=>typeof db!=="undefined"&&db&&db.from;
+const isMissing=e=>/PGRST20[45]|42P01|schema cache|does not exist/i.test(String((e&&(e.message||e.code))||""));
+const MISSING_MSG="O CRM da Home Care ainda não está no banco: falta aplicar db/ft018-homecare-crm.sql no Supabase. A proposta continua salva neste aparelho.";
+function serviceLines(){
+  if(S.mode==="com")return S.items.map(i=>`${i.q}× ${TYP[i.t][0]} ${i.w}×${i.h} in, ${i.s==="both"?"dentro e fora":"só fora"}${i.a==="high"?", escada/haste":""}`);
+  const r=S.r,out=[`${r.win} janelas comuns (${r.win2} no 2º andar+), ${r.big} grandes, ${r.slide} portas de correr, ${r.french} com grade · ${r.side==="both"?"dentro e fora":"só fora"}`];
+  const rec=[r.screens&&"telas",r.tracks&&"trilhos e parapeitos",r.coat&&"coating",r.hard&&"manchas de água dura"].filter(Boolean);
+  if(rec.length)out.push("Em toda visita: "+rec.join(", "));return out;
+}
+function crmPayload(){
+  const c=calc(),sel=c.plans.find(p=>p.id===S.plan[S.mode])||c.plans[1],r2=n=>Math.round(n*100)/100,com=S.mode==="com";
+  return{mode:S.mode,stage:"approved",name:(S.biz||S.owner||"Cliente").trim(),kind:com?S.kind:null,contact_name:S.owner||null,contact_role:com?(S.role||null):null,
+    phone:S.phone||null,email:S.email||null,address:S.addr||null,notes:S.notes||null,plan_id:sel.id,plan_name:sel.pt,visits_per_year:sel.py,
+    price_visit:r2(sel.v),price_month:r2(sel.mo),price_year:r2(sel.yr),one_time_price:r2(c.one),extras_total:r2(c.ex.reduce((a,x)=>a+x[2],0)),
+    quote:{v:1,mode:S.mode,lang:S.lang,plan:sel.id,items:com?S.items:null,r:com?null:S.r,cx:com?S.cx:null,extras:c.ex,g:c.g,scope:c.scope,service_lines:serviceLines(),prices:S.C[S.mode]},
+    approved_by:S.signed||null,approved_at:new Date().toISOString(),source:"field"};
+}
+async function createCrm(){
+  if(S.crm.id)return true;
+  if(!hasDb()){S.crm.err="Sem conexão com o banco. Tente de novo em Salvar.";renderCrm();return false;}
+  $("crmSt").className="st wait";$("crmSt").textContent="Salvando no CRM da Home Care…";
+  const {data,error}=await db.from("homecare_clients").insert(crmPayload()).select("id").single();
+  if(error||!data){S.crm.err=isMissing(error)?MISSING_MSG:"Não foi possível salvar no CRM: "+((error&&error.message)||"erro");renderCrm();save();return false;}
+  S.crm.id=data.id;S.crm.err="";save();renderProp();return true;
+}
+function renderCrm(){
+  const box=$("crmBox");if(!box)return;box.classList.toggle("hide",!S.accepted);if(!S.accepted)return;
+  const st=$("crmSt");
+  if(S.crm.id){st.className="st ok";st.textContent="✓ Cliente criado no CRM da Home Care (Aprovado). Complete os dados abaixo e agende a 1ª limpeza.";}
+  else if(S.crm.err){st.className="st bad";st.textContent=S.crm.err;}
+  [["k_biz","biz"],["k_owner","owner"],["k_phone","phone"],["k_email","email"],["k_addr","addr"]].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=S[k]||"";});
+  [["k_tfrom","tfrom"],["k_tto","tto"],["k_access","access"],["k_date","date"],["k_time","time"],["k_dur","dur"]].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=S.crm[k]??"";});
+  $("k_days").innerHTML=HC_DAYS.map(d=>`<button type="button" data-day="${d[0]}" aria-pressed="${S.crm.days.includes(d[0])}">${d[1]}</button>`).join("");
+  $("k_open").href=S.crm.id?"/homecare-crm?id="+S.crm.id:"/homecare-crm";
+  $("k_save").textContent=S.crm.visitId?"Salvar e atualizar a Agenda":"Salvar e agendar na Agenda";
+  if(!pendingPhoto&&!S.crm.photo){$("k_pv").style.backgroundImage="";$("k_pv").textContent="Sem foto";}
+}
+function shrink(file,max=1600){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):bad(new Error("foto")),"image/jpeg",.85);};im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error("Não consegui ler a foto."));};im.src=u;});}
+function nyToUtc(ymd,hm){const[y,mo,d]=ymd.split("-").map(Number),[h,mi]=hm.split(":").map(Number),want=Date.UTC(y,mo-1,d,h,mi);let t=want;
+  const fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  for(let i=0;i<2;i++){const p={};fmt.formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);t+=want-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);}return new Date(t).toISOString();}
+async function pushVisit(id){
+  try{const{data:{session}}=await db.auth.getSession();if(!session)return{ok:false,error:"Sessão expirada — entre de novo."};
+    const res=await fetch("/api/marketing-sync?task=calendar-hc-push",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({id})});
+    const d=await res.json().catch(()=>({}));return res.ok&&d.ok!==false?d:{ok:false,error:d.error||"Falha ao atualizar o Google."};
+  }catch(e){return{ok:false,error:"Sem conexão com o servidor do Google."};}
+}
+async function saveCrm(){
+  const msg=$("k_msg"),btn=$("k_save");const say=(t,ok)=>{msg.textContent=t;msg.style.color=ok?"var(--ok)":"#b42318";};
+  if(!hasDb()){say("Sem conexão com o banco.");return;}
+  btn.disabled=true;say("Salvando…",true);
+  try{
+    if(!S.crm.id&&!(await createCrm())){say(S.crm.err||"Não foi possível criar o cliente no CRM.");return;}
+    const id=S.crm.id;
+    if(pendingPhoto){const blob=await shrink(pendingPhoto),path=`${id}/facade-${Date.now()}.jpg`;
+      const up=await db.storage.from("homecare-photos").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+      if(up.error){say("A foto não subiu: "+up.error.message+" (os outros dados serão salvos).");}else{S.crm.photo=path;pendingPhoto=null;}}
+    const upd={name:(S.biz||S.owner||"Cliente").trim(),contact_name:S.owner||null,phone:S.phone||null,email:S.email||null,address:S.addr||null,
+      best_days:S.crm.days,best_time_from:S.crm.tfrom||null,best_time_to:S.crm.tto||null,access_notes:S.crm.access||null};
+    if(S.crm.photo)upd.facade_photo_path=S.crm.photo;
+    const u=await db.from("homecare_clients").update(upd).eq("id",id);
+    if(u.error){say(isMissing(u.error)?MISSING_MSG:"Erro ao salvar: "+u.error.message);return;}
+    save();
+    if(!S.crm.date||!S.crm.time){say("✓ Dados salvos no CRM. Para criar o lembrete na Agenda, preencha a data e a hora da 1ª limpeza.",true);return;}
+    const starts=nyToUtc(S.crm.date,S.crm.time),ends=new Date(new Date(starts).getTime()+(+S.crm.dur||90)*60000).toISOString();
+    const notes=S.crm.access||null;let vid=S.crm.visitId;
+    if(vid){const r=await db.from("homecare_visits").update({starts_at:starts,ends_at:ends,notes,sync_status:"pending"}).eq("id",vid);if(r.error){say("Erro na visita: "+r.error.message);return;}}
+    else{const r=await db.from("homecare_visits").insert({client_id:id,kind:"first",starts_at:starts,ends_at:ends,notes,sync_status:"pending"}).select("id").single();
+      if(r.error||!r.data){say(isMissing(r.error)?MISSING_MSG:"Erro ao criar a visita: "+((r.error&&r.error.message)||""));return;}vid=S.crm.visitId=r.data.id;save();}
+    const g=await pushVisit(vid);
+    say(g.ok?"✓ Tudo salvo. A 1ª limpeza está na Agenda do ERP e na agenda do Google, com endereço, contato, plano, horário, acesso e link para a foto.":"✓ Salvo no CRM e na Agenda do ERP. O Google não atualizou: "+g.error,g.ok);
+    renderCrm();
+  }catch(e){say("Erro: "+(e.message||e));}
+  finally{btn.disabled=false;}
 }
 function summary(){const c=calc(),sel=c.plans.find(p=>p.id===S.plan[S.mode]),com=S.mode==="com";
   const lines=[`PROPOSTA ACEITA — Fine Touch Home Care (${com?"Comercial":"Residencial"})`,`Cliente: ${S.biz}${com?" ("+S.kind+")":""}`,`Contato: ${S.owner}${S.role&&com?" — "+S.role:""} · ${S.phone} · ${S.email}`,`Endereço: ${S.addr}`,`Aprovado por: ${S.signed} em ${new Date().toLocaleDateString("pt-BR")}`,`Plano: ${sel.pt} · ${m0(sel.v)}/visita · ${m0(sel.mo)}/mês · ${m0(sel.yr)}/ano`,`Avulso de referência: ${m0(c.one)}`];
@@ -657,23 +777,30 @@ document.addEventListener("click",e=>{
   if(b.id==="addBtn"){const w=parseFloat($("mW").value),h=parseFloat($("mH").value),q=parseInt($("mQ").value)||1;
     if(!(w>0&&h>0)){$("mW").focus();return;}
     S.items.push({t:$("mType").value,w,h,q,s:$("mSide").value,a:$("mAcc").value});$("mW").value="";$("mH").value="";$("mQ").value=1;renderMeas();save();$("mW").focus();return;}
-  if(b.id==="acceptBtn"){const n=$("signName").value.trim();if(!n){$("signName").focus();return;}S.signed=n;S.accepted=true;renderProp();save();return;}
+  if(b.id==="acceptBtn"){const n=$("signName").value.trim();if(!n){$("signName").focus();return;}S.signed=n;S.accepted=true;renderProp();save();createCrm();return;}
   if(b.id==="undoAcc"){S.accepted=false;renderProp();save();return;}
   if(b.id==="copyBtn"){navigator.clipboard?.writeText(summary()).then(()=>$("copyMsg").textContent="Copiado!",()=>$("copyMsg").textContent="Não foi possível copiar neste navegador.");return;}
   if(b.id==="resetCfg"){S.C[S.cfgTab]=clone(C0[S.cfgTab]);renderCfg();save();return;}
   if(b.id==="logoReset"){S.logo="";renderLogo();save();return;}
-  if(b.id==="newProp"){const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab};S={...blank(),...keep};renderSite();go("site");return;}
+  if(b.dataset.day){const d=b.dataset.day,a=S.crm.days;S.crm.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d);renderCrm();save();return;}
+  if(b.id==="k_save"){saveCrm();return;}
+  if(b.id==="newProp"){pendingPhoto=null;const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab};S={...blank(),...keep};renderSite();go("site");return;}
 });
 document.addEventListener("input",e=>{
   const t=e.target,id=t.id;
   if(["biz","owner","role","phone","email","addr","notes"].includes(id)){S[id]=t.value;save();return;}
   if(id==="signName"){S.signed=t.value;save();return;}
+  const KMAP={k_biz:"biz",k_owner:"owner",k_phone:"phone",k_email:"email",k_addr:"addr"};
+  if(KMAP[id]){S[KMAP[id]]=t.value;save();return;}
+  const CMAP={k_tfrom:"tfrom",k_tto:"tto",k_access:"access",k_date:"date",k_time:"time",k_dur:"dur"};
+  if(CMAP[id]){S.crm[CMAP[id]]=id==="k_dur"?+t.value:t.value;if(id==="k_tfrom"&&!S.crm.time){S.crm.time=t.value;$("k_time").value=t.value;}save();return;}
   if(id.startsWith("r_")){const k=id.slice(2);S.r[k]=Math.max(0,parseInt(t.value)||0);if(S.r.win2>S.r.win)S.r.win2=S.r.win;save();return;}
   if(id.startsWith("c_")){const v=parseFloat(t.value);if(!isNaN(v)){S.C[S.cfgTab][id.slice(2)]=v;save();}return;}
   if(id.startsWith("b_")){const [,p,l]=id.split("_");S.C[S.cfgTab].ben[p][l]=t.value;save();return;}
   if(id==="t_en"||id==="t_pt"){S.C[S.cfgTab].terms[id.slice(2)]=t.value;save();return;}
 });
 document.addEventListener("change",e=>{if(e.target.id.startsWith("r_"))renderMeas();});
+$("k_photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;pendingPhoto=f;const pv=$("k_pv");pv.style.backgroundImage=`url(${URL.createObjectURL(f)})`;pv.textContent="";$("k_msg").textContent="Foto pronta. Toque em Salvar para enviar.";$("k_msg").style.color="var(--mute)";});
 $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;renderLogo();save();};r.readAsDataURL(f);});
 
 document.getElementById("presentBtn").addEventListener("click",()=>{document.body.classList.toggle("present");$("presentBtn").textContent=document.body.classList.contains("present")?"Sair da tela cheia":"⛶ Tela cheia";});
