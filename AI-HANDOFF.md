@@ -10,6 +10,12 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care residencial: entrada de $200 + saldo do ano em 11x
+Status: CONCLUIDO (regra do Fabinho). Nenhum SQL.
+Arquivos: homecare-quotes.html, lib/calendar-sync.js (so a linha "Plano" do evento), test/homecare-calendar.test.js (+1 teste).
+Regra (so residencial): valor do ano do plano = preco por visita x visitas no ano; 1a cobranca = entrada ($200, ou o valor do ano se for menor); saldo do ano dividido em 11 parcelas mensais. Entrada e numero de parcelas editaveis em Precos > Residencial. Extras da 1a visita somam na 1a cobranca ("Total da 1a cobranca"). Preco por visita residencial agora arredondado em dolar inteiro (para o ano bater: 4 x $210 = $840). Tela da proposta, PDF, mensagem do aceite e evento da agenda mostram "entrada $200 + 11x $58,18". O card do CRM guarda quote.billing {entry, installments, installment}; price_month continua sendo a media do ano (para a receita recorrente). Comercial sem mudanca.
+Teste: node --test 45 ok. Playwright: casa exemplo, Trimestral $210/visita -> $840/ano -> $200 + 11x $58,18; com calhas $149 -> 1a cobranca $349; PDF 1 pagina.
+
 ### 2026-12-17 — Claude — Home Care: tabela de precos residencial definida pelo Fabinho
 Status: CONCLUIDO. Nenhum SQL. So homecare-quotes.html (C0.res).
 Valores (precos-base da 1a limpeza, sem desconto de plano): janela so fora $7; dentro e fora $11; picture window $18; porta de correr $15; 2o andar +25%; French window +$4; tela $3; trilho/parapeito $4 por janela; coating $3 por vidro; agua dura $8 por vidro; minimo avulso $150; calhas 1 andar $149 / 2 andares $199; painel solar $9 por placa, minimo $149; pressure wash garagem $149 e patio/lanai $149; soft wash 1 andar $349 / 2 andares $449.
