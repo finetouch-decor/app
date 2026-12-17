@@ -323,7 +323,7 @@ textarea{resize:vertical;min-height:60px;}
           <strong id="agenda-label" style="font-size:14px;color:var(--navy);margin-left:6px;"></strong>
         </div>
         <div class="view-tabs">
-          <button type="button" id="agenda-week" class="on" onclick="setAgendaMode('week')">Semana</button>
+          <button type="button" id="agenda-week" onclick="setAgendaMode('week')">Semana</button>
           <button type="button" id="agenda-month" onclick="setAgendaMode('month')">Mês</button>
         </div>
       </div>
@@ -529,7 +529,7 @@ let blogUnavailable = null;
 let showBlog = true;
 let agendaUnavailable = null;
 let googleHint = null;
-let agendaMode = 'week';
+let agendaMode = 'month'; // abre sempre no mes (pedido do Fabinho); botao Semana continua
 let agendaCursor = null;
 let reconcileStarted = false;
 let focusApptId = null;
