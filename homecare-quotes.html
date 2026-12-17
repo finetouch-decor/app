@@ -277,6 +277,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
       <a class="nav-item" href="/pendencias"><span class="icon">🧩</span>Pendências/Melhorias</a>
     <div class="nav-section" style="margin:10px 16px 0;padding:14px 4px 6px;border-top:1px solid rgba(0,174,196,.4);color:#00aec4">Home Care</div>
     <a class="nav-item active" href="/homecare-quotes"><span class="icon">🪟</span>Cotações</a>
+    <a class="nav-item" href="/homecare-proposals"><span class="icon">📄</span>Propostas</a>
     <a class="nav-item" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
     <a class="nav-item" href="/agenda?hc=1"><span class="icon">📅</span>Agenda</a>
     <div class="nav-section">Admin</div>
@@ -554,7 +555,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </div>
 
 <div id="pdfOv" role="dialog" aria-modal="true" aria-label="PDF da proposta">
-  <div class="pdfBar"><b>PDF da proposta · tamanho Carta (EUA)</b><div class="r"><button type="button" class="go" id="pdfPrint">⬇ Salvar PDF</button><button type="button" class="cl" id="pdfClose">✕ Fechar</button></div></div>
+  <div class="pdfBar"><b>PDF da proposta · tamanho Carta (EUA) <span id="pdfSaved" style="font-weight:600;color:#7fe3ef;margin-left:8px"></span></b><div class="r"><button type="button" class="go" id="pdfPrint">⬇ Salvar PDF</button><button type="button" class="cl" id="pdfClose">✕ Fechar</button></div></div>
   <div class="doc" id="pdfDoc"></div>
 </div>
 <script>
@@ -614,18 +615,21 @@ const KEY="fthc_field_v2";
 const blank=()=>({view:"site",mode:"com",cfgTab:"com",biz:"",kind:"Restaurante",owner:"",role:"",phone:"",email:"",addr:"",notes:"",
  items:[],cx:{walk:false,sign:false,awn:false,hard:false},
  r:{win:22,win2:6,big:2,slide:1,french:0,side:"both",screens:false,tracks:false,hard:false,coat:true,gut:0,solar:0,drive:false,lanai:false,soft:0},
- plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,crm:{id:null,err:"",days:[],tfrom:"",tto:"",access:"",date:"",time:"",dur:90,photo:"",visitId:null},C:clone(C0),logo:""});
+ plan:{com:"b",res:"q"},lang:"en",signed:"",accepted:false,crm:{id:null,stage:"",err:"",days:[],tfrom:"",tto:"",access:"",date:"",time:"",dur:90,photo:"",visitId:null},C:clone(C0),logo:""});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)S={...S,...d,r:{...S.r,...d.r},cx:{...S.cx,...d.cx},plan:{...S.plan,...d.plan},C:{com:{...clone(C0.com),...(d.C?.com||{})},res:{...clone(C0.res),...(d.C?.res||{})}}};}catch(e){}
 S.crm={...blank().crm,...(S.crm||{})};
+if(S.crm.id&&!S.crm.stage)S.crm.stage=S.accepted?"approved":"proposal";
 if(!S.items.length&&!S.biz){S.biz="Plant Street Bistro";S.items=[{t:"store",w:72,h:96,q:4,s:"out",a:"ground"},{t:"door",w:36,h:84,q:2,s:"both",a:"ground"},{t:"window",w:36,h:48,q:3,s:"out",a:"ground"},{t:"transom",w:36,h:18,q:2,s:"out",a:"ground"}];}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const m0=n=>"$"+Math.round(n).toLocaleString("en-US");
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}window.claude?.hot?.snapshot?.(()=>S);}
 
+/* Proposta reaberta da lista usa os precos guardados nela (S.lock), para o PDF sair igual ao enviado. */
+const PC=m=>(S.lock&&S.lock.mode===m&&S.lock.prices)?S.lock.prices:S.C[m];
 function calcCom(){
-  const C=S.C.com;let sq=0,pieces=0,doors=0,base=0,anyBoth=false,allBoth=true;
+  const C=PC("com");let sq=0,pieces=0,doors=0,base=0,anyBoth=false,allBoth=true;
   S.items.forEach(i=>{const a=i.w*i.h/144*i.q;sq+=a;pieces+=i.q;if(i.t==="door")doors+=i.q;
     let p=a*C.out+(i.s==="both"?a*C.both:0);if(i.t==="door")p+=C.door*i.q;if(i.a==="high")p*=C.high;base+=p;
     if(i.s==="both")anyBoth=true;else allBoth=false;});
@@ -637,7 +641,7 @@ function calcCom(){
   return{mode:"com",one,plans,ex,g:[pieces,Math.round(sq),doors],scope:!S.items.length?"out":allBoth?"both":anyBoth?"mix":"out",units:{sq,pieces,base}};
 }
 function calcRes(){
-  const C=S.C.res,r=S.r,both=r.side==="both";
+  const C=PC("res"),r=S.r,both=r.side==="both";
   const per=both?C.win:C.winOut,low=Math.max(0,r.win-r.win2);
   let wins=low*per+r.win2*per*C.upper+r.big*C.big*(both?1:.6)+r.slide*C.slide*(both?1:.6)+r.french*C.french;
   const glass=r.win+r.big;
@@ -676,7 +680,7 @@ const stp=(k,lab,sub)=>`<div class="ln2"><label for="r_${k}">${lab}${sub?`<small
 const tg=(o,k,lab,sub,attr)=>`<div class="ln2"><label>${lab}${sub?`<small>${sub}</small>`:""}</label><button type="button" class="tog" ${attr}="${k}" aria-pressed="${!!o[k]}" aria-label="${lab}"></button></div>`;
 const seg=(k,opts,lab,sub)=>`<div class="ln2"><label>${lab}${sub?`<small>${sub}</small>`:""}</label><div class="seg">${opts.map(o=>`<button type="button" data-rg="${k}" data-v="${o[0]}" aria-pressed="${String(S.r[k])===String(o[0])}">${o[1]}</button>`).join("")}</div></div>`;
 function renderMeas(){
-  const com=S.mode==="com",c=calc(),C=S.C[S.mode];
+  const com=S.mode==="com",c=calc(),C=PC(S.mode);
   $("comMeas").classList.toggle("hide",!com);$("resMeas").classList.toggle("hide",com);
   if(com){
     $("presets").innerHTML=`<span style="align-self:center;color:var(--mute);font-weight:600">Atalhos:</span>`+PRESETS.map((p,i)=>`<button type="button" data-pre="${i}">${p[3]}</button>`).join("");
@@ -707,12 +711,12 @@ function renderProp(){
   if(c.ex.length){html+=`<div class="sec2">${T.extras}</div>`+c.ex.map(x=>`<div class="ln"><dt>${esc(S.lang==="en"?x[1]:x[0])}</dt><dd>${m0(x[2])}</dd></div>`).join("")+`<div class="ln"><dt>${T.first}</dt><dd>${m0(sel.v+exT)}</dd></div>`;}
   $("pSum").innerHTML=html;
   $("pBenT").textContent=T.benT;
-  $("pBen").innerHTML=(S.C[S.mode].ben[sel.id][S.lang]||"").split("\n").filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join("");
-  $("pTerms").textContent=S.C[S.mode].terms[S.lang];
+  $("pBen").innerHTML=(PC(S.mode).ben[sel.id][S.lang]||"").split("\n").filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join("");
+  $("pTerms").textContent=PC(S.mode).terms[S.lang];
   $("signL").textContent=T.sign;$("acceptBtn").textContent=T.accept;$("signName").value=S.signed;
   $("accBox").classList.toggle("hide",S.accepted);$("doneBox").classList.toggle("hide",!S.accepted);
   if(S.accepted){$("doneT").textContent=T.doneT;$("doneP").textContent=T.doneP(S.signed,sel[S.lang],m0(sel.mo));}
-  $("undoAcc").classList.toggle("hide",!!S.crm.id);
+  $("undoAcc").classList.toggle("hide",S.crm.stage==="approved");
   renderCrm();
 }
 const CF={com:{P:[["out","Fora, por pé² ($)"],["both","Adicional dentro, por pé² ($)"],["door","Por porta, detalhe ($)"],["high","Multiplicador escada/haste (×)"],["minVisit","Mínimo por visita ($)"],["onePrem","Avulso: acréscimo sobre o mensal (%)"],["minOne","Mínimo avulso ($)"]],
@@ -746,26 +750,36 @@ function serviceLines(){
   const rec=[r.screens&&"telas",r.tracks&&"trilhos e parapeitos",r.coat&&"coating",r.hard&&"manchas de água dura"].filter(Boolean);
   if(rec.length)out.push("Em toda visita: "+rec.join(", "));return out;
 }
-function crmPayload(){
+function crmPayload(stage){
   const c=calc(),sel=c.plans.find(p=>p.id===S.plan[S.mode])||c.plans[1],r2=n=>Math.round(n*100)/100,com=S.mode==="com";
-  return{mode:S.mode,stage:"approved",name:(S.biz||S.owner||"Cliente").trim(),kind:com?S.kind:null,contact_name:S.owner||null,contact_role:com?(S.role||null):null,
+  return{mode:S.mode,stage:stage||"approved",name:(S.biz||S.owner||"Cliente").trim(),kind:com?S.kind:null,contact_name:S.owner||null,contact_role:com?(S.role||null):null,
     phone:S.phone||null,email:S.email||null,address:S.addr||null,notes:S.notes||null,plan_id:sel.id,plan_name:sel.pt,visits_per_year:sel.py,
     price_visit:r2(sel.v),price_month:r2(sel.mo),price_year:r2(sel.yr),one_time_price:r2(c.one),extras_total:r2(c.ex.reduce((a,x)=>a+x[2],0)),
-    quote:{v:1,mode:S.mode,lang:S.lang,plan:sel.id,items:com?S.items:null,r:com?null:S.r,cx:com?S.cx:null,extras:c.ex,g:c.g,scope:c.scope,service_lines:serviceLines(),prices:S.C[S.mode]},
-    approved_by:S.signed||null,approved_at:new Date().toISOString(),source:"field"};
+    quote:{v:1,mode:S.mode,lang:S.lang,plan:sel.id,items:com?S.items:null,r:com?null:S.r,cx:com?S.cx:null,extras:c.ex,g:c.g,scope:c.scope,service_lines:serviceLines(),prices:PC(S.mode)},
+    approved_by:stage==="proposal"?null:(S.signed||null),approved_at:stage==="proposal"?null:new Date().toISOString(),source:"field"};
+}
+async function saveProposal(){
+  if(!hasDb())return false;
+  const pl=crmPayload("proposal");
+  if(S.crm.id){["stage","approved_by","approved_at","source"].forEach(k=>delete pl[k]);const r=await db.from("homecare_clients").update(pl).eq("id",S.crm.id);return !r.error;}
+  const r=await db.from("homecare_clients").insert(pl).select("id").single();
+  if(r.error||!r.data)return false;S.crm.id=r.data.id;S.crm.stage="proposal";save();return true;
 }
 async function createCrm(){
-  if(S.crm.id)return true;
+  if(S.crm.id&&S.crm.stage==="approved")return true;
+  if(S.crm.id){const pl=crmPayload("approved");delete pl.source;const u=await db.from("homecare_clients").update(pl).eq("id",S.crm.id);
+    if(u.error){S.crm.err="Não foi possível salvar no CRM: "+u.error.message;renderCrm();return false;}
+    S.crm.stage="approved";S.crm.err="";save();renderProp();return true;}
   if(!hasDb()){S.crm.err="Sem conexão com o banco. Tente de novo em Salvar.";renderCrm();return false;}
   $("crmSt").className="st wait";$("crmSt").textContent="Salvando no CRM da Home Care…";
   const {data,error}=await db.from("homecare_clients").insert(crmPayload()).select("id").single();
   if(error||!data){S.crm.err=isMissing(error)?MISSING_MSG:"Não foi possível salvar no CRM: "+((error&&error.message)||"erro");renderCrm();save();return false;}
-  S.crm.id=data.id;S.crm.err="";save();renderProp();return true;
+  S.crm.id=data.id;S.crm.stage="approved";S.crm.err="";save();renderProp();return true;
 }
 function renderCrm(){
   const box=$("crmBox");if(!box)return;box.classList.toggle("hide",!S.accepted);if(!S.accepted)return;
   const st=$("crmSt");
-  if(S.crm.id){st.className="st ok";st.textContent="✓ Cliente criado no CRM da Home Care (Aprovado). Complete os dados abaixo e agende a 1ª limpeza.";}
+  if(S.crm.id&&S.crm.stage==="approved"){st.className="st ok";st.textContent="✓ Cliente criado no CRM da Home Care (Aprovado). Complete os dados abaixo e agende a 1ª limpeza.";}
   else if(S.crm.err){st.className="st bad";st.textContent=S.crm.err;}
   [["k_biz","biz"],["k_owner","owner"],["k_phone","phone"],["k_email","email"],["k_addr","addr"]].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=S[k]||"";});
   [["k_tfrom","tfrom"],["k_tto","tto"],["k_access","access"],["k_date","date"],["k_time","time"],["k_dur","dur"]].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=S.crm[k]??"";});
@@ -789,7 +803,7 @@ async function saveCrm(){
   if(!hasDb()){say("Sem conexão com o banco.");return;}
   btn.disabled=true;say("Salvando…",true);
   try{
-    if(!S.crm.id&&!(await createCrm())){say(S.crm.err||"Não foi possível criar o cliente no CRM.");return;}
+    if(!(S.crm.id&&S.crm.stage==="approved")&&!(await createCrm())){say(S.crm.err||"Não foi possível criar o cliente no CRM.");return;}
     const id=S.crm.id;
     if(pendingPhoto){const blob=await shrink(pendingPhoto),path=`${id}/facade-${Date.now()}.jpg`;
       const up=await db.storage.from("homecare-photos").upload(path,blob,{contentType:"image/jpeg",upsert:false});
@@ -827,7 +841,7 @@ function pdfHtml(){
   else{const r=S.r,ev=[r.screens&&P.scr,r.tracks&&P.trk,r.coat&&P.coat,r.hard&&P.hw].filter(Boolean);
     const rows=[[P.win,`${r.win}${r.win2?` (${r.win2} ${P.up})`:""}`],r.big&&[P.big,r.big],r.slide&&[P.sl,r.slide],r.french&&[P.fr,r.french],[P.sides,r.side==="both"?P.both:P.out],ev.length&&[P.every,ev.join(", ")]].filter(Boolean);
     scope=`<table><tbody>${rows.map(x=>`<tr><td>${x[0]}</td><td class="n" style="font-weight:700">${x[1]}</td></tr>`).join("")}</tbody></table>`;}
-  const plans=c.plans.map(p=>{const ben=(S.C[S.mode].ben[p.id][S.lang]||"").split("\n").filter(x=>x.trim());
+  const plans=c.plans.map(p=>{const ben=(PC(S.mode).ben[p.id][S.lang]||"").split("\n").filter(x=>x.trim());
     return`<div class="pl${p.id===sel.id?" sel":""}">${p.id===sel.id?`<span class="tg you">${P.you}</span>`:""}${p.id===best?`<span class="tg">${P.rec}</span>`:""}<div class="nm">${p[S.lang]}</div><div class="pv">${m0(p.v)} <small>${P.pv}</small></div><div class="mo">${m0(p.mo)} ${P.pm} · ${m0(p.yr)} ${P.py}</div>${p.save?`<span class="sv">${P.save(p.save)}</span>`:""}<ul>${ben.map(b=>`<li>${esc(b)}</li>`).join("")}</ul></div>`;}).join("");
   const ex=c.ex.length?`<div class="sec"><h2>${P.ex}</h2><table><thead><tr><th>${P.item}</th><th class="n">${P.price}</th></tr></thead><tbody>${c.ex.map(x=>`<tr><td>${esc(en?x[1]:x[0])}</td><td class="n">${m0(x[2])}</td></tr>`).join("")}<tr><td>${P.exT}</td><td class="n" style="font-weight:700">${m0(c.ex.reduce((a,x)=>a+x[2],0))}</td></tr><tr class="trow"><td>${P.first(sel[S.lang])}</td><td class="n">${m0(sel.v+c.ex.reduce((a,x)=>a+x[2],0))}</td></tr></tbody></table></div>`:"";
   const acc=S.accepted&&S.signed?`<div class="acc">${esc(P.acc(S.signed,today))}</div>`:`<div class="sign"><div>${P.sign}</div><div>${P.name}</div><div>${P.date}</div></div>`;
@@ -836,11 +850,12 @@ function pdfHtml(){
   <div class="sec"><h2>${P.svc}</h2>${scope}</div>
   <div class="sec"><h2>${P.plans}</h2><div class="pls">${plans}</div><div class="one">${P.one(m0(c.one))}</div></div>
   ${ex}
-  <div class="sec"><h2>${P.terms}</h2><div class="terms">${esc(S.C[S.mode].terms[S.lang])}</div>${acc}</div>
+  <div class="sec"><h2>${P.terms}</h2><div class="terms">${esc(PC(S.mode).terms[S.lang])}</div>${acc}</div>
   <div class="ft"><span>Fine Touch Home Care</span><span>${esc(S.pdfFoot||"")}</span></div>`;
 }
 let titleBefore=document.title;
-function openPdf(){$("pdfDoc").innerHTML=pdfHtml();$("pdfOv").classList.add("open");document.body.classList.add("pdfmode");}
+function openPdf(){$("pdfDoc").innerHTML=pdfHtml();$("pdfOv").classList.add("open");document.body.classList.add("pdfmode");
+  saveProposal().then(ok=>{const m=$("pdfSaved");if(m)m.textContent=ok?"✓ Salva em Home Care → Propostas":"";});}
 function closePdf(){$("pdfOv").classList.remove("open");document.body.classList.remove("pdfmode");}
 function printPdf(){titleBefore=document.title;const nm=(S.biz||S.owner||"Cliente").replace(/[^\p{L}\p{N} ._-]/gu,"").trim();document.title=`${nm} - Home Care Proposal`;window.print();}
 addEventListener("afterprint",()=>{document.title=titleBefore;});
@@ -878,7 +893,7 @@ document.addEventListener("click",e=>{
   if(b.id==="pdfBtn"){openPdf();return;}
   if(b.id==="pdfPrint"){printPdf();return;}
   if(b.id==="pdfClose"){closePdf();return;}
-  if(b.id==="newProp"){pendingPhoto=null;const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab};S={...blank(),...keep};renderSite();go("site");return;}
+  if(b.id==="newProp"){pendingPhoto=null;const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot};S={...blank(),...keep};renderSite();go("site");return;}
 });
 document.addEventListener("input",e=>{
   const t=e.target,id=t.id;
@@ -899,7 +914,25 @@ $("k_photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)retur
 $("logoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;renderLogo();save();};r.readAsDataURL(f);});
 
 document.getElementById("presentBtn").addEventListener("click",()=>{document.body.classList.toggle("present");$("presentBtn").textContent=document.body.classList.contains("present")?"Sair da tela cheia":"⛶ Tela cheia";});
-function start(d){if(d&&d.r)S={...S,...d};renderLogo();renderSite();go(S.view||"site");}
+async function loadFromDb(id,pdf){
+  if(!hasDb())return;
+  const r=await db.from("homecare_clients").select("*").eq("id",id).single();
+  if(r.error||!r.data)return;
+  const c=r.data,q=c.quote||{},keep={C:S.C,logo:S.logo,pdfFoot:S.pdfFoot,cfgTab:S.cfgTab};
+  pendingPhoto=null;S={...blank(),...keep};
+  S.mode=c.mode;S.biz=c.name||"";S.kind=c.kind||S.kind;S.owner=c.contact_name||"";S.role=c.contact_role||"";S.phone=c.phone||"";S.email=c.email||"";S.addr=c.address||"";S.notes=c.notes||"";
+  if(q.items)S.items=q.items;if(q.r)S.r={...S.r,...q.r};if(q.cx)S.cx={...S.cx,...q.cx};if(q.plan)S.plan[c.mode]=q.plan;if(q.lang)S.lang=q.lang;
+  if(q.prices)S.lock={mode:c.mode,prices:q.prices};
+  const approved=!["lead","proposal"].includes(c.stage);
+  S.crm={...blank().crm,id:c.id,stage:approved?"approved":"proposal",days:c.best_days||[],tfrom:(c.best_time_from||"").slice(0,5),tto:(c.best_time_to||"").slice(0,5),access:c.access_notes||"",photo:c.facade_photo_path||""};
+  S.accepted=approved;S.signed=c.approved_by||"";
+  save();renderSite();go("prop");if(pdf)openPdf();
+}
+function start(d){if(d&&d.r)S={...S,...d};renderLogo();renderSite();
+  const u=new URLSearchParams(location.search),id=u.get("id");
+  if(u.get("new")){const keep={C:S.C,logo:S.logo,lang:S.lang,mode:S.mode,cfgTab:S.cfgTab,pdfFoot:S.pdfFoot};pendingPhoto=null;S={...blank(),...keep};renderSite();go("site");history.replaceState(null,"","/homecare-quotes");return;}
+  if(id&&/^[0-9a-f-]{36}$/i.test(id)){history.replaceState(null,"","/homecare-quotes");loadFromDb(id,u.get("pdf")==="1").catch(()=>go(S.view||"site"));return;}
+  go(S.view||"site");}
 window.hcStart=()=>start(null);
 }
 

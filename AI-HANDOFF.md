@@ -10,6 +10,12 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-17 — Claude — Home Care: tela Propostas + proposta salva ao gerar o PDF
+Status: CONCLUIDO (pedido do Fabinho). Nenhum SQL (usa homecare_clients).
+Arquivos: homecare-proposals.html (novo, rota /homecare-proposals), homecare-quotes.html, homecare-crm.html (botoes "PDF da proposta" e "Abrir na Cotacao" na ficha), vercel.json (rewrite), menu lateral (item "Propostas" depois de Cotacoes, 23 paginas), INFRAESTRUTURA.md.
+Resumo: Gerar o PDF em Cotacoes salva/atualiza a proposta em homecare_clients com stage proposal (aparece no CRM em "Proposta enviada"). No aceite, o mesmo registro vira approved (nao duplica). /homecare-quotes?id=X reabre a proposta com os precos guardados nela (S.lock, para o PDF sair igual ao enviado); &pdf=1 abre direto o PDF; ?new=1 comeca uma nova. Tela Propostas: Em aberto / Aceitas / Todas, busca, totais, e por proposta: PDF, Abrir, CRM, marcar como Perdida (stage lost).
+Teste: node --test 44 ok. Playwright com banco simulado: PDF salva como proposal; aparece na lista Em aberto ($180/mes); reabrir pelo link do PDF abre o documento certo; aceitar atualiza o mesmo registro para approved; a ficha do CRM tem o link do PDF. Sem erro.
+
 ### 2026-12-17 — Claude — Home Care: PDF da proposta para o cliente
 Status: CONCLUIDO (pedido do Fabinho). So homecare-quotes.html. Nenhum SQL.
 Resumo: Na aba Proposta, botao "PDF para o cliente" abre a previa do documento (mesmo metodo das propostas da Decor: window.print e Salvar como PDF; tamanho Carta, 1 pagina). Conteudo no idioma escolhido (EN/PT): logo da Home Care, data, Preparada para (local, endereco, contato), escopo (comercial: tabela de vidros com medidas, quantidade, lados e area; residencial: janelas e servicos de toda visita), os 3 planos com preco por visita, por mes, por ano, economia, beneficios, Escolhido e Recomendado, preco avulso, extras da 1a visita, condicoes e linha de assinatura (ou "Aceita por" se ja aceita). Nome do arquivo comeca pelo cliente: "<Cliente> - Home Care Proposal". Rodape configuravel em Precos > Rodape do PDF (vazio por padrao; contatos da empresa so entram quando o Fabinho preencher).

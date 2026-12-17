@@ -90,6 +90,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
       <a class="nav-item" href="/pendencias"><span class="icon">🧩</span>Pendências/Melhorias</a>
     <div class="nav-section" style="margin:10px 16px 0;padding:14px 4px 6px;border-top:1px solid rgba(0,174,196,.4);color:#00aec4">Home Care</div>
     <a class="nav-item" href="/homecare-quotes"><span class="icon">🪟</span>Cotações</a>
+    <a class="nav-item" href="/homecare-proposals"><span class="icon">📄</span>Propostas</a>
     <a class="nav-item active" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
     <a class="nav-item" href="/agenda?hc=1"><span class="icon">📅</span>Agenda</a>
     <div class="nav-section">Admin</div>
@@ -219,7 +220,7 @@ table.lst{width:100%;border-collapse:collapse;background:#fff;border-radius:16px
           <div class="f full"><label for="d_notes">Notas internas</label><textarea id="d_notes"></textarea></div>
         </div>
       </div>
-      <div class="box"><h3>Plano e proposta</h3><dl class="kv" id="dPlan"></dl></div>
+      <div class="box"><h3>Plano e proposta</h3><dl class="kv" id="dPlan"></dl><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="dPdf" href="#">📄 PDF da proposta</a><a class="btn ghost" id="dEdit" href="#">Abrir na Cotação</a></div></div>
       <div class="box"><h3>Visitas na Agenda</h3>
         <div class="vis" id="dVis"></div>
         <div class="g2" style="margin-top:12px">
@@ -322,6 +323,7 @@ function openC(id){
 }
 function renderDays(){$("d_days").innerHTML=DAYS.map(d=>`<button type="button" data-day="${d[0]}" aria-pressed="${curDays.includes(d[0])}">${d[1]}</button>`).join("");}
 function renderPlan(){
+  $("dPdf").href="/homecare-quotes?id="+cur.id+"&pdf=1";$("dEdit").href="/homecare-quotes?id="+cur.id;$("dPdf").style.display=$("dEdit").style.display=cur.quote?"":"none";
   const q=cur.quote||{},sl=Array.isArray(q.service_lines)?q.service_lines:[],ex=Array.isArray(q.extras)?q.extras:[];
   const kv=[["Plano",cur.plan_name||"—"],["Por visita",m0(cur.price_visit)],["Por mês",m0(cur.price_month)],["Por ano",m0(cur.price_year)],["Avulso (referência)",m0(cur.one_time_price)],["Aprovado por",cur.approved_by?esc(cur.approved_by)+" · "+new Date(cur.approved_at).toLocaleDateString("pt-BR"):"—"]];
   $("dPlan").innerHTML=kv.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")+(sl.length?`<dt>Serviço</dt><dd>${sl.map(esc).join("<br>")}</dd>`:"")+(ex.length?`<dt>Extras (1ª visita)</dt><dd>${ex.map(x=>esc(x[0])+" "+m0(x[2])).join("<br>")}</dd>`:"");
