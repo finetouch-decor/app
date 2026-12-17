@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FineTouch">
+<meta name="theme-color" content="#102A4B">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta charset="UTF-8">
+
+<title>Fine Touch — Home Care · Tabela de preços</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Saira:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102a4b;--gold:#C69E63;--gold2:#C7B090;--sidebar:240px;--aqua:#00aec4;--mist:#e6fafa;--line:#d9e8ee;--mute:#475971;--bg:#f4f9fb;--card:#fff;--ok:#0a8f5b}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+body{font:17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--navy);display:flex;min-height:100vh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.08;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.hide{display:none!important}
+.sidebar,.sidebar *{font-family:'Inter',sans-serif}
+.sidebar{line-height:normal;font-size:16px}
+  /* ─── SIDEBAR ─────────────────────────────────────────── */
+  .sidebar { width:var(--sidebar); background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto; }
+  .sidebar-logo { padding:22px 18px 18px; border-bottom:1px solid rgba(255,255,255,0.1); }
+  .sidebar-logo img { width:100%; max-width:190px; height:auto; max-height:88px; display:block; object-fit:contain; }
+  .sidebar-nav { flex:1; padding:12px 0; }
+  .nav-section { padding:16px 20px 6px; font-size:9px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:2px; text-transform:uppercase; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 20px; color:rgba(255,255,255,0.55); font-size:13px; font-weight:500; text-decoration:none; transition:all .15s; }
+  .nav-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.9); }
+  .nav-item.active { background:rgba(198,158,99,0.15); color:var(--gold); border-right:3px solid var(--gold); }
+  .nav-item.dim { opacity:0.3; pointer-events:none; }
+  .nav-item .icon { font-size:14px; width:18px; text-align:center; flex-shrink:0; }
+  .sidebar-user { padding:14px 16px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+  .user-avatar { width:32px; height:32px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--navy); flex-shrink:0; }
+  .user-info { flex:1; min-width:0; }
+  .user-name { font-size:12px; font-weight:600; color:rgba(255,255,255,0.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-role { font-size:10px; color:var(--gold2); text-transform:uppercase; letter-spacing:1px; }
+  .btn-logout { background:none; border:none; color:rgba(255,255,255,0.3); cursor:pointer; font-size:15px; padding:4px; transition:color .15s; }
+  .btn-logout:hover { color:rgba(255,255,255,0.8); }
+
+  /* ─── MAIN ────────────────────────────────────────────── */
+  .main { margin-left:var(--sidebar); flex:1; }
+
+
+  .main { margin-left:var(--sidebar); flex:1; }
+  body.present .sidebar, body.present .tabs, body.present .ft-mobile-bar, body.present .ft-menu-btn{display:none!important}
+  body.present .main{margin-left:0!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/mobile.css">
+<script src="/mobile.js" defer></script>
+<script src="/homecare-pricing.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="/logo-dark-bg.png" alt="Fine Touch Decor & Design">
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <a class="nav-item" href="/dashboard"><span class="icon">📊</span>Dashboard</a>
+    <div class="nav-section">Captação</div>
+    <a class="nav-item" href="/app"><span class="icon">🎯</span>CRM / Leads</a>
+    <div class="nav-section">Venda</div>
+    <a class="nav-item" href="/quotes"><span class="icon">📋</span>Orçamentos</a>
+    <a class="nav-item" href="/proposals"><span class="icon">📄</span>Propostas</a><a class="nav-item" href="/proposal-bundles"><span class="icon">🧩</span>Propostas Combinadas</a>
+    <a class="nav-item dim"><span class="icon">📝</span><s style="opacity:.45">Contratos</s></a>
+    <a class="nav-item" href="/invoices"><span class="icon">🧾</span>Invoices</a>
+    <div class="nav-section">Execução</div>
+    <a class="nav-item" href="/projects"><span class="icon">🏗️</span>Obras</a>
+    <a class="nav-item" href="/agenda"><span class="icon">📅</span>Agenda</a>
+    <a class="nav-item" href="/purchases"><span class="icon">🛒</span>Compras</a>
+      <a class="nav-item" href="/capture"><span class="icon">📥</span>Envio de notas</a>
+    <div class="nav-section">Gestão</div>
+    <a class="nav-item" href="/financial"><span class="icon">💰</span>Financeiro</a>
+      <a class="nav-item" href="/financial2"><span class="icon">💹</span>Financeiro 2</a>
+      <a class="nav-item" href="/financial3"><span class="icon">📊</span>Financeiro 3</a>
+    <a class="nav-item" href="/reports"><span class="icon">📈</span>Relatórios</a>
+    <a class="nav-item" href="/analytics"><span class="icon">📐</span>Análise</a>
+    <a class="nav-item" href="/catalog"><span class="icon">🖼️</span>Catálogo Cliente</a>
+    <a class="nav-item" href="/services"><span class="icon">📚</span>Serviços</a>
+    <a class="nav-item" href="/marketing"><span class="icon">📣</span>Marketing</a>
+    <a class="nav-item" href="/tasks"><span class="icon">✅</span>Tarefas</a>
+      <a class="nav-item" href="/pendencias"><span class="icon">🧩</span>Pendências/Melhorias</a>
+    <div class="nav-section" style="margin:10px 16px 0;padding:14px 4px 6px;border-top:1px solid rgba(0,174,196,.4);color:#00aec4">Home Care</div>
+    <a class="nav-item" href="/homecare-quotes"><span class="icon">🪟</span>Cotações</a>
+    <a class="nav-item" href="/homecare-proposals"><span class="icon">📄</span>Propostas</a>
+    <a class="nav-item" href="/homecare-crm"><span class="icon">🧽</span>CRM</a>
+    <a class="nav-item" href="/agenda?hc=1"><span class="icon">📅</span>Agenda</a>
+    <a class="nav-item active" href="/homecare-prices"><span class="icon">💲</span>Tabela de preços</a>
+    <div class="nav-section">Admin</div>
+    <a class="nav-item" id="nav-users" href="/users" style="display:none"><span class="icon">👥</span>Usuários</a>
+  
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="user-avatar">?</div>
+    <div class="user-info">
+      <div class="user-name" id="user-name">...</div>
+      <div class="user-role" id="user-role">Usuário</div>
+    </div>
+    <button class="btn-logout" onclick="logout()" title="Sair">⏻</button>
+  </div>
+</aside>
+
+<div class="main">
+<style>
+.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);flex-wrap:wrap}
+.top h1{font-size:24px}
+.top .sp{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;font-weight:800;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}
+.btn.aq{background:var(--aqua);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn:disabled{opacity:.5}
+.main>.top,.main>.wrap{zoom:.8}
+.wrap{padding:18px max(3vw,16px) 60px;max-width:1200px}
+.msg{font-weight:700;font-size:15px}
+.warn{background:#fff7dc;color:#5d4600;border-radius:12px;padding:12px 16px;font-weight:600;margin-bottom:14px}
+.tabs2{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs2 button{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;color:var(--mute)}
+.tabs2 button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.grp h2{font-size:17px;padding:14px 18px;border-bottom:1px solid var(--line);background:#f6fafb}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) 120px 170px;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid #eef4f6}
+.rw:last-child{border-bottom:0}
+@media(max-width:700px){.rw{grid-template-columns:minmax(0,1fr) 150px}.rw .u{display:none}}
+.rw b{font-weight:700}.rw small{display:block;color:var(--mute);font-size:13px}
+.rw .u{color:var(--mute);font-size:14px}
+.in{display:flex;align-items:center;border:2px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.in span{padding:0 10px;color:var(--mute);font-weight:700}
+.in input,.in select{border:0;min-height:44px;width:100%;padding:0 10px;text-align:right;font-weight:800;background:transparent;font-size:16px}
+.in.ch{border-color:var(--aqua);background:#f1fcfd}
+.bens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 18px}
+@media(max-width:900px){.bens{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;gap:5px;margin-top:6px}.f label{font-weight:700;font-size:14px}
+.f textarea,.f input{min-height:80px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;width:100%;resize:vertical}
+.f input{min-height:46px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px 18px}
+@media(max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+</style>
+<div class="top">
+  <div id="logoBox"></div>
+  <h1>Tabela de preços</h1>
+  <div class="sp"><span class="msg" id="msg"></span><button class="btn aq" id="saveBtn" type="button">Salvar alterações</button></div>
+</div>
+<div class="wrap">
+  <div id="warn"></div>
+  <p style="margin:0 0 14px;color:var(--mute)" id="info">Carregando…</p>
+  <div class="tabs2" role="group" aria-label="Tabela"><button type="button" data-tab="res" aria-pressed="true">Residencial</button><button type="button" data-tab="com">Comercial</button><button type="button" data-tab="gen">PDF e geral</button></div>
+  <div id="body"></div>
+  <div class="foot"><button class="btn ghost" id="resetBtn" type="button">Voltar esta aba ao padrão</button><a class="btn ghost" href="/homecare-quotes">Ir para Cotações</a></div>
+</div>
+</div>
+<script>
+const SUPABASE_URL = 'https://jpbpzlpvhdwgbmljqfyd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_l6x3A2YiBL0Pc7huB-QejA_d2RXKL59';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function init() {
+  const { data:{session} } = await db.auth.getSession();
+  if (!session) { window.location.href='/'; return; }
+  const { data:prof } = await db.from('user_profiles').select('status,role,full_name').eq('id',session.user.id).single();
+  if (!prof || (prof.status!=='approved' && prof.role!=='admin')) { window.location.href='/pending'; return; }
+  if (prof.role==='admin') { const u=document.getElementById('nav-users'); if(u) u.style.display='flex'; }
+  const name = prof.full_name || session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Usuário';
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('user-role').textContent = prof.role==='admin'?'Administrador':'Usuário';
+}
+db.auth.onAuthStateChange((e,s)=>{ if(e==='SIGNED_OUT') window.location.href='/'; });
+async function logout() { await db.auth.signOut(); }
+init();
+</script>
+<script>
+{
+const LOGO=`<svg viewBox="0 0 1743 517" role="img" aria-label="Fine Touch Home Care" style="height:40px;width:auto;display:block"><defs><clipPath id="cc"><circle cx="254" cy="258" r="254"/></clipPath></defs><g clip-path="url(#cc)"><circle cx="254" cy="258" r="254" fill="#102a4b"/><g fill="#fff"><rect x="112" y="0" width="22" height="517"/><rect x="112" y="40" width="330" height="18"/><rect x="112" y="226" width="400" height="22"/><rect x="262" y="226" width="22" height="300"/><rect x="438" y="214" width="16" height="44"/></g></g><text x="580" y="300" font-family="Saira,sans-serif" font-weight="500" font-size="400" fill="#102a4b" textLength="842" lengthAdjust="spacingAndGlyphs">FINE</text><text x="580" y="512" font-family="Saira,sans-serif" font-weight="600" font-size="262" fill="#00aec4" textLength="842" lengthAdjust="spacingAndGlyphs">TOUCH</text><text x="1488" y="418" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="255" lengthAdjust="spacingAndGlyphs">HOME</text><text x="1488" y="502" font-family="Saira,sans-serif" font-weight="600" font-size="92" fill="#102a4b" textLength="210" lengthAdjust="spacingAndGlyphs">CARE</text></svg>`;
+const H=window.HC_PRICING;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data=H.effective(null),saved=JSON.stringify(data),tab="res",canSave=true;
+const show=(v,t)=>t==="mult"?Math.round((v-1)*1000)/10:v;
+const keep=(x,t)=>t==="mult"?1+x/100:t==="int"?Math.round(x):x;
+const unitPre=t=>t==="money"||t==="sqft"?"$":"";
+const unitPost=t=>t==="pct"||t==="mult"?"%":t==="int"?"x":"";
+function fmtDef(v,t){return t==="bool"?(v?"Sim":"Não"):t==="mult"?show(v,t)+"%":t==="pct"?v+"%":t==="int"?v+"x":"$"+(t==="sqft"?(+v).toFixed(2):v);}
+function render(){
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===tab));
+  if(tab==="gen"){$("body").innerHTML=`<div class="grp"><h2>Rodapé do PDF</h2><div style="padding:14px 18px"><div class="f"><label for="foot">Texto no pé do PDF (telefone, e-mail, site). Vale para residencial e comercial.</label><input id="foot" value="${esc(data.foot||"")}" placeholder="Ex.: (407) 000-0000 · contato@… · finetouchhomecare.com"></div></div></div>`;return;}
+  const C=data[tab],D=H.defaults[tab];
+  let h=H.FIELDS[tab].map(([title,rows])=>`<div class="grp"><h2>${esc(title)}</h2>${rows.map(([k,lab,t,u])=>{
+    const ch=JSON.stringify(C[k])!==JSON.stringify(D[k]);
+    const inp=t==="bool"?`<select id="f_${k}" data-k="${k}" data-t="bool"><option value="1"${C[k]?" selected":""}>Sim</option><option value="0"${C[k]?"":" selected"}>Não</option></select>`
+      :`${unitPre(t)?`<span>${unitPre(t)}</span>`:""}<input id="f_${k}" data-k="${k}" data-t="${t}" type="number" inputmode="decimal" step="${t==="sqft"?"0.01":t==="int"?"1":"any"}" min="0" value="${show(C[k],t)}">${unitPost(t)?`<span>${unitPost(t)}</span>`:""}`;
+    return`<div class="rw"><div><b>${esc(lab)}</b><small>padrão: ${fmtDef(D[k],t)}</small></div><div class="u">${esc(u)}</div><label class="in${ch?" ch":""}" for="f_${k}">${inp}</label></div>`;}).join("")}</div>`).join("");
+  h+=`<div class="grp"><h2>Benefícios de cada plano (uma linha por benefício)</h2><div class="bens">${H.BENS[tab].map(([p,n])=>`<div><b>${n}</b><div class="f"><label for="b_${p}_en">Inglês</label><textarea id="b_${p}_en" data-b="${p}" data-l="en">${esc(C.ben[p].en)}</textarea></div><div class="f"><label for="b_${p}_pt">Português</label><textarea id="b_${p}_pt" data-b="${p}" data-l="pt">${esc(C.ben[p].pt)}</textarea></div></div>`).join("")}</div></div>`;
+  h+=`<div class="grp"><h2>Condições do contrato</h2><div class="g2"><div class="f"><label for="t_en">Inglês</label><textarea id="t_en" data-tl="en">${esc(C.terms.en)}</textarea></div><div class="f"><label for="t_pt">Português</label><textarea id="t_pt" data-tl="pt">${esc(C.terms.pt)}</textarea></div></div></div>`;
+  $("body").innerHTML=h;
+}
+function dirty(){const d=JSON.stringify(data)!==saved;$("saveBtn").textContent=d?"Salvar alterações •":"Salvar alterações";if(d){$("msg").textContent="";}return d;}
+async function load(){
+  if(typeof db==="undefined"||!db||!db.from){$("info").textContent="Sem conexão com o banco.";render();return;}
+  const r=await H.load(db);
+  if(r.error&&/homecare_settings|schema cache|does not exist/i.test(String(r.error.message||r.error))){canSave=false;$("warn").innerHTML='<div class="warn">A tabela de preços ainda não foi criada no banco (db/ft019-homecare-pricing.sql). Você pode ver os valores, mas salvar só funciona depois disso.</div>';}
+  if(r.data){data=H.effective(r.data);$("info").textContent="Esta é a tabela usada em todas as cotações da Home Care (Mac, iPad…). Última alteração: "+new Date(r.updated_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".";}
+  else $("info").textContent="Esta é a tabela usada em todas as cotações da Home Care (Mac, iPad…). Ainda sem alterações salvas: mostrando a tabela padrão.";
+  saved=JSON.stringify(data);render();dirty();
+}
+async function save(){
+  if(!canSave){$("msg").textContent="Falta criar a tabela no banco.";$("msg").style.color="#b42318";return;}
+  $("saveBtn").disabled=true;$("msg").textContent="Salvando…";$("msg").style.color="var(--mute)";
+  const r=await H.save(db,data);$("saveBtn").disabled=false;
+  if(r.error){$("msg").textContent="Erro: "+r.error.message;$("msg").style.color="#b42318";return;}
+  saved=JSON.stringify(data);dirty();$("msg").textContent="✓ Salvo. Já vale para as próximas cotações.";$("msg").style.color="var(--ok)";
+  $("info").textContent="Esta é a tabela usada em todas as cotações da Home Care (Mac, iPad…). Última alteração: "+new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".";
+}
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.k){const k=t.dataset.k,ty=t.dataset.t;if(ty==="bool")data[tab][k]=+t.value;else{const v=parseFloat(t.value);if(!isNaN(v))data[tab][k]=keep(v,ty);}
+    t.closest(".in").classList.toggle("ch",JSON.stringify(data[tab][k])!==JSON.stringify(H.defaults[tab][k]));dirty();return;}
+  if(t.dataset.b){data[tab].ben[t.dataset.b][t.dataset.l]=t.value;dirty();return;}
+  if(t.dataset.tl){data[tab].terms[t.dataset.tl]=t.value;dirty();return;}
+  if(t.id==="foot"){data.foot=t.value;dirty();return;}
+});
+document.addEventListener("change",e=>{if(e.target.dataset.t==="bool"){data[tab][e.target.dataset.k]=+e.target.value;dirty();}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();return;}
+  if(b.id==="saveBtn"){save();return;}
+  if(b.id==="resetBtn"){if(tab==="gen")data.foot=H.defaults.foot;else data[tab]=H.clone(H.defaults[tab]);render();dirty();$("msg").textContent="Valores padrão desta aba carregados. Toque em Salvar para confirmar.";$("msg").style.color="var(--mute)";return;}
+});
+addEventListener("beforeunload",e=>{if(JSON.stringify(data)!==saved){e.preventDefault();e.returnValue="";}});
+$("logoBox").innerHTML=LOGO;
+window.hcPriceStart=()=>load();
+}
+
+window.hcPriceStart();
+</script>
+</body>
+</html>
