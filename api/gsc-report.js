@@ -1,7 +1,12 @@
 // Busca dados reais de posição/cliques/impressões do Google Search Console
 // para o site da Fine Touch, usando o refresh token salvo em marketing_data
 // (gsc_refresh_token, obtido via /api/gsc-auth -> /api/gmb-callback?state=gsc).
+const { requireApprovedUserOrCron } = require('../lib/session-auth');
+
 module.exports = async function handler(req, res) {
+  const caller = await requireApprovedUserOrCron(req);
+  if (!caller.ok) return res.status(caller.code).json({ ok: false, error: caller.error });
+
   const CLIENT_ID     = process.env.GOOGLE_CLIENT_ID;
   const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
   const SUPABASE_URL  = process.env.SUPABASE_URL;
@@ -50,7 +55,7 @@ module.exports = async function handler(req, res) {
 
     // 3b. Checagem pontual de indexação (?indexcheck=1): usa a URL Inspection API
     // pra saber, por URL, se o Google indexou ou não (SEO — página /areas/lake-nona etc).
-    if (req.query.indexcheck === '1') {
+    if (req.query && req.query.indexcheck === '1') {
       const urlsToCheck = [
         '/', '/projects', '/blog', '/catalog', '/privacy-policy',
         '/areas/winter-garden', '/areas/ocoee', '/areas/dr-phillips', '/areas/windermere',

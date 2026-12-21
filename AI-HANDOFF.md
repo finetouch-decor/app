@@ -10,6 +10,13 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-21 — Grok — Proteger /api/blog-reminder, /api/gmb-setup e /api/gsc-report
+Status: AGUARDANDO merge. Nenhum SQL. Nenhuma tabela.
+Arquivos: api/blog-reminder.js, api/gmb-setup.js, api/gsc-report.js, lib/session-auth.js (helpers de cron + sessao), test/open-endpoints-auth.test.js (novo), test/receipt-capture.test.js (o lembrete de blog agora envia sessao), INFRAESTRUTURA.md, AI-HANDOFF.md. Nao mexi em marketing.html, vercel.json, invoices.html, invoice-print.html nem api/send-sms.js.
+Resumo: Os tres endpoints respondiam sem sessao. Agora pedido anonimo recebe 401 JSON. /api/blog-reminder e /api/gsc-report aceitam usuario aprovado (mesmo criterio de lib/session-auth.js) ou Authorization: Bearer CRON_SECRET. /api/gmb-setup aceita admin aprovado ou o mesmo CRON_SECRET, porque lista contas do Google Business. Nenhuma pagina do ERP chama esses tres hoje: a aba Marketing atualiza o Search Console por /api/marketing-sync. Nenhum dos tres esta no cron do vercel.json. CRON_SECRET ja era lido em lib/google-sync.js e lib/gmail-intake.js. Chamada manual antiga pelo navegador, sem o header da sessao, passa a receber 401.
+Teste: node --test test/*.test.js — 57 ok (Supabase e Google simulados). Cobre 401 anonimo, sucesso com sessao valida, admin no gmb-setup, cron com CRON_SECRET, e Bearer qualquer com CRON_SECRET ausente ainda 401.
+Outro trabalho em paralelo: painel de estatisticas do blog (marketing.html / API nova / talvez vercel.json) — este diff nao toca esses arquivos.
+
 ### 2026-12-17 — Claude — Home Care: Tabela de preços central (FT-019) + tabela comercial nova
 - Nova tela `/homecare-prices` (`homecare-prices.html`, item "💲 Tabela de preços" na seção Home Care do menu): abas Residencial, Comercial e "PDF e geral" (rodapé do PDF). Salva no Supabase em `homecare_settings` (id `pricing`, jsonb), vale para todos os aparelhos. SQL em `db/ft019-homecare-pricing.sql` (precisa estar aplicado; sem ele a tela mostra aviso e as cotações usam a tabela padrão).
 - Tabela padrão e lista de campos em `homecare-pricing.js` (`window.HC_PRICING`), usado pela Cotação e pela Tabela de preços. A aba ⚙ da Cotação virou "Ajustes" (link para a tabela + logo); os preços não ficam mais no aparelho.
