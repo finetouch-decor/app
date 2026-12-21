@@ -10,6 +10,19 @@ Este arquivo existe porque o Fabinho usa mais de um assistente de IA (Claude e C
 4. Commits no GitHub e mudancas no Supabase ja ficam no historico de cada ferramenta — este log e um resumo em linguagem simples pro outro assistente (e pro Fabinho) entender rapido o que mudou e por que, sem precisar reconstruir o raciocinio a partir do diff bruto.
 
 
+### 2026-12-21 — Grok — Painel semanal de estatísticas do blog
+Status: CODIGO PRONTO. O SQL `db/blog-weekly-stats.sql` PRECISA SER APLICADO no Supabase pelo operador. Sem a tabela, Marketing > Blog mostra o estado vazio e o resto da pagina continua.
+Arquivos/tabelas: db/blog-weekly-stats.sql (novo, NAO aplicado), blog-weekly-stats.js (novo), marketing.html (aba Blog), test/blog-weekly-stats.test.js (novo), INFRAESTRUTURA.md, AI-HANDOFF.md. Tabela nova: public.blog_weekly_stats. Nao mexi em invoices.html, invoice-print.html, api/blog-reminder.js, api/gmb-setup.js, api/gsc-report.js, vercel.json nem api/send-sms.js.
+Resumo: Toda segunda o assistente de SEO gera o resumo da semana. O operador grava uma linha em blog_weekly_stats (week_start = segunda-feira, unico). A aba Marketing > Blog le com a sessao do usuario; so equipe aprovada ve (init da pagina + RLS is_approved_user, SELECT). Mostra totais da ultima semana, tabela por post, principais consultas e a tendencia de cliques 7d das semanas anteriores. Sem linhas, ou se a tabela ainda nao existir, o texto e: "As estatísticas do blog chegam toda segunda-feira."
+JSON para o operador inserir:
+- totals: { posts_published, clicks_7d, impressions_7d, ctr_7d, position_7d, clicks_28d, impressions_28d, ctr_28d, position_28d, leads_from_blog }
+- posts: [{ title, url, content_queue_id?, clicks_7d, impressions_7d, ctr_7d, position_7d, clicks_28d, impressions_28d }]
+- top_queries: [{ query, clicks, impressions, position }]
+- notes: texto livre. source padrao 'SEO FineTouch'. ctr_* em percentual (3.5 = 3,5%); se vier entre 0 e 1 a tela trata como fracao.
+Exemplo de INSERT e ON CONFLICT (week_start) estao nos comentarios de db/blog-weekly-stats.sql. RLS: SELECT authenticated + is_approved_user(); escrita so service_role / SQL do operador; anon sem acesso.
+Teste: node --test test/*.test.js — 62 ok. Cobre SQL idempotente/RLS/JSON, estado vazio, tabela ausente, render com XSS escapado, e a leitura com sessao na aba Blog. Playwright 390px e desktop com Supabase simulado: estado vazio sem a tabela, painel com dados, visitante vai para o login. SQL nao foi aplicado.
+Outro trabalho em paralelo: o PR de auth dos endpoints ja entrou na main; este diff nao toca esses arquivos.
+
 ### 2026-12-21 — Grok — Proteger /api/blog-reminder, /api/gmb-setup e /api/gsc-report
 Status: CONCLUIDO (PR #22 mergeado, commit c2a3760; deploy de producao OK). Nenhum SQL. Nenhuma tabela. Os tres endpoints em producao respondem 401 sem sessao.
 Arquivos: api/blog-reminder.js, api/gmb-setup.js, api/gsc-report.js, lib/session-auth.js (helpers de cron + sessao), test/open-endpoints-auth.test.js (novo), test/receipt-capture.test.js (o lembrete de blog agora envia sessao), INFRAESTRUTURA.md, AI-HANDOFF.md. Nao mexi em marketing.html, vercel.json, invoices.html, invoice-print.html nem api/send-sms.js.

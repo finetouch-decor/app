@@ -15,6 +15,7 @@
 <title>Fine Touch — Marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/blog-weekly-stats.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
   :root {
@@ -176,7 +177,16 @@
 
   /* KEYWORDS */
   .kw-section { background:var(--white); border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:20px; }
-  .kw-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .kw-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .blog-stats-kpis { padding:14px 16px 4px; margin-bottom:8px; grid-template-columns:repeat(4,1fr); }
+  .blog-stats-meta { font-size:11px; color:var(--muted); }
+  .blog-stats-trend { display:flex; align-items:flex-end; justify-content:flex-start; gap:8px; min-height:96px; padding:8px 16px 14px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .blog-stats-bar-col { flex:0 0 36px; min-width:36px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; }
+  .blog-stats-bar { width:22px; background:var(--gold); border-radius:4px 4px 0 0; }
+  .blog-stats-bar-label { font-size:9px; color:var(--muted); white-space:nowrap; }
+  .blog-stats-block { padding:0 0 12px; }
+  .blog-stats-notes { padding:0 16px 16px; font-size:12px; color:var(--muted); line-height:1.5; }
+  #blog-weekly-stats .tbl-wrap { padding:0 8px 8px; }
   .kw-tag { display:inline-block; padding:2px 8px; border-radius:12px; font-size:10px; font-weight:700; }
   .kw-high { background:#2e6b3e18; color:var(--green); }
   .kw-med  { background:#C69E6318; color:#8a6520; }
@@ -300,6 +310,7 @@
     .form-2col { grid-template-columns:1fr; }
     .campaigns-grid, .comp-grid { grid-template-columns:1fr; }
     .charts-row { grid-template-columns:1fr; }
+    .blog-stats-kpis { grid-template-columns:1fr 1fr; }
     .funnel-row { grid-template-columns:1fr 1fr; }
   }
 </style>
@@ -628,6 +639,7 @@
 
       <!-- ══ TAB BLOG ══ -->
       <div id="tab-blog" style="display:none">
+        <div id="blog-weekly-stats"></div>
         <div class="plan-progress-header">
           <div class="plan-prog-row">
             <div class="plan-prog-pct" id="prog-pct-blog">0%</div>
@@ -845,7 +857,7 @@ function switchTab(tab) {
   if (tab === 'google-ads') loadAndRenderGoogleAds(currentPeriod);
   if (tab === 'contatos') loadContatos();
   if (['site-seo','my-business','blog','instagram','reviews'].includes(tab)) renderChecklist(tab);
-  if (tab === 'blog') loadBlogDrafts();
+  if (tab === 'blog') { loadBlogDrafts(); loadBlogWeeklyStats(); }
   if (tab === 'reviews') loadReviewsManualPanel();
   if (tab === 'competitors') renderCompetitorsTab();
   if (tab === 'portfolio') loadPortfolioTab();
@@ -1683,6 +1695,29 @@ function copyField(id) {
 }
 
 const BLOG_DRAFT_ORDER = ['blog-post2','blog-post3','blog-post4','blog-post5','blog-post6','blog-post7','blog-post8'];
+
+async function loadBlogWeeklyStats() {
+  const wrap = document.getElementById('blog-weekly-stats');
+  if (!wrap) return;
+  const stats = window.BlogWeeklyStats;
+  wrap.innerHTML = stats ? stats.emptyHtml() : '<div class="empty">As estatísticas do blog chegam toda segunda-feira.</div>';
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { window.location.href = '/login.html'; return; }
+    const { data: prof } = await db.from('user_profiles').select('status,role').eq('id', session.user.id).single();
+    if (!prof || (prof.status !== 'approved' && prof.role !== 'admin')) { window.location.href = '/pending.html'; return; }
+    const { data, error } = await db.from('blog_weekly_stats')
+      .select('id,week_start,generated_at,source,totals,posts,top_queries,notes')
+      .order('week_start', { ascending: true });
+    if (error) {
+      wrap.innerHTML = stats ? stats.emptyHtml() : wrap.innerHTML;
+      return;
+    }
+    wrap.innerHTML = stats ? stats.render(data || []) : wrap.innerHTML;
+  } catch (e) {
+    wrap.innerHTML = stats ? stats.emptyHtml() : wrap.innerHTML;
+  }
+}
 
 async function loadBlogDrafts() {
   const wrap = document.getElementById('blog-drafts-list');
