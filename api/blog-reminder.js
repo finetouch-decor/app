@@ -3,6 +3,8 @@
 // Nao envia mensagem: quem chama le o JSON.
 'use strict';
 
+const { requireApprovedUserOrCron } = require('../lib/session-auth');
+
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://jpbpzlpvhdwgbmljqfyd.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 
@@ -35,6 +37,11 @@ function reminderText(d) {
 }
 
 async function handler(req, res) {
+  const caller = await requireApprovedUserOrCron(req);
+  if (!caller.ok) {
+    res.status(caller.code).json({ ok: false, error: caller.error });
+    return;
+  }
   try {
     const [draftRows, taskRows] = await Promise.all([
       sbGet('marketing_data', 'key=eq.blog_drafts&select=value'),

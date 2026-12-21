@@ -1,5 +1,10 @@
 // Endpoint para descobrir GMB Account ID e Location ID usando token salvo no Supabase
+const { requireApprovedAdminOrCron } = require('../lib/session-auth');
+
 module.exports = async function handler(req, res) {
+  const caller = await requireApprovedAdminOrCron(req);
+  if (!caller.ok) return res.status(caller.code).json({ ok: false, error: caller.error });
+
   const GOOGLE_CLIENT_ID     = process.env.GOOGLE_CLIENT_ID;
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
   const SUPABASE_URL         = process.env.SUPABASE_URL;

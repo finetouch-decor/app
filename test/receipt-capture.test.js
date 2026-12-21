@@ -297,7 +297,9 @@ test('a aba de invoices de cliente nao mudou de endpoint', () => {
 
 test('lembrete de blog devolve o texto e nao envia mensagem', async () => {
   const net = installFetch(url => {
-    if (url.includes('marketing_data')) {
+    if (url.includes('/auth/v1/user')) return http(200, { id: '11111111-1111-4111-8111-111111111111' });
+    if (url.includes('/user_profiles')) return http(200, [{ id: '11111111-1111-4111-8111-111111111111', status: 'approved', role: 'user' }]);
+    if (url.includes('key=eq.blog_drafts')) {
       return http(200, [{ value: { 'blog-post2': { h1: 'Accent wall', metaTitle: 't', metaDescription: 'd', slug: 'accent-wall', body: 'texto' } } }]);
     }
     if (url.includes('marketing_tasks')) return http(200, []);
@@ -305,7 +307,7 @@ test('lembrete de blog devolve o texto e nao envia mensagem', async () => {
   });
   try {
     const res = mockRes();
-    await blogReminder({ method: 'GET', headers: {} }, res);
+    await blogReminder({ method: 'GET', headers: { authorization: 'Bearer sessao-erp-user' } }, res);
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.ok, true);
     assert.equal(res.body.sent, false);
@@ -313,7 +315,7 @@ test('lembrete de blog devolve o texto e nao envia mensagem', async () => {
     assert.match(res.body.text, /Accent wall/);
     const oldHost = 'api.' + 'tele' + 'gram.org';
     assert.ok(net.calls.every(c => !c.url.includes(oldHost)));
-    assert.equal(net.calls.length, 2);
+    assert.equal(net.calls.length, 4);
   } finally { net.restore(); }
 });
 
