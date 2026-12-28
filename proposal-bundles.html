@@ -191,6 +191,14 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
   .print-toolbar, .reject-inline { display:none!important; }
   .proposal-doc { display:block!important; margin:0!important; box-shadow:none!important; width:210mm!important; max-width:100%!important; border-radius:0!important; }
 }
+#nb-proposal-list .proposal-check-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;cursor:default}
+#nb-proposal-list .pcr-name{overflow-wrap:anywhere}
+#nb-proposal-list .discount-switch{grid-column:2/-1;justify-self:start;display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:normal;font-size:13px;margin:0;color:var(--navy)}
+#nb-proposal-list .discount-switch input{appearance:none;width:36px;height:21px;border:0;border-radius:20px;padding:3px;background:#79869a;cursor:pointer;margin:0}
+.discount-switch input:before{content:"";display:block;width:15px;height:15px;background:white;border-radius:100%}
+#nb-proposal-list .discount-switch input:checked{background:#08795c}
+.discount-switch input:checked:before{transform:translateX(15px)}
+#nb-proposal-list .discount-switch[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="/mobile.css">
 <script src="/mobile.js" defer></script>
@@ -308,7 +316,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
       </div>
       <div class="bundle-summary">
         <div class="bundle-summary-row"><span>Subtotal (soma das propostas)</span><span id="nb-subtotal">$0.00</span></div>
-        <div class="bundle-summary-row discount"><span>Desconto do combo</span><span id="nb-discount-amount">-$0.00</span></div>
+        <div class="bundle-summary-row"><span>Base para desconto</span><span id="nb-base"></span></div><div class="bundle-summary-row discount"><span>Desconto do combo</span><span id="nb-discount-amount">-$0.00</span></div>
         <div class="bundle-summary-row total"><span>Total do combo</span><span id="nb-total">$0.00</span></div>
       </div>
     </div>
@@ -516,7 +524,7 @@ function renderTabs() {
 }
 function setFilter(f) { currentFilter = f; renderTabs(); render(); }
 
-function discountLabel(b) { if (!b || !(b.discount_amount > 0)) return ''; return b.discount_type === 'percent' ? ('-' + Number(b.discount_value) + '%') : ('-' + fmt(b.discount_value)); } function render() {
+function discountLabel(b) { if (!b || !(b.discount_amount > 0)) return ''; return b.discount_type === 'percent' ? ('-' + Number(b.discount_value) + '%') : ('-' + fmt(b.discount_amount)); } function render() {
   const list = currentFilter === 'all' ? bundles : bundles.filter(b => b.status === currentFilter);
   const wrap = document.getElementById('bundle-list');
   if (!list.length) { wrap.innerHTML = '<div class="empty">Nenhuma proposta combinada aqui ainda.</div>'; return; }
@@ -574,41 +582,57 @@ async function onBundleClientChange() {
     recomputeBundleTotals();
     return;
   }
-  wrap.innerHTML = eligibleProposals.map(p => `
-    <label class="proposal-check-row">
-      <input type="checkbox" value="${p.id}" onchange="recomputeBundleTotals()">
-      <div>
-        <div class="pcr-name">${p.title || p.project_name || 'Sem título'}</div>
-        <div class="pcr-meta">${p.city || ''} ${p.duration ? '· '+p.duration : ''}</div>
-      </div>
-      <div class="pcr-price">${fmt(p.total_cost)}</div>
-    </label>`).join('');
+  renderComboRows(wrap);
   if (!document.getElementById('nb-title').value) {
     document.getElementById('nb-title').value = client + ' — Combo Inicial';
   }
   recomputeBundleTotals();
 }
 
-function getSelectedProposalIds() {
-  return Array.from(document.querySelectorAll('#nb-proposal-list input[type="checkbox"]:checked')).map(i => i.value);
+function renderComboRows(wrap, selected=[], excluded=[]) {
+  wrap.innerHTML = eligibleProposals.map((p,i) => `
+    <div class="proposal-check-row">
+      <input class="include" id="combo-p-${i}" type="checkbox" value="${p.id}" ${selected.includes(p.id)?'checked':''} onchange="recomputeBundleTotals()">
+      <div><div class="pcr-name"><label for="combo-p-${i}" style="cursor:pointer;display:inline"></label>
+        <a href="/proposals?edit=${p.id}" target="_blank" rel="noopener" style="color:#0877b1">✏️ editar</a></div>
+        <div class="pcr-meta"></div></div>
+      <div class="pcr-price">${fmt(p.total_cost)}</div>
+      <label class="discount-switch" hidden><input role="switch" type="checkbox" ${excluded.includes(p.id)?'':'checked'} onchange="recomputeBundleTotals()">Aplicar desconto</label>
+    </div>`).join('');
+  Array.from(wrap.children).forEach((row,i)=>{
+    const p=eligibleProposals[i];
+    row.querySelector('.pcr-name label').textContent=p.title || p.project_name || 'Sem título';
+    row.querySelector('.pcr-meta').textContent=[p.city,p.duration].filter(Boolean).join(' · ');
+  });
 }
 
 function recomputeBundleTotals() {
-  const ids = getSelectedProposalIds();
-  const subtotal = eligibleProposals.filter(p => ids.includes(p.id)).reduce((s,p) => s + (Number(p.total_cost)||0), 0);
+  const ids=[], excluded=[];
+  let cents=0, base=0;
+  document.querySelectorAll('#nb-proposal-list .proposal-check-row').forEach((row,i)=>{
+    const box=row.querySelector('.include');
+    row.querySelector('.discount-switch').hidden=!box.checked;
+    if (!box.checked) return;
+    ids.push(box.value);
+    const price=Math.round(Number(eligibleProposals[i].total_cost||0)*100);
+    cents+=price;
+    if(row.querySelector('[role=switch]').checked) base+=price;
+    else excluded.push(box.value);
+  });
   const type = document.getElementById('nb-discount-type').value;
-  const val = Number(document.getElementById('nb-discount-value').value) || 0;
-  const discountAmount = Math.min(subtotal, type === 'percent' ? subtotal * val / 100 : val);
-  const total = Math.max(0, subtotal - discountAmount);
-
+  const val = Math.max(0,Number(document.getElementById('nb-discount-value').value)||0);
+  const units=Math.round(val*100);
+  const off=Math.max(0,Math.min(base,type==='percent'?Math.round(base*units/10000):units));
+  const subtotal=cents/100,discountAmount=off/100,total=(cents-off)/100;
+  document.getElementById('nb-base').textContent=fmt(base/100);
   document.getElementById('nb-subtotal').textContent = fmt(subtotal);
   document.getElementById('nb-discount-amount').textContent = '-' + fmt(discountAmount);
   document.getElementById('nb-total').textContent = fmt(total);
   document.getElementById('btn-save-bundle').disabled = ids.length < 2;
-  return { ids, subtotal, discountAmount, total, type, val };
+  return { ids, subtotal, discountAmount, total, type, val, excluded };
 }
 
-function submitBundleForm() { if (editingBundleId) { updateBundle(); } else { saveBundle(); } } async function openEditBundleModal(id) { const b = bundles.find(x => x.id === id) || (await db.from('proposal_bundles').select('*').eq('id',id).single()).data; if (!b) return; editingBundleId = id; document.getElementById('nb-modal-title').textContent = '✏️ Editar Proposta Combinada'; document.getElementById('nb-title').value = b.title || ''; document.getElementById('nb-discount-type').value = b.discount_type || 'percent'; document.getElementById('nb-discount-value').value = b.discount_value || 0; bundleBullets = b.bullet_points || []; renderBundleBullets(); document.getElementById('nb-client').innerHTML = `<option value="${(b.client_name||'').replace(/"/g,'&quot;')}">${b.client_name||''}</option>`; document.getElementById('nb-client').disabled = true; const { data: oldItems } = await db.from('proposal_bundle_items').select('proposal_id').eq('bundle_id', id); const oldIds = (oldItems||[]).map(i => i.proposal_id); const { data } = await db.from('proposals').select('id,title,project_name,total_cost,city,duration').eq('client_name', b.client_name).or(`bundle_id.is.null,bundle_id.eq.${id}`).neq('status','rejected').order('created_at'); eligibleProposals = data || []; const wrap = document.getElementById('nb-proposal-list'); if (!eligibleProposals.length) { wrap.innerHTML = '<div class="check-empty">Nenhuma proposta disponível.</div>'; } else { wrap.innerHTML = eligibleProposals.map(p => `<label class="proposal-check-row"><input type="checkbox" value="${p.id}" ${oldIds.includes(p.id) ? 'checked' : ''} onchange="recomputeBundleTotals()"><div><div class="pcr-name">${p.title || p.project_name || 'Sem título'} <a href="/proposals?edit=${p.id}" target="_blank" onclick="event.stopPropagation()" style="font-size:18px;color:#0ea5e9;text-decoration:none;padding:3px 8px;margin-left:6px;border-radius:6px;background:#eaf6ff;border:1px solid #bfe6fb;" title="Editar esta proposta individualmente">✏️ editar</a></div><div class="pcr-meta">${p.city || ''} ${p.duration ? '· '+p.duration : ''}</div></div><div class="pcr-price">${fmt(p.total_cost)}</div></label>`).join(''); } document.getElementById('btn-save-bundle').textContent = 'Salvar Alterações'; recomputeBundleTotals(); document.getElementById('overlay-new-bundle').classList.add('open'); } async function updateBundle() { const title = document.getElementById('nb-title').value.trim(); const { ids, subtotal, discountAmount, total, type, val } = recomputeBundleTotals(); if (ids.length < 2) { showToast('Selecione pelo menos 2 propostas para combinar', 'error'); return; } const btn = document.getElementById('btn-save-bundle'); btn.disabled = true; btn.textContent = 'Salvando...'; const id = editingBundleId; const { data: oldItems } = await db.from('proposal_bundle_items').select('proposal_id').eq('bundle_id', id); const oldIds = (oldItems||[]).map(i => i.proposal_id); const removedIds = oldIds.filter(pid => !ids.includes(pid)); const addedIds = ids.filter(pid => !oldIds.includes(pid)); const { error } = await db.from('proposal_bundles').update({ title: title || null, discount_type: type, discount_value: val, subtotal, discount_amount: discountAmount, total, bullet_points: bundleBullets.filter(x => x && x.trim()) }).eq('id', id); if (error) { showToast('Erro: ' + error.message, 'error'); btn.disabled=false; btn.textContent='Salvar Alterações'; return; } if (removedIds.length) await db.from('proposals').update({ bundle_id: null }).in('id', removedIds); if (addedIds.length) await db.from('proposals').update({ bundle_id: id }).in('id', addedIds); await db.from('proposal_bundle_items').delete().eq('bundle_id', id); const items = ids.map((pid, i) => { const p = eligibleProposals.find(x => x.id === pid); return { bundle_id: id, proposal_id: pid, price_snapshot: Number(p?.total_cost)||0, sort_order: i }; }); await db.from('proposal_bundle_items').insert(items); showToast('🧩 Proposta combinada atualizada!', 'success'); btn.disabled = false; btn.textContent = 'Salvar Combo'; editingBundleId = null; closeNewBundleModal(); await loadBundles(); openPrint(id); } let bundleBullets = [];
+function submitBundleForm() { if (editingBundleId) { updateBundle(); } else { saveBundle(); } } async function openEditBundleModal(id) { const b = bundles.find(x => x.id === id) || (await db.from('proposal_bundles').select('*').eq('id',id).single()).data; if (!b) return; editingBundleId = id; document.getElementById('nb-modal-title').textContent = '✏️ Editar Proposta Combinada'; document.getElementById('nb-title').value = b.title || ''; document.getElementById('nb-discount-type').value = b.discount_type || 'percent'; document.getElementById('nb-discount-value').value = b.discount_value || 0; bundleBullets = b.bullet_points || []; renderBundleBullets(); document.getElementById('nb-client').innerHTML = `<option value="${(b.client_name||'').replace(/"/g,'&quot;')}">${b.client_name||''}</option>`; document.getElementById('nb-client').disabled = true; const { data: oldItems } = await db.from('proposal_bundle_items').select('proposal_id').eq('bundle_id', id); const oldIds = (oldItems||[]).map(i => i.proposal_id); const { data } = await db.from('proposals').select('id,title,project_name,total_cost,city,duration').eq('client_name', b.client_name).or(`bundle_id.is.null,bundle_id.eq.${id}`).neq('status','rejected').order('created_at'); eligibleProposals = data || []; const wrap = document.getElementById('nb-proposal-list'); if (!eligibleProposals.length) { wrap.innerHTML = '<div class="check-empty">Nenhuma proposta disponível.</div>'; } else { renderComboRows(wrap,oldIds,b.discount_excluded_ids || []); } document.getElementById('btn-save-bundle').textContent = 'Salvar Alterações'; recomputeBundleTotals(); document.getElementById('overlay-new-bundle').classList.add('open'); } async function updateBundle() { const title = document.getElementById('nb-title').value.trim(); const { ids, subtotal, discountAmount, total, type, val, excluded } = recomputeBundleTotals(); if (ids.length < 2) { showToast('Selecione pelo menos 2 propostas para combinar', 'error'); return; } const btn = document.getElementById('btn-save-bundle'); btn.disabled = true; btn.textContent = 'Salvando...'; const id = editingBundleId; const { data: oldItems } = await db.from('proposal_bundle_items').select('proposal_id').eq('bundle_id', id); const oldIds = (oldItems||[]).map(i => i.proposal_id); const removedIds = oldIds.filter(pid => !ids.includes(pid)); const addedIds = ids.filter(pid => !oldIds.includes(pid)); const { error } = await db.from('proposal_bundles').update({ title: title || null, discount_type: type, discount_value: val, discount_excluded_ids: excluded, subtotal, discount_amount: discountAmount, total, bullet_points: bundleBullets.filter(x => x && x.trim()) }).eq('id', id); if (error) { showToast('Erro: ' + error.message, 'error'); btn.disabled=false; btn.textContent='Salvar Alterações'; return; } if (removedIds.length) await db.from('proposals').update({ bundle_id: null }).in('id', removedIds); if (addedIds.length) await db.from('proposals').update({ bundle_id: id }).in('id', addedIds); await db.from('proposal_bundle_items').delete().eq('bundle_id', id); const items = ids.map((pid, i) => { const p = eligibleProposals.find(x => x.id === pid); return { bundle_id: id, proposal_id: pid, price_snapshot: Number(p?.total_cost)||0, sort_order: i }; }); await db.from('proposal_bundle_items').insert(items); showToast('🧩 Proposta combinada atualizada!', 'success'); btn.disabled = false; btn.textContent = 'Salvar Combo'; editingBundleId = null; closeNewBundleModal(); await loadBundles(); openPrint(id); } let bundleBullets = [];
 function renderBundleBullets() {
   const c = document.getElementById('nb-bullets-list');
   if (!c) return;
@@ -627,7 +651,7 @@ async function saveBundle() {
   const client = document.getElementById('nb-client').value;
   const title = document.getElementById('nb-title').value.trim();
   if (!client) { showToast('Selecione um cliente', 'error'); return; }
-  const { ids, subtotal, discountAmount, total, type, val } = recomputeBundleTotals();
+  const { ids, subtotal, discountAmount, total, type, val, excluded } = recomputeBundleTotals();
   if (ids.length < 2) { showToast('Selecione pelo menos 2 propostas para combinar', 'error'); return; }
 
   const btn = document.getElementById('btn-save-bundle');
@@ -644,7 +668,7 @@ async function saveBundle() {
     city: cityRef,
     status: 'draft',
     discount_type: type,
-    discount_value: val,
+    discount_value: val, discount_excluded_ids: excluded,
     subtotal, discount_amount: discountAmount, total,
     bullet_points: bundleBullets.filter(x => x && x.trim()),
   }).select().single();
@@ -695,14 +719,25 @@ async function openPrint(id) {
   __subEl.className = __hasDisc ? 'old' : '';
   document.getElementById('doc-subtotal-label').textContent = __hasDisc ? 'Regular price (rooms separately)' : 'Subtotal';
   document.getElementById('doc-discount-row').style.display = __hasDisc ? 'flex' : 'none';
-  document.getElementById('doc-discount-label').textContent = 'Multi-room bundle discount' + (b.discount_type === 'percent' && Number(b.discount_value) > 0 ? ' (' + Number(b.discount_value) + '%)' : '');
+  document.getElementById('doc-discount-label').textContent = (b.discount_excluded_ids?.length ? 'Discount on selected rooms' : 'Multi-room bundle discount') + (b.discount_type === 'percent' && Number(b.discount_value) > 0 ? ' (' + Number(b.discount_value) + '%)' : '');
   document.getElementById('doc-discount').textContent = '-' + fmt(__disc);
   // Preco com desconto por ambiente: rateio proporcional; o ultimo absorve o arredondamento para a soma bater com o total.
   const __ratio = __hasDisc ? __tot / __sub : 1;
   let __acc = 0;
+  const skip = new Set(b.discount_excluded_ids || []);
+  const base = currentPrintBundleItems.reduce((sum,it)=>sum+(skip.has(it.proposal_id)?0:Math.round(it.price_snapshot*100)),0);
+  let seen=0, allocated=0;
   const __newPrices = currentPrintBundleItems.map((it, i, arr) => {
     const full = Number(it.price_snapshot)||0;
-    if (!__hasDisc) return full;
+    if (!__hasDisc || skip.has(it.proposal_id)) return full;
+    if (b.discount_excluded_ids && base>0) {
+      const price=Math.round(full*100);
+      seen+=price;
+      const cumulative=Math.round(Math.round(__disc*100)*seen/base);
+      const net=price-(cumulative-allocated);
+      allocated=cumulative;
+      return net/100;
+    }
     if (i === arr.length - 1) return Math.round((__tot - __acc) * 100) / 100;
     const v = Math.round(full * __ratio * 100) / 100; __acc += v; return v;
   });
