@@ -199,6 +199,13 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
 #nb-proposal-list .discount-switch input:checked{background:#08795c}
 .discount-switch input:checked:before{transform:translateX(15px)}
 #nb-proposal-list .discount-switch[hidden]{display:none}
+#overlay-parcelas .modal{max-width:800px!important}
+#parcelas-list>div{display:grid;grid-template-columns:2fr 1fr 1.2fr 1.4fr auto;gap:9px;align-items:end;margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:10px}
+#parcelas-list label,.stage-info{font-size:12px;color:var(--muted);font-weight:600;min-width:0}
+#parcelas-list input,.stage-info input{display:block;width:100%;min-width:0;padding:8px;border:1px solid var(--border);border-radius:6px;margin-top:5px;font:inherit;color:var(--navy)}
+.stage-info{background:#f1f6fa;padding:12px;border-radius:9px;margin-bottom:12px;line-height:1.6}
+.stage-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media(max-width:640px){#parcelas-list>div{grid-template-columns:1fr 1fr}#parcelas-list label:first-child{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="/mobile.css">
 <script src="/mobile.js" defer></script>
@@ -455,9 +462,23 @@ body{font-family:'Inter',sans-serif;background:var(--cream2);color:var(--text);d
           <button class="btn btn-outline" style="font-size:11px;padding:6px 12px;" onclick="applyTemplate([30,30,40])">30/30/40</button>
           <button class="btn btn-outline" style="font-size:11px;padding:6px 12px;" onclick="addParcela(0,0)">+ Parcela</button>
         </div>
+        <div class="stage-info">
+          <strong id="previous-billed"></strong><br>
+          Emita apenas as etapas preenchidas abaixo. Volte neste combo para cobrar o restante. O % usa o total aprovado. Os modelos dividem o saldo. Preencha apenas o valor líquido da semana, já descontados os adiantamentos aplicáveis.
+          <div class="stage-actions">
+            <button class="btn btn-outline" onclick="stage('deposit')">Sinal 10%</button>
+            <button class="btn btn-outline" onclick="stage('before')">+ Pré-início</button>
+            <button class="btn btn-outline" onclick="stage('week')">+ Semana concluída</button>
+            <button class="btn btn-outline" onclick="stage('balance')">+ Saldo</button>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <label>Início da obra<input type="date" id="job-start" onchange="syncDates()"></label>
+            <label>Dias antes do início<input type="number" min="0" max="3650" value="10" id="lead-days" oninput="syncDates()"></label>
+          </div>
+        </div>
         <div id="parcelas-list"></div>
         <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;">
-          <span>Distribuído: <b id="parc-distribuido">$0.00</b></span>
+          <span>A emitir: <b id="parc-distribuido">$0.00</b></span>
           <span id="parc-restante"></span>
         </div>
       </div>
@@ -815,6 +836,11 @@ let parcelasPaymentMethod = null, parcelaCount = 0;
 async function generateInvoice(id) {
   const b = bundles.find(x => x.id === id);
   if (!b) return;
+  try { historyRows=await readHistory(id); }
+  catch(e){showToast(e.message,'error');return;}
+  billed=historyRows.reduce((sum,x)=>sum+money(x.total),0);
+  document.getElementById('job-start').value='';
+  document.getElementById('lead-days').value=10;
   parcelasBundleId = id;
   parcelasClientName = b.client_name || '';
   parcelasBundleTitle = b.title || '';
@@ -846,6 +872,7 @@ async function generateInvoice(id) {
 }
 
 function selectPaymentMethod(method) {
+  if(parcelasPaymentMethod===method)return;
   parcelasPaymentMethod = method;
   parcelasTotal = method === 'fee' ? parcelasFeeTotal : parcelasFullTotal;
   document.getElementById('parc-method-full').style.borderColor = method === 'full' ? 'var(--gold)' : 'var(--border)';
@@ -854,52 +881,101 @@ function selectPaymentMethod(method) {
   document.getElementById('parc-method-label').textContent = method === 'fee' ? '💳 Card — 3% processing fee added' : 'Bundle total';
   document.getElementById('parc-body-rest').style.display = 'block';
   document.getElementById('btn-criar-invoices').disabled = false;
-  applyTemplate([50, 50]);
+  if(historyRows.some(x=>x.project_total && money(x.project_total)!==money(parcelasTotal))){
+    document.getElementById('btn-criar-invoices').disabled=true;
+    document.getElementById('parc-body-rest').style.display='none';
+    parcelasPaymentMethod=null;
+    return showToast('Total diferente das invoices existentes. Confira a taxa e o valor aprovado.','error');
+  }
+  document.getElementById('previous-billed').textContent='Já faturado neste combo (inclui pendentes): '+fmt(billed/100);
+  if(billed){clearStages();updateDistribuido()}else applyTemplate([50,50]);
 }
 function closeParcelas() { document.getElementById('overlay-parcelas').classList.remove('open'); }
 
-function addParcela(pct, diasOffset) {
-  parcelaCount++;
-  const idx = parcelaCount;
-  const valor = pct ? Math.round(parcelasTotal * pct / 100 * 100) / 100 : 0;
-  const hoje = new Date();
-  if (diasOffset) hoje.setDate(hoje.getDate() + diasOffset);
-  const dateStr = hoje.toISOString().slice(0, 10);
-  const div = document.createElement('div');
-  div.id = 'parc-row-' + idx;
-  div.style.cssText = 'display:grid;grid-template-columns:36px 1fr 1fr 1fr 32px;gap:8px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;';
-  div.innerHTML = `
-    <div style="font-size:12px;font-weight:700;color:var(--muted);text-align:center;">#${idx}</div>
-    <div><div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Description</div>
-      <input type="text" value="${getDescDefault(idx)}" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;outline:none;" oninput="updateDistribuido()"></div>
-    <div><div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Amount ($)</div>
-      <input type="number" value="${valor.toFixed(2)}" min="0" step="0.01" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;outline:none;" oninput="updateDistribuido()" onchange="updateDistribuido()"></div>
-    <div><div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Due Date</div>
-      <input type="date" value="${dateStr}" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;outline:none;"></div>
-    <button onclick="removeParcela(${idx})" style="background:var(--red-bg);border:none;border-radius:7px;padding:6px;cursor:pointer;font-size:14px;color:var(--red);" title="Remover">✕</button>`;
-  document.getElementById('parcelas-list').appendChild(div);
+let historyRows=[], billed=0, issuing=false;
+const money=v=>Math.round(Number(v)*100);
+const lines=()=>Array.from(document.getElementById('parcelas-list').children);
+async function readHistory(id){
+  const {data,error}=await db.from('invoices').select('id,total,project_total,status').eq('proposal_bundle_id',id);
+  if(error||!data)throw Error('Não foi possível conferir as invoices anteriores.');
+  return data.filter(x=>!['void','cancelled','canceled'].includes(x.status));
+}
+function dateAt(offset=0,start=''){
+  const d=start?new Date(start+'T12:00:00'):new Date();
+  d.setDate(d.getDate()+offset);
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function clearStages(){document.getElementById('parcelas-list').replaceChildren();parcelaCount=0}
+function syncDates(){
+  const start=document.getElementById('job-start').value;
+  const lead=document.getElementById('lead-days');
+  for(const row of lines()){
+    const due=row.querySelector('.due');
+    if(row.dataset.kind==='before')due.value=start&&lead.value&&lead.validity.valid?dateAt(-Number(lead.value),start):'';
+    if(row.dataset.kind==='week' && start)due.value=dateAt(7*Number(row.dataset.week)-1,start);
+  }
   updateDistribuido();
 }
-function removeParcela(idx) { const el = document.getElementById('parc-row-' + idx); if (el) el.remove(); updateDistribuido(); }
-function getDescDefault(idx) { const labels = ['Deposit / Signing', 'Material Delivery', 'Project Completion', 'Installment 4', 'Installment 5']; return labels[idx - 1] || 'Installment ' + idx; }
-function applyTemplate(pcts) {
-  document.getElementById('parcelas-list').innerHTML = '';
-  parcelaCount = 0;
-  let offset = 0;
-  pcts.forEach(pct => { addParcela(pct, offset); offset += 30; });
+function addParcela(pct=0,days=0,name='',kind=''){
+  const row=document.createElement('div');
+  row.dataset.kind=kind;
+  row.innerHTML=`<label>Descrição<input class="description" type="text" required></label>
+    <label>% do total<input class="pct" type="number" step="0.01" min="0" max="100"></label>
+    <label>Valor ($)<input class="amount" type="number" step="0.01" min="0.01" required></label>
+    <label>Vencimento<input class="due" type="date" required></label>
+    <button type="button" class="btn btn-outline" aria-label="Remover parcela" onclick="this.parentElement.remove();updateDistribuido()">×</button>`;
+  const [desc,percent,amount,due]=row.querySelectorAll('input');
+  desc.value=name||'Installment '+(historyRows.length+lines().length+1);
+  due.value=dateAt(days);
+  due.oninput=()=>row.dataset.kind='manual';
+  percent.oninput=()=>{amount.value=percent.value? (Math.round(money(parcelasTotal)*money(percent.value)/10000)/100).toFixed(2):''};
+  amount.oninput=()=>{percent.value=amount.value?(100*Number(amount.value)/parcelasTotal).toFixed(2):''};
+  row.oninput=()=>{row.dataset.preset='no';updateDistribuido()};
+  document.getElementById('parcelas-list').append(row);
+  if(pct){percent.value=pct;percent.oninput()}
+  updateDistribuido();return row;
 }
-function updateDistribuido() {
-  const rows = document.querySelectorAll('#parcelas-list > div');
-  let total = 0;
-  rows.forEach(row => { const inp = row.querySelectorAll('input[type="number"]')[0]; if (inp) total += parseFloat(inp.value) || 0; });
-  const diff = parcelasTotal - total;
-  const distEl = document.getElementById('parc-distribuido');
-  const restEl = document.getElementById('parc-restante');
-  distEl.textContent = fmt(total);
-  distEl.style.color = Math.abs(diff) < 0.01 ? '#2e6b3e' : '#a03030';
-  if (Math.abs(diff) < 0.01) { restEl.textContent = '✅ 100% distributed'; restEl.style.color = '#2e6b3e'; }
-  else if (diff > 0) { restEl.textContent = 'Remaining: ' + fmt(diff); restEl.style.color = '#a03030'; }
-  else { restEl.textContent = 'Over by ' + fmt(Math.abs(diff)); restEl.style.color = '#a03030'; }
+function remaining(){return money(parcelasTotal)-billed-lines().reduce((s,r)=>s+money(r.querySelector('.amount').value),0)}
+function stage(kind){
+  if(kind==='deposit' && billed && !confirm('Este combo já tem invoices. Deseja realmente cobrar outro sinal?'))return;
+  if(lines().length && lines().every(r=>r.dataset.preset==='yes'))clearStages();
+  if(kind==='deposit'){clearStages();addParcela(10,0,'Booking deposit');return}
+  if(kind==='before'){addParcela(0,0,'Pre-start payment',kind);syncDates();return}
+  if(kind==='week'){
+    const n=1+Math.max(0,...lines().map(r=>Number(r.dataset.week)||0));
+    const row=addParcela(0,0,'Work completed this week',kind);
+    row.dataset.week=n;syncDates();return;
+  }
+  const left=remaining();
+  if(left<=0)return showToast('Sem saldo disponível','error');
+  const input=addParcela(0,0,'Final balance').querySelector('.amount');
+  input.value=(left/100).toFixed(2);input.oninput();updateDistribuido();
+}
+function applyTemplate(pcts){
+  clearStages();
+  const available=remaining();
+  if(available<=0)return updateDistribuido();
+  pcts.forEach((p,i)=>{
+    const last=i===pcts.length-1;
+    const value=last?remaining():Math.round(available*p/100);
+    const row=addParcela(0,i*30,last?'Final balance':i||billed?'Progress payment':'Deposit / Signing');
+    const input=row.querySelector('.amount');input.value=(value/100).toFixed(2);input.oninput();
+    row.dataset.preset='yes';
+    if(!billed)row.querySelector('.pct').value=p;
+  });
+  updateDistribuido();
+}
+function updateDistribuido(){
+  const left=remaining(),sum=money(parcelasTotal)-billed-left;
+  const valid=lines().length>0&&left>=0&&lines().every(r=>r.querySelector('.description').value.trim()&&Array.from(r.querySelectorAll('input')).every(i=>i.validity.valid));
+  document.getElementById('parc-distribuido').textContent=fmt(sum/100);
+  const rest=document.getElementById('parc-restante');
+  rest.textContent=left<0?'Excesso: '+fmt(-left/100):'A faturar depois: '+fmt(left/100);
+  rest.style.color=left<0?'#a03030':'#176448';
+  const btn=document.getElementById('btn-criar-invoices');
+  btn.disabled=issuing||!valid;
+  btn.textContent=issuing?'Criando...':'Gerar '+lines().length+' invoice'+(lines().length===1?'':'s');
+  return valid;
 }
 
 function bundleDocNumber(b) {
@@ -931,30 +1007,25 @@ async function criarInvoices() {
   if (!parcelasPaymentMethod) { showToast('Selecione a forma de pagamento aprovada pelo cliente', 'error'); return; }
   const rows = document.querySelectorAll('#parcelas-list > div');
   if (!rows.length) { showToast('Adicione pelo menos uma parcela', 'error'); return; }
-  let totalParc = 0;
-  rows.forEach(r => { const i = r.querySelectorAll('input[type="number"]')[0]; if(i) totalParc += parseFloat(i.value)||0; });
-  if (Math.abs(totalParc - parcelasTotal) > 0.5) { showToast('⚠ Installment total does not match bundle value', 'error'); return; }
-
-  const btn = document.getElementById('btn-criar-invoices');
-  btn.disabled = true; btn.textContent = 'Criando...';
-
-  const hoje = new Date().toISOString().slice(0, 10);
-  const total = rows.length;
-  let numbers;
-  try { numbers = await allocateInvoiceNumbers(total); }
-  catch (e) {
-    showToast('Erro ao gerar número da invoice: ' + (e.message || e), 'error');
-    btn.disabled = false; btn.textContent = '🧾 Generate Invoices';
-    return;
-  }
+  if(issuing||!updateDistribuido())return;
+  const partial=remaining()>0;
+  if(partial&&!confirm('Gerar agora '+fmt((money(parcelasTotal)-billed-remaining())/100)+' e deixar '+fmt(remaining()/100)+' para faturar depois?'))return;
+  issuing=true;updateDistribuido();
+  const overlay=document.getElementById('overlay-parcelas');
+  overlay.inert=true;
+  try{
+  const current=await readHistory(parcelasBundleId);
+  if(current.length!==historyRows.length||current.some(x=>!historyRows.some(y=>y.id===x.id&&money(y.total)===money(x.total))))throw Error('As invoices mudaram. Reabra o combo.');
+  const hoje=dateAt(), total=rows.length;
+  const numbers=await allocateInvoiceNumbers(total);
   const payloads = [];
   let i = 0;
   rows.forEach(row => {
     i++;
     const inputs = row.querySelectorAll('input');
     const desc   = inputs[0]?.value || ('Parcela ' + i);
-    const valor  = parseFloat(inputs[1]?.value) || 0;
-    const venc   = inputs[2]?.value || hoje;
+    const valor  = parseFloat(inputs[2]?.value) || 0;
+    const venc   = inputs[3]?.value || hoje;
     const num    = numbers[i - 1];
     const feeNote = parcelasPaymentMethod === 'fee' ? ' (includes 3% card processing fee)' : '';
     payloads.push({
@@ -969,18 +1040,17 @@ async function criarInvoices() {
       due_date: venc,
       subtotal: valor,
       total: valor,
-      notes: `Installment ${i}/${total}: ${desc} — Bundle ${parcelasClientName}${feeNote}`,
+      notes: `Installment ${historyRows.length+i}: ${desc} — Bundle ${parcelasClientName}${feeNote}`,
     });
   });
 
-  let errors = [];
-  for (const p of payloads) {
-    const { error } = await db.from('invoices').insert(p);
-    if (error) errors.push(error.message);
+  const {error}=await db.from('invoices').insert(payloads);
+  if(error)throw error;
+  }catch(e){
+    overlay.inert=false;issuing=false;updateDistribuido();
+    showToast(e.message||'Confira as invoices antes de tentar novamente.','error');return;
   }
-  if (errors.length) { showToast('Erro: ' + errors[0], 'error'); btn.disabled = false; btn.textContent = '🧾 Generate Invoices'; return; }
-
-  showToast(`🧾 ${payloads.length} invoice(s) criada(s)! Redirecionando...`, 'success');
+  showToast(`🧾 ${rows.length} invoice(s) criada(s)! Redirecionando...`, 'success');
   closeParcelas();
   setTimeout(() => window.location.href = '/invoices', 1500);
 }
