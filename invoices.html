@@ -171,6 +171,18 @@
     .kpi-row { grid-template-columns:1fr 1fr; }
     .form-2col { grid-template-columns:1fr; }
   }
+ .billing{background:#f5f8fb;padding:16px 18px;border-bottom:1px solid var(--border);color:var(--navy);font-size:13px}
+.bill-grid,.bill-fields{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.billing small{color:var(--muted);display:block;margin-bottom:5px}
+.billing b{font-size:16px}
+.billing summary{cursor:pointer;color:white;background:#102a4b;border-radius:8px;padding:10px 14px;width:fit-content;margin-top:14px;font-weight:700;list-style:none}
+.bill-fields{margin:15px 0;align-items:end}
+.bill-fields label:first-child{grid-column:span 2}
+.bill-fields input{background:white;color:var(--navy);display:block;width:100%;min-width:0;border:1px solid var(--border);border-radius:7px;padding:9px;margin-top:6px;font:inherit}
+.billing button{cursor:pointer;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--navy);font-weight:600}
+.billing button[type=submit]{background:#102a4b;color:white;margin-left:10px}
+.billing button:disabled{opacity:.5}
+@media(max-width:550px){.bill-grid,.bill-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.billing{padding:12px}.billing b{font-size:14px}}
 </style>
 <link rel="stylesheet" href="/mobile.css">
 <script src="/mobile.js" defer></script>
@@ -422,6 +434,76 @@ async function loadAll() {
   render();
 }
 
+const cents=x=>Math.round(Number(x||0)*100);
+const sourceField=i=>['proposal_bundle_id','proposal_id','quote_id','project_id'].find(k=>i[k]);
+function contractKey(i){
+  const k=sourceField(i);
+  return k?k+':'+i[k]:'invoice:'+i.id;
+}
+function ledger(list){
+  const rows=list.filter(x=>!['void','canceled','cancelled'].includes(x.status));
+  const totals=[...new Set(rows.map(x=>cents(x.project_total)).filter(x=>x>0))];
+  const billed=rows.reduce((n,x)=>n+cents(x.total??x.subtotal),0);
+  const paid=rows.reduce((n,x)=>n+(x.status==='paid'?cents(x.total??x.subtotal):0),0);
+  const contract=totals.length===1?totals[0]:totals.length?0:cents(rows[0]?.quotes?.total);
+  const projects=[...new Set(rows.map(x=>x.project_id).filter(Boolean))];
+  const conflict=totals.length>1||projects.length>1||new Set(rows.map(x=>x.client_id)).size>1;
+  return {rows,contract,billed,paid,left:contract-billed,project:projects[0]||null,conflict};
+}
+function billPanel(l){
+  const {contract,billed,paid,left,rows,conflict}=l;
+  const base=rows[0];
+  const stats=[['Contratado',contract||null],['Já faturado',billed],['Recebido',paid],['Aguardando pagamento',billed-paid],['A faturar',contract?Math.max(0,left):null],['Saldo a receber',contract?Math.max(0,contract-paid):null]];
+  const warning=conflict?'Confira os vínculos e totais das invoices.':!contract?'Informe o total contratado na edição da invoice.':left<0?'Faturamento acima do contrato.':!left?'Contrato totalmente faturado.':!sourceField(base)||!base.client_id?'Vincule o cliente e a obra ou proposta antes de emitir outra parcela.':'';
+  return `<div class="billing"><div class="bill-grid">${stats.map(([name,value])=>`<div><small>${name}</small><b style="color:${name==='Recebido'?'#287449':name==='A faturar'?'#946319':'inherit'}">${value===null?'N/D':fmt(value/100)}</b></div>`).join('')}</div>
+    ${warning?`<div style="margin-top:12px">${warning}</div>`:`<details><summary>+ Nova invoice personalizada</summary>
+    <form data-id="${base.id}" data-contract="${contract}" data-left="${left}" onsubmit="event.preventDefault();issueStage(this)" oninput="previewStage(this,event.target)">
+    <div class="bill-fields">
+    <label>Descrição da etapa<input name="stage" required maxlength="250" placeholder="Work completed this week"></label>
+    <label>% do contrato<input name="pct" type="number" min="0" max="100" step="0.01"></label>
+    <label>Valor ($)<input name="amount" type="number" min="0.01" max="${(left/100).toFixed(2)}" step="0.01" required></label>
+    <label>Emissão<input name="issued" type="date" value="${billToday()}" required></label>
+    <label>Vencimento<input name="due" type="date" value="${billToday()}" required></label>
+    </div>
+    <button type="button" onclick="const f=this.form; f.elements.amount.value=(f.dataset.left/100).toFixed(2);previewStage(f,f.elements.amount)">Usar saldo</button>
+    <button type="submit">Gerar invoice</button><output style="display:block;margin-top:10px"></output>
+    </form></details>`}</div>`;
+}
+function billToday(){
+  const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function previewStage(form,target){
+  const {pct,amount,due,issued}=form.elements;
+  if(target===pct)amount.value=pct.value?(Math.round(Number(form.dataset.contract)*cents(pct.value)/10000)/100).toFixed(2):'';
+  if(target===amount)pct.value=amount.value?(100*cents(amount.value)/Number(form.dataset.contract)).toFixed(2):'';
+  due.min=issued.value;
+  const left=Number(form.dataset.left)-cents(amount.value);
+  form.querySelector('output').textContent=left<0?'Valor excede o saldo disponível.':'A faturar após esta invoice: '+fmt(left/100);
+}
+let billingBusy=false;
+async function issueStage(form){
+  if(billingBusy||!form.reportValidity())return;
+  const base=invoices.find(i=>i.id===form.dataset.id);
+  const k=base&&sourceField(base);
+  const e=form.elements, amount=cents(e.amount.value),desc=e.stage.value.trim(),issue=e.issued.value,due=e.due.value;
+  if(!k||!desc||issue>due||amount<=0||amount>Number(form.dataset.left))return showToast('Confira a descrição, o valor e as datas.','error');
+  if(!confirm('Criar invoice de '+fmt(amount/100)+' para '+base.clients.name+' com vencimento em '+fmtDate(due)+'?'))return;
+  billingBusy=true;
+  const btn=form.querySelector('[type=submit]');btn.disabled=true;
+  try{
+    const {data,error}=await db.from('invoices').select('*,quotes(total)').eq(k,base[k]);
+    if(error||!data)throw Error('Não foi possível conferir o saldo.');
+    const l=ledger(data.filter(i=>contractKey(i)===contractKey(base)));
+    if(l.conflict||l.contract!==Number(form.dataset.contract)||l.left!==Number(form.dataset.left)||amount>l.left||!l.rows.some(i=>i.id===base.id&&i.client_id===base.client_id))throw Error('O contrato mudou. Atualize a página e confira o saldo.');
+    const number=await genInvNum();
+    const payload={invoice_number:number,client_id:base.client_id,project_id:l.project,project_name:base.project_name,project_total:l.contract/100,
+      [k]:base[k],status:'sent',issue_date:issue,due_date:due,subtotal:amount/100,total:amount/100,notes:desc};
+    const result=await db.from('invoices').insert(payload);
+    if(result.error)throw result.error;
+    form.reset();await loadAll();showToast('Invoice '+number+' criada.','success');
+  }catch(err){showToast(err.message||'Confira a listagem antes de tentar novamente.','error')}
+  finally{billingBusy=false;btn.disabled=false}
+}
 function render() {
   const s  = document.getElementById('search').value.toLowerCase();
   const fs = document.getElementById('filterStatus').value;
@@ -477,7 +559,7 @@ function render() {
   // Agrupar por projeto (quote_id → project_name, ou client_name+notes como fallback)
   const groups = {};
   filtered.forEach(i => {
-    const key = i.quote_id || (i.clients?.name + '|' + (i.project_name||''));
+    const key = contractKey(i);
     if (!groups[key]) groups[key] = {
       client: i.clients?.name || '—',
       project: i.project_name || i.quotes?.quote_number || i.notes?.split('—')[1]?.trim() || '—',
@@ -489,15 +571,16 @@ function render() {
   // Separar em andamento vs concluídas
   const active = [], done = [];
   Object.values(groups).forEach(g => {
-    const allPaid = g.invoices.every(i => i.status === 'paid');
+    g.ledger=ledger(invoices.filter(i=>contractKey(i)===contractKey(g.invoices[0])));
+    const l=g.ledger;
+    const allPaid=!l.conflict&&l.left<=0&&l.rows.every(i=>i.status==='paid');
     (allPaid ? done : active).push(g);
   });
 
   function renderGroup(g, collapsed) {
-    const groupTotal = g.invoices.reduce((a,i)=>a+Number(i.total||i.subtotal||0),0);
-    const groupPaid  = g.invoices.filter(i=>i.status==='paid').reduce((a,i)=>a+Number(i.total||i.subtotal||0),0);
-    const pct = groupTotal > 0 ? Math.round(groupPaid/groupTotal*100) : 0;
-    const allPaid = pct === 100;
+    const l=g.ledger,groupTotal=(l.contract||l.billed)/100,groupPaid=l.paid/100;
+    const pct=groupTotal>0?Math.min(100,groupPaid/groupTotal*100):0;
+    const allPaid=collapsed;
     const uid = 'grp-' + Math.random().toString(36).slice(2);
 
     return `
@@ -514,12 +597,13 @@ function render() {
         <div class="ph-toggle ${collapsed?'':'open'}" id="toggle-${uid}">▼</div>
       </div>
       <div class="project-invoices" id="${uid}" style="${collapsed?'display:none':''}">
+        ${billPanel(l)}
         ${g.invoices.map(i => {
           const amount = Number(i.total||i.subtotal||0);
           return `<div class="invoice-card">
             <div class="inv-number">${i.invoice_number||'—'}</div>
             <div class="inv-info">
-              <div class="inv-desc">${i.notes||'—'}</div>
+              <div class="inv-desc">${String(i.notes||'—').replaceAll('&','&amp;').replaceAll('<','&lt;')}</div>
               <div class="inv-dates">Emissão: ${fmtDate(i.issue_date)} · Venc: ${fmtDate(i.due_date)}${i.paid_date?' · Pago: '+fmtDate(i.paid_date):''}</div>
             </div>
             <span class="badge ${statusClass[i.status]||'b-draft'}">${statusLabel[i.status]||i.status}</span>
@@ -718,7 +802,8 @@ async function markPaid(id) {
   const projectId = updated?.project_id || null;
   if (projectId) {
     let propagate = db.from("invoices").update({ project_id: projectId }).is("project_id", null);
-    if (inv.proposal_id) propagate = propagate.eq("proposal_id", inv.proposal_id);
+    if(inv.proposal_bundle_id) propagate=propagate.eq("proposal_bundle_id",inv.proposal_bundle_id);
+    else if (inv.proposal_id) propagate = propagate.eq("proposal_id", inv.proposal_id);
     else if (inv.quote_id) propagate = propagate.eq("quote_id", inv.quote_id);
     else propagate = propagate.eq("client_id", inv.client_id); // invoice manual sem proposta/orcamento vinculado
     await propagate;
